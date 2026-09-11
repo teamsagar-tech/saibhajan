@@ -1,0 +1,39 @@
+#!/usr/bin/expect -f
+set timeout -1
+set password "H-ABvSGw93024Lrs"
+set host "95.135.166.109"
+set port "22"
+set user "root"
+set remotePath "/var/www/shrisaibhajansanskrutikmandal.com"
+
+puts "Deploying Backend (excluding node_modules and .env)..."
+spawn rsync -avz --exclude node_modules --exclude .env -e "ssh -o StrictHostKeyChecking=no -p $port" backend/ $user@$host:$remotePath/backend/
+expect {
+  "*?assword:*" {
+    send "$password\r"
+    exp_continue
+  }
+  eof
+}
+
+puts "Deploying Frontend dist to html..."
+spawn rsync -avz --delete -e "ssh -o StrictHostKeyChecking=no -p $port" frontend/dist/ $user@$host:$remotePath/html/
+expect {
+  "*?assword:*" {
+    send "$password\r"
+    exp_continue
+  }
+  eof
+}
+
+puts "Restarting Backend PM2 process..."
+spawn ssh -o StrictHostKeyChecking=no -p $port $user@$host "cd $remotePath/backend && npm install --production && pm2 restart saibhajan-api --update-env"
+expect {
+  "*?assword:*" {
+    send "$password\r"
+    exp_continue
+  }
+  eof
+}
+
+puts "Deployment Complete!"

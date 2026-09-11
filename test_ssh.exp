@@ -1,0 +1,14 @@
+#!/usr/bin/expect -f
+set timeout 10
+set password "H-ABvSGw93024Lrs"
+set host "95.135.166.109"
+set port "22"
+set user "root"
+spawn ssh -o StrictHostKeyChecking=no -p $port $user@$host "lsof -i:5005"
+expect {
+  "*?assword:*" {
+    send "$password\r"
+    exp_continue
+  }
+  eof
+}
