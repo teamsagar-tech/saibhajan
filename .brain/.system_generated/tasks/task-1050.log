@@ -1,0 +1,2 @@
+./node_modules/razorpay/dist/types/products.d.ts:164:        whatsapp?: boolean;
+./node_modules/razorpay/dist/types/paymentLink.d.ts:59:            whatsapp?: boolean;

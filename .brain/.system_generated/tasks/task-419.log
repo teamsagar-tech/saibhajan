@@ -1,0 +1,153 @@
+◇ injected env (0) from .env // tip: ⌘ override existing { override: true }
+◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+Server is running on port 5001
+MongoDB connected
+(node:96049) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ValidationError: Registration validation failed: documents.aadhaarUrl: Path `documents.aadhaarUrl` is required., documents.photoUrl: Path `documents.photoUrl` is required.
+    at model.validate (/Users/ratan/Developer/saibhajan/backend/node_modules/mongoose/lib/document.js:2944:36)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async model.$__save (/Users/ratan/Developer/saibhajan/backend/node_modules/mongoose/lib/model.js:399:7)
+    at async maybeTracedSave (/Users/ratan/Developer/saibhajan/backend/node_modules/mongoose/lib/model.js:676:7)
+    at async file:///Users/ratan/Developer/saibhajan/backend/routes/admin.js:94:5 {
+  errors: {
+    'documents.aadhaarUrl': ValidatorError: Path `documents.aadhaarUrl` is required.
+        at SchemaString.doValidate (/Users/ratan/Developer/saibhajan/backend/node_modules/mongoose/lib/schemaType.js:1537:13)
+        at model.validate (/Users/ratan/Developer/saibhajan/backend/node_modules/mongoose/lib/document.js:2922:20)
+        at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+        at async model.$__save (/Users/ratan/Developer/saibhajan/backend/node_modules/mongoose/lib/model.js:399:7)
+        at async maybeTracedSave (/Users/ratan/Developer/saibhajan/backend/node_modules/mongoose/lib/model.js:676:7) {
+      properties: [Object],
+      kind: 'required',
+      path: 'documents.aadhaarUrl',
+      value: '',
+      reason: undefined,
+      Symbol(mongoose#validatorError): true
+    },
+    'documents.photoUrl': ValidatorError: Path `documents.photoUrl` is required.
+        at SchemaString.doValidate (/Users/ratan/Developer/saibhajan/backend/node_modules/mongoose/lib/schemaType.js:1537:13)
+        at model.validate (/Users/ratan/Developer/saibhajan/backend/node_modules/mongoose/lib/document.js:2922:20)
+        at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+        at async model.$__save (/Users/ratan/Developer/saibhajan/backend/node_modules/mongoose/lib/model.js:399:7)
+        at async maybeTracedSave (/Users/ratan/Developer/saibhajan/backend/node_modules/mongoose/lib/model.js:676:7) {
+      properties: [Object],
+      kind: 'required',
+      path: 'documents.photoUrl',
+      value: '',
+      reason: undefined,
+      Symbol(mongoose#validatorError): true
+    }
+  },
+  _message: 'Registration validation failed'
+}
+(node:96049) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+ValidationError: Registration validation failed: documents.aadhaarUrl: Path `documents.aadhaarUrl` is required., documents.photoUrl: Path `documents.photoUrl` is required.
+    at model.validate (/Users/ratan/Developer/saibhajan/backend/node_modules/mongoose/lib/document.js:2944:36)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async model.$__save (/Users/ratan/Developer/saibhajan/backend/node_modules/mongoose/lib/model.js:399:7)
+    at async maybeTracedSave (/Users/ratan/Developer/saibhajan/backend/node_modules/mongoose/lib/model.js:676:7)
+    at async file:///Users/ratan/Developer/saibhajan/backend/routes/admin.js:94:5 {
+  errors: {
+    'documents.aadhaarUrl': ValidatorError: Path `documents.aadhaarUrl` is required.
+        at SchemaString.doValidate (/Users/ratan/Developer/saibhajan/backend/node_modules/mongoose/lib/schemaType.js:1537:13)
+        at model.validate (/Users/ratan/Developer/saibhajan/backend/node_modules/mongoose/lib/document.js:2922:20)
+        at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+        at async model.$__save (/Users/ratan/Developer/saibhajan/backend/node_modules/mongoose/lib/model.js:399:7)
+        at async maybeTracedSave (/Users/ratan/Developer/saibhajan/backend/node_modules/mongoose/lib/model.js:676:7) {
+      properties: [Object],
+      kind: 'required',
+      path: 'documents.aadhaarUrl',
+      value: '',
+      reason: undefined,
+      Symbol(mongoose#validatorError): true
+    },
+    'documents.photoUrl': ValidatorError: Path `documents.photoUrl` is required.
+        at SchemaString.doValidate (/Users/ratan/Developer/saibhajan/backend/node_modules/mongoose/lib/schemaType.js:1537:13)
+        at model.validate (/Users/ratan/Developer/saibhajan/backend/node_modules/mongoose/lib/document.js:2922:20)
+        at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+        at async model.$__save (/Users/ratan/Developer/saibhajan/backend/node_modules/mongoose/lib/model.js:399:7)
+        at async maybeTracedSave (/Users/ratan/Developer/saibhajan/backend/node_modules/mongoose/lib/model.js:676:7) {
+      properties: [Object],
+      kind: 'required',
+      path: 'documents.photoUrl',
+      value: '',
+      reason: undefined,
+      Symbol(mongoose#validatorError): true
+    }
+  },
+  _message: 'Registration validation failed'
+}
+(node:96049) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+ValidationError: Registration validation failed: documents.aadhaarUrl: Path `documents.aadhaarUrl` is required., documents.photoUrl: Path `documents.photoUrl` is required.
+    at model.validate (/Users/ratan/Developer/saibhajan/backend/node_modules/mongoose/lib/document.js:2944:36)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async model.$__save (/Users/ratan/Developer/saibhajan/backend/node_modules/mongoose/lib/model.js:399:7)
+    at async maybeTracedSave (/Users/ratan/Developer/saibhajan/backend/node_modules/mongoose/lib/model.js:676:7)
+    at async file:///Users/ratan/Developer/saibhajan/backend/routes/admin.js:94:5 {
+  errors: {
+    'documents.aadhaarUrl': ValidatorError: Path `documents.aadhaarUrl` is required.
+        at SchemaString.doValidate (/Users/ratan/Developer/saibhajan/backend/node_modules/mongoose/lib/schemaType.js:1537:13)
+        at model.validate (/Users/ratan/Developer/saibhajan/backend/node_modules/mongoose/lib/document.js:2922:20)
+        at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+        at async model.$__save (/Users/ratan/Developer/saibhajan/backend/node_modules/mongoose/lib/model.js:399:7)
+        at async maybeTracedSave (/Users/ratan/Developer/saibhajan/backend/node_modules/mongoose/lib/model.js:676:7) {
+      properties: [Object],
+      kind: 'required',
+      path: 'documents.aadhaarUrl',
+      value: '',
+      reason: undefined,
+      Symbol(mongoose#validatorError): true
+    },
+    'documents.photoUrl': ValidatorError: Path `documents.photoUrl` is required.
+        at SchemaString.doValidate (/Users/ratan/Developer/saibhajan/backend/node_modules/mongoose/lib/schemaType.js:1537:13)
+        at model.validate (/Users/ratan/Developer/saibhajan/backend/node_modules/mongoose/lib/document.js:2922:20)
+        at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+        at async model.$__save (/Users/ratan/Developer/saibhajan/backend/node_modules/mongoose/lib/model.js:399:7)
+        at async maybeTracedSave (/Users/ratan/Developer/saibhajan/backend/node_modules/mongoose/lib/model.js:676:7) {
+      properties: [Object],
+      kind: 'required',
+      path: 'documents.photoUrl',
+      value: '',
+      reason: undefined,
+      Symbol(mongoose#validatorError): true
+    }
+  },
+  _message: 'Registration validation failed'
+}
+(node:96049) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+ValidationError: Registration validation failed: documents.aadhaarUrl: Path `documents.aadhaarUrl` is required., documents.photoUrl: Path `documents.photoUrl` is required.
+    at model.validate (/Users/ratan/Developer/saibhajan/backend/node_modules/mongoose/lib/document.js:2944:36)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async model.$__save (/Users/ratan/Developer/saibhajan/backend/node_modules/mongoose/lib/model.js:399:7)
+    at async maybeTracedSave (/Users/ratan/Developer/saibhajan/backend/node_modules/mongoose/lib/model.js:676:7)
+    at async file:///Users/ratan/Developer/saibhajan/backend/routes/admin.js:94:5 {
+  errors: {
+    'documents.aadhaarUrl': ValidatorError: Path `documents.aadhaarUrl` is required.
+        at SchemaString.doValidate (/Users/ratan/Developer/saibhajan/backend/node_modules/mongoose/lib/schemaType.js:1537:13)
+        at model.validate (/Users/ratan/Developer/saibhajan/backend/node_modules/mongoose/lib/document.js:2922:20)
+        at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+        at async model.$__save (/Users/ratan/Developer/saibhajan/backend/node_modules/mongoose/lib/model.js:399:7)
+        at async maybeTracedSave (/Users/ratan/Developer/saibhajan/backend/node_modules/mongoose/lib/model.js:676:7) {
+      properties: [Object],
+      kind: 'required',
+      path: 'documents.aadhaarUrl',
+      value: '',
+      reason: undefined,
+      Symbol(mongoose#validatorError): true
+    },
+    'documents.photoUrl': ValidatorError: Path `documents.photoUrl` is required.
+        at SchemaString.doValidate (/Users/ratan/Developer/saibhajan/backend/node_modules/mongoose/lib/schemaType.js:1537:13)
+        at model.validate (/Users/ratan/Developer/saibhajan/backend/node_modules/mongoose/lib/document.js:2922:20)
+        at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+        at async model.$__save (/Users/ratan/Developer/saibhajan/backend/node_modules/mongoose/lib/model.js:399:7)
+        at async maybeTracedSave (/Users/ratan/Developer/saibhajan/backend/node_modules/mongoose/lib/model.js:676:7) {
+      properties: [Object],
+      kind: 'required',
+      path: 'documents.photoUrl',
+      value: '',
+      reason: undefined,
+      Symbol(mongoose#validatorError): true
+    }
+  },
+  _message: 'Registration validation failed'
+}

@@ -1,0 +1,71 @@
+
+> frontend@0.0.0 dev
+> vite
+
+(!) Failed to run dependency scan. Skipping dependency pre-bundling. Error: The following dependencies are imported but could not be resolved:
+
+  @/lib/utils (imported by /Users/ratan/Developer/saibhajan/frontend/src/components/ui/select.tsx)
+
+Are they installed?
+    at file:///Users/ratan/Developer/saibhajan/frontend/node_modules/vite/dist/node/chunks/node.js:32187:33
+    at async file:///Users/ratan/Developer/saibhajan/frontend/node_modules/vite/dist/node/chunks/node.js:34462:15
+Port 5173 is in use, trying another one...
+
+  VITE v8.2.2  ready in 1716 ms
+
+  ➜  Local:   http://localhost:5174/
+  ➜  Network: use --host to expose
+7:07:12 PM [vite] vite.config.js changed, restarting server...
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - `__dirname` (vite.config.js:11:25). Use `import.meta.dirname` instead
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+7:07:12 PM [vite] (client) Re-optimizing dependencies because lockfile has changed
+7:07:12 PM [vite] server restarted.
+7:07:27 PM [vite] vite.config.js changed, restarting server...
+7:07:27 PM [vite] server restarted.
+7:19:40 PM [vite] Internal server error: Can't resolve 'tw-animate-css' in '/Users/ratan/Developer/saibhajan/frontend/src'
+  Plugin: @tailwindcss/vite:generate:serve
+  File: /Users/ratan/Developer/saibhajan/frontend/src/index.css
+      at finishWithoutResolve (/Users/ratan/Developer/saibhajan/frontend/node_modules/enhanced-resolve/lib/Resolver.js:952:18)
+      at /Users/ratan/Developer/saibhajan/frontend/node_modules/enhanced-resolve/lib/Resolver.js:1048:13
+      at /Users/ratan/Developer/saibhajan/frontend/node_modules/enhanced-resolve/lib/Resolver.js:1132:5
+      at eval (eval at create (/Users/ratan/Developer/saibhajan/frontend/node_modules/tapable/lib/HookCodeFactory.js:31:10), <anonymous>:15:1)
+      at /Users/ratan/Developer/saibhajan/frontend/node_modules/enhanced-resolve/lib/Resolver.js:1132:5
+      at eval (eval at create (/Users/ratan/Developer/saibhajan/frontend/node_modules/tapable/lib/HookCodeFactory.js:31:10), <anonymous>:27:1)
+      at /Users/ratan/Developer/saibhajan/frontend/node_modules/enhanced-resolve/lib/DescriptionFilePlugin.js:94:43
+      at /Users/ratan/Developer/saibhajan/frontend/node_modules/enhanced-resolve/lib/Resolver.js:1132:5
+      at eval (eval at create (/Users/ratan/Developer/saibhajan/frontend/node_modules/tapable/lib/HookCodeFactory.js:31:10), <anonymous>:15:1)
+      at /Users/ratan/Developer/saibhajan/frontend/node_modules/enhanced-resolve/lib/Resolver.js:1132:5
+7:19:40 PM [vite] (client) Pre-transform error: Can't resolve 'tw-animate-css' in '/Users/ratan/Developer/saibhajan/frontend/src'
+  Plugin: @tailwindcss/vite:generate:serve
+  File: /Users/ratan/Developer/saibhajan/frontend/src/index.css
+7:21:03 PM [vite] (client) [console.error] TypeError: Failed to fetch
+    at submitRegistration (http://localhost:5174/src/pages/RegistrationPage.jsx:39:22)
+    at executeDispatch (http://localhost:5174/node_modules/.vite/deps/react-dom_client.js?v=baf5cea1:9141:5)
+    at runWithFiberInDEV (http://localhost:5174/node_modules/.vite/deps/react-dom_client.js?v=baf5cea1:851:66)
+    at processDispatchQueue (http://localhost:5174/node_modules/.vite/deps/react-dom_client.js?v=baf5cea1:9167:27)
+    at http://localhost:5174/node_modules/.vite/deps/react-dom_client.js?v=baf5cea1:9454:5
+    at batchedUpdates$1 (http://localhost:5174/node_modules/.vite/deps/react-dom_client.js?v=baf5cea1:2044:12)
+    at dispatchEventForPluginEventSystem (http://localhost:5174/node_modules/.vite/deps/react-dom_client.js?v=baf5cea1:9240:4)
+    at dispatchEvent (http://localhost:5174/node_modules/.vite/deps/react-dom_client.js?v=baf5cea1:11319:29)
+    at dispatchDiscreteEvent (http://localhost:5174/node_modules/.vite/deps/react-dom_client.js?v=baf5cea1:11301:56)
+7:26:08 PM [vite] (client) hmr update /src/pages/RegistrationPage.jsx, /src/index.css
+7:28:33 PM [vite] (client) hmr update /src/App.jsx, /src/index.css
+7:28:58 PM [vite] (client) hmr update /src/pages/AdminDashboard.jsx, /src/index.css
+7:29:34 PM [vite] (client) hmr update /src/App.jsx, /src/index.css
+7:29:45 PM [vite] (client) hmr update /src/pages/RegistrationPage.jsx, /src/index.css
+7:29:56 PM [vite] (client) hmr update /src/pages/RegistrationPage.jsx, /src/index.css
+7:32:28 PM [vite] (client) [console.error] TypeError: Failed to fetch
+    at submitRegistration (http://localhost:5174/src/pages/RegistrationPage.jsx?t=1787320796607:50:22)
+    at executeDispatch (http://localhost:5174/node_modules/.vite/deps/react-dom_client.js?v=baf5cea1:9141:5)
+    at runWithFiberInDEV (http://localhost:5174/node_modules/.vite/deps/react-dom_client.js?v=baf5cea1:851:66)
+    at processDispatchQueue (http://localhost:5174/node_modules/.vite/deps/react-dom_client.js?v=baf5cea1:9167:27)
+    at http://localhost:5174/node_modules/.vite/deps/react-dom_client.js?v=baf5cea1:9454:5
+    at batchedUpdates$1 (http://localhost:5174/node_modules/.vite/deps/react-dom_client.js?v=baf5cea1:2044:12)
+    at dispatchEventForPluginEventSystem (http://localhost:5174/node_modules/.vite/deps/react-dom_client.js?v=baf5cea1:9240:4)
+    at dispatchEvent (http://localhost:5174/node_modules/.vite/deps/react-dom_client.js?v=baf5cea1:11319:29)
+    at dispatchDiscreteEvent (http://localhost:5174/node_modules/.vite/deps/react-dom_client.js?v=baf5cea1:11301:56)
+7:36:27 PM [vite] (client) hmr update /src/pages/AdminLogin.jsx, /src/index.css
+7:36:36 PM [vite] (client) hmr update /src/pages/AdminDashboard.jsx, /src/index.css
+7:36:44 PM [vite] (client) hmr update /src/pages/PaymentPage.jsx, /src/index.css
+7:36:53 PM [vite] (client) hmr update /src/pages/RegistrationPage.jsx, /src/index.css

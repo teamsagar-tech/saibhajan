@@ -1,0 +1,876 @@
+
+> frontend@0.0.0 dev
+> vite
+
+4:31:02 PM [vite] (client) Re-optimizing dependencies because lockfile has changed
+
+  VITE v8.2.2  ready in 337 ms
+
+  ➜  Local:   http://localhost:5173/
+  ➜  Network: use --host to expose
+[vite:css][postcss] @import statements must precede all other statements (besides @charset or empty @layer) and be consecutive
+3797 |    }
+3798 |  }
+3799 |  @import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family...
+     |  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+3800 |  @font-face {
+3801 |    font-family: "Inter";
+4:33:26 PM [vite] (client) hmr update /src/pages/AdminDashboard.jsx, /src/index.css
+[vite:css][postcss] @import statements must precede all other statements (besides @charset or empty @layer) and be consecutive
+4151 |    }
+4152 |  }
+4153 |  @import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family...
+     |  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+4154 |  @font-face {
+4155 |    font-family: "Inter";
+4:34:55 PM [vite] (client) hmr update /src/pages/AdminDashboard.jsx, /src/index.css
+[vite:css][postcss] @import statements must precede all other statements (besides @charset or empty @layer) and be consecutive
+4173 |    }
+4174 |  }
+4175 |  @import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family...
+     |  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+4176 |  @font-face {
+4177 |    font-family: "Inter";
+4:43:00 PM [vite] (client) hmr update /src/pages/AdminDashboard.jsx, /src/index.css
+[vite:css][postcss] @import statements must precede all other statements (besides @charset or empty @layer) and be consecutive
+4228 |    }
+4229 |  }
+4230 |  @import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family...
+     |  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+4231 |  @font-face {
+4232 |    font-family: "Inter";
+4:54:43 PM [vite] (client) hmr update /src/pages/AdminDashboard.jsx, /src/index.css
+[vite:css][postcss] @import statements must precede all other statements (besides @charset or empty @layer) and be consecutive
+4259 |    }
+4260 |  }
+4261 |  @import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family...
+     |  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+4262 |  @font-face {
+4263 |    font-family: "Inter";
+4:55:34 PM [vite] (client) hmr update /src/pages/RegistrationPage.jsx, /src/index.css
+[vite:css][postcss] @import statements must precede all other statements (besides @charset or empty @layer) and be consecutive
+4267 |    }
+4268 |  }
+4269 |  @import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family...
+     |  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+4270 |  @font-face {
+4271 |    font-family: "Inter";
+4:58:32 PM [vite] (client) hmr update /src/pages/AdminDashboard.jsx, /src/index.css
+[vite:css][postcss] @import statements must precede all other statements (besides @charset or empty @layer) and be consecutive
+4267 |    }
+4268 |  }
+4269 |  @import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family...
+     |  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+4270 |  @font-face {
+4271 |    font-family: "Inter";
+5:01:26 PM [vite] (client) hmr update /src/components/FormBuilder.jsx, /src/index.css
+[vite:css][postcss] @import statements must precede all other statements (besides @charset or empty @layer) and be consecutive
+4273 |    }
+4274 |  }
+4275 |  @import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family...
+     |  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+4276 |  @font-face {
+4277 |    font-family: "Inter";
+5:03:15 PM [vite] (client) hmr update /src/components/FormBuilder.jsx, /src/index.css
+[vite:css][postcss] @import statements must precede all other statements (besides @charset or empty @layer) and be consecutive
+4279 |    }
+4280 |  }
+4281 |  @import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family...
+     |  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+4282 |  @font-face {
+4283 |    font-family: "Inter";
+5:04:41 PM [vite] (client) hmr update /src/App.jsx, /src/index.css
+[vite:css][postcss] @import statements must precede all other statements (besides @charset or empty @layer) and be consecutive
+4279 |    }
+4280 |  }
+4281 |  @import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family...
+     |  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+4282 |  @font-face {
+4283 |    font-family: "Inter";
+5:05:05 PM [vite] (client) hmr update /src/pages/AdminDashboard.jsx, /src/index.css
+[vite:css][postcss] @import statements must precede all other statements (besides @charset or empty @layer) and be consecutive
+4279 |    }
+4280 |  }
+4281 |  @import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family...
+     |  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+4282 |  @font-face {
+4283 |    font-family: "Inter";
+[vite:css][postcss] @import statements must precede all other statements (besides @charset or empty @layer) and be consecutive
+4279 |    }
+4280 |  }
+4281 |  @import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family...
+     |  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+4282 |  @font-face {
+4283 |    font-family: "Inter";
+[vite:css][postcss] @import statements must precede all other statements (besides @charset or empty @layer) and be consecutive
+4279 |    }
+4280 |  }
+4281 |  @import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family...
+     |  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+4282 |  @font-face {
+4283 |    font-family: "Inter";
+5:10:33 PM [vite] (client) hmr update /src/pages/AdminDashboard.jsx, /src/index.css
+[vite:css][postcss] @import statements must precede all other statements (besides @charset or empty @layer) and be consecutive
+4305 |    }
+4306 |  }
+4307 |  @import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family...
+     |  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+4308 |  @font-face {
+4309 |    font-family: "Inter";
+5:10:33 PM [vite] (client) dependency optimized: papaparse
+5:10:33 PM [vite] (client) optimized dependencies changed. reloading
+[vite:css][postcss] @import statements must precede all other statements (besides @charset or empty @layer) and be consecutive
+4305 |    }
+4306 |  }
+4307 |  @import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family...
+     |  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+4308 |  @font-face {
+4309 |    font-family: "Inter";
+5:10:51 PM [vite] (client) hmr update /src/pages/AdminDashboard.jsx, /src/index.css
+[vite:css][postcss] @import statements must precede all other statements (besides @charset or empty @layer) and be consecutive
+4305 |    }
+4306 |  }
+4307 |  @import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family...
+     |  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+4308 |  @font-face {
+4309 |    font-family: "Inter";
+5:11:13 PM [vite] (client) hmr update /src/pages/AdminDashboard.jsx, /src/index.css
+[vite:css][postcss] @import statements must precede all other statements (besides @charset or empty @layer) and be consecutive
+4305 |    }
+4306 |  }
+4307 |  @import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family...
+     |  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+4308 |  @font-face {
+4309 |    font-family: "Inter";
+5:11:47 PM [vite] (client) hmr update /src/pages/AdminDashboard.jsx, /src/index.css
+5:11:47 PM [vite] Internal server error: Transform failed with 1 error:
+
+[PARSE_ERROR] Adjacent JSX elements must be wrapped in an enclosing tag.
+     ╭─[ src/pages/AdminDashboard.jsx:527:13 ]
+     │
+ 527 │             </div>
+     │             ┬  
+     │             ╰── 
+     │ 
+     │ Help: Did you want a JSX fragment `<>...</>`?
+─────╯
+
+  Plugin: vite:oxc
+  File: /Users/ratan/Developer/saibhajan/frontend/src/pages/AdminDashboard.jsx
+      at transformWithOxc (file:///Users/ratan/Developer/saibhajan/frontend/node_modules/vite/dist/node/chunks/node.js:4103:19)
+      at TransformPluginContext.transform (file:///Users/ratan/Developer/saibhajan/frontend/node_modules/vite/dist/node/chunks/node.js:4174:26)
+      at EnvironmentPluginContainer.transform (file:///Users/ratan/Developer/saibhajan/frontend/node_modules/vite/dist/node/chunks/node.js:30932:51)
+      at async loadAndTransform (file:///Users/ratan/Developer/saibhajan/frontend/node_modules/vite/dist/node/chunks/node.js:20671:26)
+      at async viteTransformMiddleware (file:///Users/ratan/Developer/saibhajan/frontend/node_modules/vite/dist/node/chunks/node.js:25205:20)
+5:11:47 PM [vite] (client) [console.error] [vite] Failed to reload /src/pages/AdminDashboard.jsx. This could be due to syntax errors or importing non-existent modules. (see errors above)
+[vite:css][postcss] @import statements must precede all other statements (besides @charset or empty @layer) and be consecutive
+4305 |    }
+4306 |  }
+4307 |  @import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family...
+     |  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+4308 |  @font-face {
+4309 |    font-family: "Inter";
+5:11:47 PM [vite] Internal server error: Transform failed with 1 error:
+
+[PARSE_ERROR] Adjacent JSX elements must be wrapped in an enclosing tag.
+     ╭─[ src/pages/AdminDashboard.jsx:527:13 ]
+     │
+ 527 │             </div>
+     │             ┬  
+     │             ╰── 
+     │ 
+     │ Help: Did you want a JSX fragment `<>...</>`?
+─────╯
+
+  Plugin: vite:oxc
+  File: /Users/ratan/Developer/saibhajan/frontend/src/pages/AdminDashboard.jsx
+      at transformWithOxc (file:///Users/ratan/Developer/saibhajan/frontend/node_modules/vite/dist/node/chunks/node.js:4103:19)
+      at TransformPluginContext.transform (file:///Users/ratan/Developer/saibhajan/frontend/node_modules/vite/dist/node/chunks/node.js:4174:26)
+      at EnvironmentPluginContainer.transform (file:///Users/ratan/Developer/saibhajan/frontend/node_modules/vite/dist/node/chunks/node.js:30932:51)
+      at async loadAndTransform (file:///Users/ratan/Developer/saibhajan/frontend/node_modules/vite/dist/node/chunks/node.js:20671:26)
+      at async viteTransformMiddleware (file:///Users/ratan/Developer/saibhajan/frontend/node_modules/vite/dist/node/chunks/node.js:25205:20)
+5:11:47 PM [vite] (client) [console.error] [vite] Failed to reload /src/pages/AdminDashboard.jsx. This could be due to syntax errors or importing non-existent modules. (see errors above)
+5:11:47 PM [vite] Internal server error: Transform failed with 1 error:
+
+[PARSE_ERROR] Adjacent JSX elements must be wrapped in an enclosing tag.
+     ╭─[ src/pages/AdminDashboard.jsx:527:13 ]
+     │
+ 527 │             </div>
+     │             ┬  
+     │             ╰── 
+     │ 
+     │ Help: Did you want a JSX fragment `<>...</>`?
+─────╯
+
+  Plugin: vite:oxc
+  File: /Users/ratan/Developer/saibhajan/frontend/src/pages/AdminDashboard.jsx
+      at transformWithOxc (file:///Users/ratan/Developer/saibhajan/frontend/node_modules/vite/dist/node/chunks/node.js:4103:19)
+      at TransformPluginContext.transform (file:///Users/ratan/Developer/saibhajan/frontend/node_modules/vite/dist/node/chunks/node.js:4174:26)
+      at EnvironmentPluginContainer.transform (file:///Users/ratan/Developer/saibhajan/frontend/node_modules/vite/dist/node/chunks/node.js:30932:51)
+      at async loadAndTransform (file:///Users/ratan/Developer/saibhajan/frontend/node_modules/vite/dist/node/chunks/node.js:20671:26)
+      at async viteTransformMiddleware (file:///Users/ratan/Developer/saibhajan/frontend/node_modules/vite/dist/node/chunks/node.js:25205:20)
+5:11:47 PM [vite] (client) [console.error] [vite] Failed to reload /src/pages/AdminDashboard.jsx. This could be due to syntax errors or importing non-existent modules. (see errors above)
+5:11:47 PM [vite] Internal server error: Transform failed with 1 error:
+
+[PARSE_ERROR] Adjacent JSX elements must be wrapped in an enclosing tag.
+     ╭─[ src/pages/AdminDashboard.jsx:527:13 ]
+     │
+ 527 │             </div>
+     │             ┬  
+     │             ╰── 
+     │ 
+     │ Help: Did you want a JSX fragment `<>...</>`?
+─────╯
+
+  Plugin: vite:oxc
+  File: /Users/ratan/Developer/saibhajan/frontend/src/pages/AdminDashboard.jsx
+      at transformWithOxc (file:///Users/ratan/Developer/saibhajan/frontend/node_modules/vite/dist/node/chunks/node.js:4103:19)
+      at TransformPluginContext.transform (file:///Users/ratan/Developer/saibhajan/frontend/node_modules/vite/dist/node/chunks/node.js:4174:26)
+      at EnvironmentPluginContainer.transform (file:///Users/ratan/Developer/saibhajan/frontend/node_modules/vite/dist/node/chunks/node.js:30932:51)
+      at async loadAndTransform (file:///Users/ratan/Developer/saibhajan/frontend/node_modules/vite/dist/node/chunks/node.js:20671:26)
+      at async viteTransformMiddleware (file:///Users/ratan/Developer/saibhajan/frontend/node_modules/vite/dist/node/chunks/node.js:25205:20)
+5:11:47 PM [vite] (client) [console.error] [vite] Failed to reload /src/pages/AdminDashboard.jsx. This could be due to syntax errors or importing non-existent modules. (see errors above)
+5:12:09 PM [vite] (client) hmr update /src/pages/AdminDashboard.jsx, /src/index.css
+5:12:09 PM [vite] Internal server error: Transform failed with 1 error:
+
+[PARSE_ERROR] Adjacent JSX elements must be wrapped in an enclosing tag.
+     ╭─[ src/pages/AdminDashboard.jsx:565:13 ]
+     │
+ 565 │             </div>
+     │             ┬  
+     │             ╰── 
+     │ 
+     │ Help: Did you want a JSX fragment `<>...</>`?
+─────╯
+
+  Plugin: vite:oxc
+  File: /Users/ratan/Developer/saibhajan/frontend/src/pages/AdminDashboard.jsx
+      at transformWithOxc (file:///Users/ratan/Developer/saibhajan/frontend/node_modules/vite/dist/node/chunks/node.js:4103:19)
+      at TransformPluginContext.transform (file:///Users/ratan/Developer/saibhajan/frontend/node_modules/vite/dist/node/chunks/node.js:4174:26)
+      at EnvironmentPluginContainer.transform (file:///Users/ratan/Developer/saibhajan/frontend/node_modules/vite/dist/node/chunks/node.js:30932:51)
+      at async loadAndTransform (file:///Users/ratan/Developer/saibhajan/frontend/node_modules/vite/dist/node/chunks/node.js:20671:26)
+      at async viteTransformMiddleware (file:///Users/ratan/Developer/saibhajan/frontend/node_modules/vite/dist/node/chunks/node.js:25205:20)
+5:12:09 PM [vite] (client) [console.error] [vite] Failed to reload /src/pages/AdminDashboard.jsx. This could be due to syntax errors or importing non-existent modules. (see errors above)
+[vite:css][postcss] @import statements must precede all other statements (besides @charset or empty @layer) and be consecutive
+4305 |    }
+4306 |  }
+4307 |  @import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family...
+     |  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+4308 |  @font-face {
+4309 |    font-family: "Inter";
+5:12:09 PM [vite] Internal server error: Transform failed with 1 error:
+
+[PARSE_ERROR] Adjacent JSX elements must be wrapped in an enclosing tag.
+     ╭─[ src/pages/AdminDashboard.jsx:565:13 ]
+     │
+ 565 │             </div>
+     │             ┬  
+     │             ╰── 
+     │ 
+     │ Help: Did you want a JSX fragment `<>...</>`?
+─────╯
+
+  Plugin: vite:oxc
+  File: /Users/ratan/Developer/saibhajan/frontend/src/pages/AdminDashboard.jsx
+      at transformWithOxc (file:///Users/ratan/Developer/saibhajan/frontend/node_modules/vite/dist/node/chunks/node.js:4103:19)
+      at TransformPluginContext.transform (file:///Users/ratan/Developer/saibhajan/frontend/node_modules/vite/dist/node/chunks/node.js:4174:26)
+      at EnvironmentPluginContainer.transform (file:///Users/ratan/Developer/saibhajan/frontend/node_modules/vite/dist/node/chunks/node.js:30932:51)
+      at async loadAndTransform (file:///Users/ratan/Developer/saibhajan/frontend/node_modules/vite/dist/node/chunks/node.js:20671:26)
+      at async viteTransformMiddleware (file:///Users/ratan/Developer/saibhajan/frontend/node_modules/vite/dist/node/chunks/node.js:25205:20)
+5:12:09 PM [vite] (client) [console.error] [vite] Failed to reload /src/pages/AdminDashboard.jsx. This could be due to syntax errors or importing non-existent modules. (see errors above)
+5:12:09 PM [vite] Internal server error: Transform failed with 1 error:
+
+[PARSE_ERROR] Adjacent JSX elements must be wrapped in an enclosing tag.
+     ╭─[ src/pages/AdminDashboard.jsx:565:13 ]
+     │
+ 565 │             </div>
+     │             ┬  
+     │             ╰── 
+     │ 
+     │ Help: Did you want a JSX fragment `<>...</>`?
+─────╯
+
+  Plugin: vite:oxc
+  File: /Users/ratan/Developer/saibhajan/frontend/src/pages/AdminDashboard.jsx
+      at transformWithOxc (file:///Users/ratan/Developer/saibhajan/frontend/node_modules/vite/dist/node/chunks/node.js:4103:19)
+      at TransformPluginContext.transform (file:///Users/ratan/Developer/saibhajan/frontend/node_modules/vite/dist/node/chunks/node.js:4174:26)
+      at EnvironmentPluginContainer.transform (file:///Users/ratan/Developer/saibhajan/frontend/node_modules/vite/dist/node/chunks/node.js:30932:51)
+      at async loadAndTransform (file:///Users/ratan/Developer/saibhajan/frontend/node_modules/vite/dist/node/chunks/node.js:20671:26)
+      at async viteTransformMiddleware (file:///Users/ratan/Developer/saibhajan/frontend/node_modules/vite/dist/node/chunks/node.js:25205:20)
+5:12:09 PM [vite] (client) [console.error] [vite] Failed to reload /src/pages/AdminDashboard.jsx. This could be due to syntax errors or importing non-existent modules. (see errors above)
+5:12:09 PM [vite] Internal server error: Transform failed with 1 error:
+
+[PARSE_ERROR] Adjacent JSX elements must be wrapped in an enclosing tag.
+     ╭─[ src/pages/AdminDashboard.jsx:565:13 ]
+     │
+ 565 │             </div>
+     │             ┬  
+     │             ╰── 
+     │ 
+     │ Help: Did you want a JSX fragment `<>...</>`?
+─────╯
+
+  Plugin: vite:oxc
+  File: /Users/ratan/Developer/saibhajan/frontend/src/pages/AdminDashboard.jsx
+      at transformWithOxc (file:///Users/ratan/Developer/saibhajan/frontend/node_modules/vite/dist/node/chunks/node.js:4103:19)
+      at TransformPluginContext.transform (file:///Users/ratan/Developer/saibhajan/frontend/node_modules/vite/dist/node/chunks/node.js:4174:26)
+      at EnvironmentPluginContainer.transform (file:///Users/ratan/Developer/saibhajan/frontend/node_modules/vite/dist/node/chunks/node.js:30932:51)
+      at async loadAndTransform (file:///Users/ratan/Developer/saibhajan/frontend/node_modules/vite/dist/node/chunks/node.js:20671:26)
+      at async viteTransformMiddleware (file:///Users/ratan/Developer/saibhajan/frontend/node_modules/vite/dist/node/chunks/node.js:25205:20)
+5:12:09 PM [vite] (client) [console.error] [vite] Failed to reload /src/pages/AdminDashboard.jsx. This could be due to syntax errors or importing non-existent modules. (see errors above)
+5:12:39 PM [vite] (client) hmr update /src/pages/AdminDashboard.jsx, /src/index.css
+5:12:39 PM [vite] Internal server error: Transform failed with 1 error:
+
+[PARSE_ERROR] Adjacent JSX elements must be wrapped in an enclosing tag.
+     ╭─[ src/pages/AdminDashboard.jsx:604:13 ]
+     │
+ 604 │             </div>
+     │             ┬  
+     │             ╰── 
+     │ 
+     │ Help: Did you want a JSX fragment `<>...</>`?
+─────╯
+
+  Plugin: vite:oxc
+  File: /Users/ratan/Developer/saibhajan/frontend/src/pages/AdminDashboard.jsx
+      at transformWithOxc (file:///Users/ratan/Developer/saibhajan/frontend/node_modules/vite/dist/node/chunks/node.js:4103:19)
+      at TransformPluginContext.transform (file:///Users/ratan/Developer/saibhajan/frontend/node_modules/vite/dist/node/chunks/node.js:4174:26)
+      at EnvironmentPluginContainer.transform (file:///Users/ratan/Developer/saibhajan/frontend/node_modules/vite/dist/node/chunks/node.js:30932:51)
+      at async loadAndTransform (file:///Users/ratan/Developer/saibhajan/frontend/node_modules/vite/dist/node/chunks/node.js:20671:26)
+      at async viteTransformMiddleware (file:///Users/ratan/Developer/saibhajan/frontend/node_modules/vite/dist/node/chunks/node.js:25205:20)
+5:12:39 PM [vite] (client) [console.error] [vite] Failed to reload /src/pages/AdminDashboard.jsx. This could be due to syntax errors or importing non-existent modules. (see errors above)
+[vite:css][postcss] @import statements must precede all other statements (besides @charset or empty @layer) and be consecutive
+4305 |    }
+4306 |  }
+4307 |  @import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family...
+     |  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+4308 |  @font-face {
+4309 |    font-family: "Inter";
+5:12:39 PM [vite] Internal server error: Transform failed with 1 error:
+
+[PARSE_ERROR] Adjacent JSX elements must be wrapped in an enclosing tag.
+     ╭─[ src/pages/AdminDashboard.jsx:604:13 ]
+     │
+ 604 │             </div>
+     │             ┬  
+     │             ╰── 
+     │ 
+     │ Help: Did you want a JSX fragment `<>...</>`?
+─────╯
+
+  Plugin: vite:oxc
+  File: /Users/ratan/Developer/saibhajan/frontend/src/pages/AdminDashboard.jsx
+      at transformWithOxc (file:///Users/ratan/Developer/saibhajan/frontend/node_modules/vite/dist/node/chunks/node.js:4103:19)
+      at TransformPluginContext.transform (file:///Users/ratan/Developer/saibhajan/frontend/node_modules/vite/dist/node/chunks/node.js:4174:26)
+      at EnvironmentPluginContainer.transform (file:///Users/ratan/Developer/saibhajan/frontend/node_modules/vite/dist/node/chunks/node.js:30932:51)
+      at async loadAndTransform (file:///Users/ratan/Developer/saibhajan/frontend/node_modules/vite/dist/node/chunks/node.js:20671:26)
+      at async viteTransformMiddleware (file:///Users/ratan/Developer/saibhajan/frontend/node_modules/vite/dist/node/chunks/node.js:25205:20)
+5:12:39 PM [vite] (client) [console.error] [vite] Failed to reload /src/pages/AdminDashboard.jsx. This could be due to syntax errors or importing non-existent modules. (see errors above)
+5:12:39 PM [vite] Internal server error: Transform failed with 1 error:
+
+[PARSE_ERROR] Adjacent JSX elements must be wrapped in an enclosing tag.
+     ╭─[ src/pages/AdminDashboard.jsx:604:13 ]
+     │
+ 604 │             </div>
+     │             ┬  
+     │             ╰── 
+     │ 
+     │ Help: Did you want a JSX fragment `<>...</>`?
+─────╯
+
+  Plugin: vite:oxc
+  File: /Users/ratan/Developer/saibhajan/frontend/src/pages/AdminDashboard.jsx
+      at transformWithOxc (file:///Users/ratan/Developer/saibhajan/frontend/node_modules/vite/dist/node/chunks/node.js:4103:19)
+      at TransformPluginContext.transform (file:///Users/ratan/Developer/saibhajan/frontend/node_modules/vite/dist/node/chunks/node.js:4174:26)
+      at EnvironmentPluginContainer.transform (file:///Users/ratan/Developer/saibhajan/frontend/node_modules/vite/dist/node/chunks/node.js:30932:51)
+      at async loadAndTransform (file:///Users/ratan/Developer/saibhajan/frontend/node_modules/vite/dist/node/chunks/node.js:20671:26)
+      at async viteTransformMiddleware (file:///Users/ratan/Developer/saibhajan/frontend/node_modules/vite/dist/node/chunks/node.js:25205:20)
+5:12:39 PM [vite] (client) [console.error] [vite] Failed to reload /src/pages/AdminDashboard.jsx. This could be due to syntax errors or importing non-existent modules. (see errors above)
+5:12:39 PM [vite] Internal server error: Transform failed with 1 error:
+
+[PARSE_ERROR] Adjacent JSX elements must be wrapped in an enclosing tag.
+     ╭─[ src/pages/AdminDashboard.jsx:604:13 ]
+     │
+ 604 │             </div>
+     │             ┬  
+     │             ╰── 
+     │ 
+     │ Help: Did you want a JSX fragment `<>...</>`?
+─────╯
+
+  Plugin: vite:oxc
+  File: /Users/ratan/Developer/saibhajan/frontend/src/pages/AdminDashboard.jsx
+      at transformWithOxc (file:///Users/ratan/Developer/saibhajan/frontend/node_modules/vite/dist/node/chunks/node.js:4103:19)
+      at TransformPluginContext.transform (file:///Users/ratan/Developer/saibhajan/frontend/node_modules/vite/dist/node/chunks/node.js:4174:26)
+      at EnvironmentPluginContainer.transform (file:///Users/ratan/Developer/saibhajan/frontend/node_modules/vite/dist/node/chunks/node.js:30932:51)
+      at async loadAndTransform (file:///Users/ratan/Developer/saibhajan/frontend/node_modules/vite/dist/node/chunks/node.js:20671:26)
+      at async viteTransformMiddleware (file:///Users/ratan/Developer/saibhajan/frontend/node_modules/vite/dist/node/chunks/node.js:25205:20)
+5:12:39 PM [vite] (client) [console.error] [vite] Failed to reload /src/pages/AdminDashboard.jsx. This could be due to syntax errors or importing non-existent modules. (see errors above)
+5:13:20 PM [vite] (client) Pre-transform error: Transform failed with 1 error:
+
+[PARSE_ERROR] Adjacent JSX elements must be wrapped in an enclosing tag.
+     ╭─[ src/pages/AdminDashboard.jsx:604:13 ]
+     │
+ 604 │             </div>
+     │             ┬  
+     │             ╰── 
+     │ 
+     │ Help: Did you want a JSX fragment `<>...</>`?
+─────╯
+
+  Plugin: vite:oxc
+  File: /Users/ratan/Developer/saibhajan/frontend/src/pages/AdminDashboard.jsx
+5:13:20 PM [vite] Internal server error: Transform failed with 1 error:
+
+[PARSE_ERROR] Adjacent JSX elements must be wrapped in an enclosing tag.
+     ╭─[ src/pages/AdminDashboard.jsx:604:13 ]
+     │
+ 604 │             </div>
+     │             ┬  
+     │             ╰── 
+     │ 
+     │ Help: Did you want a JSX fragment `<>...</>`?
+─────╯
+
+  Plugin: vite:oxc
+  File: /Users/ratan/Developer/saibhajan/frontend/src/pages/AdminDashboard.jsx
+      at transformWithOxc (file:///Users/ratan/Developer/saibhajan/frontend/node_modules/vite/dist/node/chunks/node.js:4103:19)
+      at TransformPluginContext.transform (file:///Users/ratan/Developer/saibhajan/frontend/node_modules/vite/dist/node/chunks/node.js:4174:26)
+      at EnvironmentPluginContainer.transform (file:///Users/ratan/Developer/saibhajan/frontend/node_modules/vite/dist/node/chunks/node.js:30932:51)
+      at async loadAndTransform (file:///Users/ratan/Developer/saibhajan/frontend/node_modules/vite/dist/node/chunks/node.js:20671:26)
+      at async viteTransformMiddleware (file:///Users/ratan/Developer/saibhajan/frontend/node_modules/vite/dist/node/chunks/node.js:25205:20)
+5:13:21 PM [vite] Internal server error: Transform failed with 1 error:
+
+[PARSE_ERROR] Adjacent JSX elements must be wrapped in an enclosing tag.
+     ╭─[ src/pages/AdminDashboard.jsx:604:13 ]
+     │
+ 604 │             </div>
+     │             ┬  
+     │             ╰── 
+     │ 
+     │ Help: Did you want a JSX fragment `<>...</>`?
+─────╯
+
+  Plugin: vite:oxc
+  File: /Users/ratan/Developer/saibhajan/frontend/src/pages/AdminDashboard.jsx
+      at transformWithOxc (file:///Users/ratan/Developer/saibhajan/frontend/node_modules/vite/dist/node/chunks/node.js:4103:19)
+      at TransformPluginContext.transform (file:///Users/ratan/Developer/saibhajan/frontend/node_modules/vite/dist/node/chunks/node.js:4174:26)
+      at EnvironmentPluginContainer.transform (file:///Users/ratan/Developer/saibhajan/frontend/node_modules/vite/dist/node/chunks/node.js:30932:51)
+      at async loadAndTransform (file:///Users/ratan/Developer/saibhajan/frontend/node_modules/vite/dist/node/chunks/node.js:20671:26)
+      at async viteTransformMiddleware (file:///Users/ratan/Developer/saibhajan/frontend/node_modules/vite/dist/node/chunks/node.js:25205:20)
+5:14:05 PM [vite] (client) hmr update /src/pages/AdminDashboard.jsx, /src/index.css
+[vite:css][postcss] @import statements must precede all other statements (besides @charset or empty @layer) and be consecutive
+4305 |    }
+4306 |  }
+4307 |  @import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family...
+     |  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+4308 |  @font-face {
+4309 |    font-family: "Inter";
+5:18:38 PM [vite] (client) hmr update /src/components/ui/DataTable.jsx, /src/index.css
+[vite:css][postcss] @import statements must precede all other statements (besides @charset or empty @layer) and be consecutive
+4352 |    }
+4353 |  }
+4354 |  @import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family...
+     |  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+4355 |  @font-face {
+4356 |    font-family: "Inter";
+5:18:38 PM [vite] (client) [Unhandled error] ReferenceError: title is not defined
+ > DataTable src/components/ui/DataTable.jsx:81:8
+    79 |      <div className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden flex flex-col w-full">
+    80 |        {/* Header (optional) */}
+    81 |        {(title || description || action) && (
+       |          ^
+    82 |          <div className="p-4 sm:p-6 border-b border-slate-100 bg-slate-50/50 flex flex-col sm:flex-row justify-between...
+    83 |            <div>
+ > Object.react_stack_bottom_frame node_modules/react-dom/cjs/react-dom-client.development.js:25904:19
+ > renderWithHooks node_modules/react-dom/cjs/react-dom-client.development.js:7662:21
+ > updateFunctionComponent node_modules/react-dom/cjs/react-dom-client.development.js:10166:18
+ > beginWork node_modules/react-dom/cjs/react-dom-client.development.js:11778:17
+ > runWithFiberInDEV node_modules/react-dom/cjs/react-dom-client.development.js:871:29
+ > performUnitOfWork node_modules/react-dom/cjs/react-dom-client.development.js:17641:21
+ > workLoopSync node_modules/react-dom/cjs/react-dom-client.development.js:17469:40
+ > renderRootSync node_modules/react-dom/cjs/react-dom-client.development.js:17450:10
+ > performWorkOnRoot node_modules/react-dom/cjs/react-dom-client.development.js:16583:34
+
+5:18:38 PM [vite] (client) [console.warn] An error occurred in the <DataTable> component.
+
+Consider adding an error boundary to your tree to customize error handling behavior.
+Visit https://react.dev/link/error-boundaries to learn more about error boundaries.
+
+5:19:06 PM [vite] (client) hmr update /src/pages/AdminDashboard.jsx, /src/index.css
+[vite:css][postcss] @import statements must precede all other statements (besides @charset or empty @layer) and be consecutive
+4352 |    }
+4353 |  }
+4354 |  @import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family...
+     |  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+4355 |  @font-face {
+4356 |    font-family: "Inter";
+5:19:06 PM [vite] (client) [Unhandled error] ReferenceError: title is not defined
+ > DataTable src/components/ui/DataTable.jsx:81:8
+    79 |      <div className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden flex flex-col w-full">
+    80 |        {/* Header (optional) */}
+    81 |        {(title || description || action) && (
+       |          ^
+    82 |          <div className="p-4 sm:p-6 border-b border-slate-100 bg-slate-50/50 flex flex-col sm:flex-row justify-between...
+    83 |            <div>
+ > Object.react_stack_bottom_frame node_modules/react-dom/cjs/react-dom-client.development.js:25904:19
+ > renderWithHooks node_modules/react-dom/cjs/react-dom-client.development.js:7662:21
+ > updateFunctionComponent node_modules/react-dom/cjs/react-dom-client.development.js:10166:18
+ > beginWork node_modules/react-dom/cjs/react-dom-client.development.js:11778:17
+ > runWithFiberInDEV node_modules/react-dom/cjs/react-dom-client.development.js:871:29
+ > performUnitOfWork node_modules/react-dom/cjs/react-dom-client.development.js:17641:21
+ > workLoopSync node_modules/react-dom/cjs/react-dom-client.development.js:17469:40
+ > renderRootSync node_modules/react-dom/cjs/react-dom-client.development.js:17450:10
+ > performWorkOnRoot node_modules/react-dom/cjs/react-dom-client.development.js:16583:34
+
+5:19:06 PM [vite] (client) [console.warn] An error occurred in the <DataTable> component.
+
+Consider adding an error boundary to your tree to customize error handling behavior.
+Visit https://react.dev/link/error-boundaries to learn more about error boundaries.
+
+5:19:25 PM [vite] (client) [Unhandled error] ReferenceError: title is not defined
+ > DataTable src/components/ui/DataTable.jsx:81:8
+    79 |      <div className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden flex flex-col w-full">
+    80 |        {/* Header (optional) */}
+    81 |        {(title || description || action) && (
+       |          ^
+    82 |          <div className="p-4 sm:p-6 border-b border-slate-100 bg-slate-50/50 flex flex-col sm:flex-row justify-between...
+    83 |            <div>
+ > Object.react_stack_bottom_frame node_modules/react-dom/cjs/react-dom-client.development.js:25904:19
+ > renderWithHooks node_modules/react-dom/cjs/react-dom-client.development.js:7662:21
+ > updateFunctionComponent node_modules/react-dom/cjs/react-dom-client.development.js:10166:18
+ > beginWork node_modules/react-dom/cjs/react-dom-client.development.js:11778:17
+ > runWithFiberInDEV node_modules/react-dom/cjs/react-dom-client.development.js:871:29
+ > performUnitOfWork node_modules/react-dom/cjs/react-dom-client.development.js:17641:21
+ > workLoopSync node_modules/react-dom/cjs/react-dom-client.development.js:17469:40
+ > renderRootSync node_modules/react-dom/cjs/react-dom-client.development.js:17450:10
+ > performWorkOnRoot node_modules/react-dom/cjs/react-dom-client.development.js:16583:34
+
+5:19:25 PM [vite] (client) [console.warn] An error occurred in the <DataTable> component.
+
+Consider adding an error boundary to your tree to customize error handling behavior.
+Visit https://react.dev/link/error-boundaries to learn more about error boundaries.
+
+5:19:49 PM [vite] (client) hmr update /src/components/ui/DataTable.jsx, /src/index.css
+[vite:css][postcss] @import statements must precede all other statements (besides @charset or empty @layer) and be consecutive
+4352 |    }
+4353 |  }
+4354 |  @import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family...
+     |  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+4355 |  @font-face {
+4356 |    font-family: "Inter";
+5:23:32 PM [vite] (client) hmr update /src/pages/AdminDashboard.jsx, /src/index.css
+[vite:css][postcss] @import statements must precede all other statements (besides @charset or empty @layer) and be consecutive
+4358 |    }
+4359 |  }
+4360 |  @import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family...
+     |  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+4361 |  @font-face {
+4362 |    font-family: "Inter";
+5:24:57 PM [vite] (client) [Unhandled error] ReferenceError: Trash2 is not defined
+ > Object.render src/pages/AdminDashboard.jsx:456:13
+    454 |          <div className="text-right">
+    455 |            <Button size="icon" variant="ghost" className="text-rose-500 hover:text-rose-700 hover:bg-rose-50" onClick=...
+    456 |              <Trash2 size={18} />
+        |               ^
+    457 |            </Button>
+    458 |          </div>
+ > src/components/ui/DataTable.jsx:165:40
+ > src/components/ui/DataTable.jsx:163:27
+ > DataTable src/components/ui/DataTable.jsx:161:28
+ > Object.react_stack_bottom_frame node_modules/react-dom/cjs/react-dom-client.development.js:25904:19
+ > renderWithHooks node_modules/react-dom/cjs/react-dom-client.development.js:7662:21
+ > updateFunctionComponent node_modules/react-dom/cjs/react-dom-client.development.js:10166:18
+ > beginWork node_modules/react-dom/cjs/react-dom-client.development.js:11778:17
+
+5:24:57 PM [vite] (client) [console.warn] An error occurred in the <DataTable> component.
+
+Consider adding an error boundary to your tree to customize error handling behavior.
+Visit https://react.dev/link/error-boundaries to learn more about error boundaries.
+
+5:25:25 PM [vite] (client) [Unhandled error] ReferenceError: Trash2 is not defined
+ > Object.render src/pages/AdminDashboard.jsx:456:13
+    454 |          <div className="text-right">
+    455 |            <Button size="icon" variant="ghost" className="text-rose-500 hover:text-rose-700 hover:bg-rose-50" onClick=...
+    456 |              <Trash2 size={18} />
+        |               ^
+    457 |            </Button>
+    458 |          </div>
+ > src/components/ui/DataTable.jsx:165:40
+ > src/components/ui/DataTable.jsx:163:27
+ > DataTable src/components/ui/DataTable.jsx:161:28
+ > Object.react_stack_bottom_frame node_modules/react-dom/cjs/react-dom-client.development.js:25904:19
+ > renderWithHooks node_modules/react-dom/cjs/react-dom-client.development.js:7662:21
+ > updateFunctionComponent node_modules/react-dom/cjs/react-dom-client.development.js:10166:18
+ > beginWork node_modules/react-dom/cjs/react-dom-client.development.js:11778:17
+
+5:25:25 PM [vite] (client) [console.warn] An error occurred in the <DataTable> component.
+
+Consider adding an error boundary to your tree to customize error handling behavior.
+Visit https://react.dev/link/error-boundaries to learn more about error boundaries.
+
+5:25:28 PM [vite] (client) hmr update /src/pages/AdminDashboard.jsx, /src/index.css
+[vite:css][postcss] @import statements must precede all other statements (besides @charset or empty @layer) and be consecutive
+4358 |    }
+4359 |  }
+4360 |  @import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family...
+     |  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+4361 |  @font-face {
+4362 |    font-family: "Inter";
+5:25:29 PM [vite] (client) [Unhandled error] ReferenceError: Plus is not defined
+ > AdminDashboard src/pages/AdminDashboard.jsx:693:23
+    691 |                    action={
+    692 |                      <Button onClick={generateVolunteerLink} className="bg-indigo-600 hover:bg-indigo-700 h-11 rounded...
+    693 |                        <Plus className="mr-2 h-4 w-4" /> Volunteer Link
+        |                         ^
+    694 |                      </Button>
+    695 |                    }
+ > Object.react_stack_bottom_frame node_modules/react-dom/cjs/react-dom-client.development.js:25904:19
+ > renderWithHooks node_modules/react-dom/cjs/react-dom-client.development.js:7662:21
+ > updateFunctionComponent node_modules/react-dom/cjs/react-dom-client.development.js:10166:18
+ > beginWork node_modules/react-dom/cjs/react-dom-client.development.js:11778:17
+ > runWithFiberInDEV node_modules/react-dom/cjs/react-dom-client.development.js:871:29
+ > performUnitOfWork node_modules/react-dom/cjs/react-dom-client.development.js:17641:21
+ > workLoopSync node_modules/react-dom/cjs/react-dom-client.development.js:17469:40
+ > renderRootSync node_modules/react-dom/cjs/react-dom-client.development.js:17450:10
+ > performWorkOnRoot node_modules/react-dom/cjs/react-dom-client.development.js:16583:34
+
+5:25:29 PM [vite] (client) [console.warn] An error occurred in the <AdminDashboard> component.
+
+Consider adding an error boundary to your tree to customize error handling behavior.
+Visit https://react.dev/link/error-boundaries to learn more about error boundaries.
+
+5:25:37 PM [vite] (client) [Unhandled error] ReferenceError: Plus is not defined
+ > AdminDashboard src/pages/AdminDashboard.jsx:693:23
+    691 |                    action={
+    692 |                      <Button onClick={generateVolunteerLink} className="bg-indigo-600 hover:bg-indigo-700 h-11 rounded...
+    693 |                        <Plus className="mr-2 h-4 w-4" /> Volunteer Link
+        |                         ^
+    694 |                      </Button>
+    695 |                    }
+ > Object.react_stack_bottom_frame node_modules/react-dom/cjs/react-dom-client.development.js:25904:19
+ > renderWithHooks node_modules/react-dom/cjs/react-dom-client.development.js:7662:21
+ > updateFunctionComponent node_modules/react-dom/cjs/react-dom-client.development.js:10166:18
+ > beginWork node_modules/react-dom/cjs/react-dom-client.development.js:11778:17
+ > runWithFiberInDEV node_modules/react-dom/cjs/react-dom-client.development.js:871:29
+ > performUnitOfWork node_modules/react-dom/cjs/react-dom-client.development.js:17641:21
+ > workLoopSync node_modules/react-dom/cjs/react-dom-client.development.js:17469:40
+ > renderRootSync node_modules/react-dom/cjs/react-dom-client.development.js:17450:10
+ > performWorkOnRoot node_modules/react-dom/cjs/react-dom-client.development.js:16583:34
+
+5:25:37 PM [vite] (client) [console.warn] An error occurred in the <AdminDashboard> component.
+
+Consider adding an error boundary to your tree to customize error handling behavior.
+Visit https://react.dev/link/error-boundaries to learn more about error boundaries.
+
+5:25:37 PM [vite] (client) hmr update /src/pages/AdminDashboard.jsx, /src/index.css
+[vite:css][postcss] @import statements must precede all other statements (besides @charset or empty @layer) and be consecutive
+4358 |    }
+4359 |  }
+4360 |  @import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family...
+     |  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+4361 |  @font-face {
+4362 |    font-family: "Inter";
+5:27:32 PM [vite] (client) hmr update /src/pages/AdminDashboard.jsx, /src/index.css
+[vite:css][postcss] @import statements must precede all other statements (besides @charset or empty @layer) and be consecutive
+4358 |    }
+4359 |  }
+4360 |  @import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family...
+     |  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+4361 |  @font-face {
+4362 |    font-family: "Inter";
+5:28:08 PM [vite] (client) hmr update /src/pages/AdminDashboard.jsx, /src/index.css
+[vite:css][postcss] @import statements must precede all other statements (besides @charset or empty @layer) and be consecutive
+4358 |    }
+4359 |  }
+4360 |  @import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family...
+     |  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+4361 |  @font-face {
+4362 |    font-family: "Inter";
+5:29:26 PM [vite] (client) hmr update /src/pages/AdminDashboard.jsx, /src/index.css
+[vite:css][postcss] @import statements must precede all other statements (besides @charset or empty @layer) and be consecutive
+4358 |    }
+4359 |  }
+4360 |  @import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family...
+     |  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+4361 |  @font-face {
+4362 |    font-family: "Inter";
+5:30:23 PM [vite] (client) hmr update /src/pages/RegistrationPage.jsx, /src/index.css
+[vite:css][postcss] @import statements must precede all other statements (besides @charset or empty @layer) and be consecutive
+4370 |    }
+4371 |  }
+4372 |  @import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family...
+     |  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+4373 |  @font-face {
+4374 |    font-family: "Inter";
+5:30:47 PM [vite] (client) hmr update /src/pages/AdminDashboard.jsx, /src/index.css
+[vite:css][postcss] @import statements must precede all other statements (besides @charset or empty @layer) and be consecutive
+4373 |    }
+4374 |  }
+4375 |  @import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family...
+     |  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+4376 |  @font-face {
+4377 |    font-family: "Inter";
+5:34:43 PM [vite] (client) hmr update /src/pages/AdminDashboard.jsx, /src/index.css
+[vite:css][postcss] @import statements must precede all other statements (besides @charset or empty @layer) and be consecutive
+4385 |    }
+4386 |  }
+4387 |  @import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family...
+     |  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+4388 |  @font-face {
+4389 |    font-family: "Inter";
+5:35:57 PM [vite] (client) hmr update /src/pages/AdminDashboard.jsx, /src/index.css
+[vite:css][postcss] @import statements must precede all other statements (besides @charset or empty @layer) and be consecutive
+4385 |    }
+4386 |  }
+4387 |  @import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family...
+     |  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+4388 |  @font-face {
+4389 |    font-family: "Inter";
+[vite:css][postcss] @import statements must precede all other statements (besides @charset or empty @layer) and be consecutive
+4385 |    }
+4386 |  }
+4387 |  @import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family...
+     |  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+4388 |  @font-face {
+4389 |    font-family: "Inter";
+5:37:45 PM [vite] (client) hmr update /src/App.jsx, /src/index.css
+[vite:css][postcss] @import statements must precede all other statements (besides @charset or empty @layer) and be consecutive
+4385 |    }
+4386 |  }
+4387 |  @import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family...
+     |  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+4388 |  @font-face {
+4389 |    font-family: "Inter";
+5:37:45 PM [vite] (client) dependency optimized: react-hot-toast
+5:37:45 PM [vite] (client) optimized dependencies changed. reloading
+5:37:45 PM [vite] (client) [console.error] Invalid hook call. Hooks can only be called inside of the body of a function component. This could happen for one of the following reasons:
+1. You might have mismatching versions of React and the renderer (such as React DOM)
+2. You might be breaking the Rules of Hooks
+3. You might have more than one copy of React in the same app
+See https://react.dev/link/invalid-hook-call for tips about how to debug and fix this problem.
+5:37:45 PM [vite] (client) [console.error] Invalid hook call. Hooks can only be called inside of the body of a function component. This could happen for one of the following reasons:
+1. You might have mismatching versions of React and the renderer (such as React DOM)
+2. You might be breaking the Rules of Hooks
+3. You might have more than one copy of React in the same app
+See https://react.dev/link/invalid-hook-call for tips about how to debug and fix this problem.
+5:37:45 PM [vite] (client) [Unhandled error] TypeError: Cannot read properties of null (reading 'useState')
+ > exports.useState node_modules/react/cjs/react.development.js:1263:33
+ > V node_modules/.vite/deps/react-hot-toast.js?v=30a6ca1b:187:41
+ > w node_modules/.vite/deps/react-hot-toast.js?v=30a6ca1b:277:35
+ > Fe node_modules/.vite/deps/react-hot-toast.js?v=30a6ca1b:600:35
+ > Object.react_stack_bottom_frame node_modules/react-dom/cjs/react-dom-client.development.js:25904:19
+ > renderWithHooks node_modules/react-dom/cjs/react-dom-client.development.js:7662:21
+ > updateFunctionComponent node_modules/react-dom/cjs/react-dom-client.development.js:10166:18
+ > beginWork node_modules/react-dom/cjs/react-dom-client.development.js:11778:17
+ > runWithFiberInDEV node_modules/react-dom/cjs/react-dom-client.development.js:871:29
+ > performUnitOfWork node_modules/react-dom/cjs/react-dom-client.development.js:17641:21
+
+5:37:45 PM [vite] (client) [console.warn] An error occurred in the <Fe> component.
+
+Consider adding an error boundary to your tree to customize error handling behavior.
+Visit https://react.dev/link/error-boundaries to learn more about error boundaries.
+
+[vite:css][postcss] @import statements must precede all other statements (besides @charset or empty @layer) and be consecutive
+4385 |    }
+4386 |  }
+4387 |  @import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family...
+     |  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+4388 |  @font-face {
+4389 |    font-family: "Inter";
+5:38:01 PM [vite] (client) hmr update /src/index.css, /src/components/EditRegistrationModal.jsx
+5:38:01 PM [vite] (client) hmr update /src/components/FormBuilder.jsx, /src/index.css
+5:38:01 PM [vite] (client) hmr update /src/pages/AdminDashboard.jsx, /src/index.css
+5:38:01 PM [vite] (client) hmr update /src/pages/PaymentPage.jsx, /src/index.css
+5:38:01 PM [vite] (client) hmr update /src/pages/RegistrationPage.jsx, /src/index.css
+[vite:css][postcss] @import statements must precede all other statements (besides @charset or empty @layer) and be consecutive
+4385 |    }
+4386 |  }
+4387 |  @import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family...
+     |  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+4388 |  @font-face {
+4389 |    font-family: "Inter";
+6:10:05 PM [vite] (client) hmr update /src/pages/AboutPage.jsx, /src/index.css
+6:10:05 PM [vite] (client) hmr update /src/pages/ActivitiesPage.jsx, /src/index.css
+6:10:05 PM [vite] (client) hmr update /src/pages/AdminDashboard.jsx, /src/index.css
+6:10:05 PM [vite] (client) hmr update /src/pages/AdminLogin.jsx, /src/index.css
+6:10:05 PM [vite] (client) hmr update /src/pages/ContactPage.jsx, /src/index.css
+6:10:05 PM [vite] (client) hmr update /src/pages/HomePage.jsx, /src/index.css
+6:10:05 PM [vite] (client) hmr update /src/pages/PaymentPage.jsx, /src/index.css
+6:10:05 PM [vite] (client) hmr update /src/pages/RegistrationPage.jsx, /src/index.css
+[vite:css][postcss] @import statements must precede all other statements (besides @charset or empty @layer) and be consecutive
+4385 |    }
+4386 |  }
+4387 |  @import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family...
+     |  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+4388 |  @font-face {
+4389 |    font-family: "Inter";
+6:11:25 PM [vite] (client) hmr update /src/pages/AdminDashboard.jsx, /src/index.css
+[vite:css][postcss] @import statements must precede all other statements (besides @charset or empty @layer) and be consecutive
+4385 |    }
+4386 |  }
+4387 |  @import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family...
+     |  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+4388 |  @font-face {
+4389 |    font-family: "Inter";
+6:14:36 PM [vite] (client) hmr update /src/pages/AdminDashboard.jsx, /src/index.css
+[vite:css][postcss] @import statements must precede all other statements (besides @charset or empty @layer) and be consecutive
+4389 |    }
+4390 |  }
+4391 |  @import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family...
+     |  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+4392 |  @font-face {
+4393 |    font-family: "Inter";
+6:23:02 PM [vite] (client) hmr update /src/pages/AdminDashboard.jsx, /src/index.css
+[vite:css][postcss] @import statements must precede all other statements (besides @charset or empty @layer) and be consecutive
+4389 |    }
+4390 |  }
+4391 |  @import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family...
+     |  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+4392 |  @font-face {
+4393 |    font-family: "Inter";
+6:25:31 PM [vite] (client) hmr update /src/pages/AdminDashboard.jsx, /src/index.css
+[vite:css][postcss] @import statements must precede all other statements (besides @charset or empty @layer) and be consecutive
+4389 |    }
+4390 |  }
+4391 |  @import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family...
+     |  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+4392 |  @font-face {
+4393 |    font-family: "Inter";
+6:26:16 PM [vite] (client) hmr update /src/pages/RegistrationPage.jsx, /src/index.css
+[vite:css][postcss] @import statements must precede all other statements (besides @charset or empty @layer) and be consecutive
+4405 |    }
+4406 |  }
+4407 |  @import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family...
+     |  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+4408 |  @font-face {
+4409 |    font-family: "Inter";
+6:27:08 PM [vite] (client) hmr update /src/pages/PaymentPage.jsx, /src/index.css
+[vite:css][postcss] @import statements must precede all other statements (besides @charset or empty @layer) and be consecutive
+4405 |    }
+4406 |  }
+4407 |  @import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family...
+     |  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+4408 |  @font-face {
+4409 |    font-family: "Inter";
+9:37:59 AM [vite] (client) hmr update /src/index.css, /src/components/EditRegistrationModal.jsx
+9:37:59 AM [vite] (client) hmr update /src/components/FormBuilder.jsx, /src/index.css
+9:37:59 AM [vite] (client) hmr update /src/pages/PaymentPage.jsx, /src/index.css
+9:37:59 AM [vite] (client) hmr update /src/pages/AdminDashboard.jsx, /src/index.css
+9:37:59 AM [vite] (client) hmr update /src/pages/AdminLogin.jsx, /src/index.css
+9:37:59 AM [vite] (client) hmr update /src/pages/RegistrationPage.jsx, /src/index.css
+9:38:49 AM [vite] (client) hmr update /src/App.jsx, /src/index.css
+9:42:54 AM [vite] (client) hmr update /src/pages/ActivitiesPage.jsx, /src/index.css
+9:43:29 AM [vite] (client) hmr update /src/App.jsx, /src/index.css
+9:43:37 AM [vite] (client) hmr update /src/App.jsx, /src/index.css
+9:55:39 AM [vite] (client) hmr update /src/pages/AdminLogin.jsx, /src/index.css
+9:55:56 AM [vite] (client) hmr update /src/pages/AdminDashboard.jsx, /src/index.css
+9:56:42 AM [vite] (client) hmr update /src/pages/RegistrationPage.jsx, /src/index.css
+9:58:36 AM [vite] (client) hmr update /src/pages/RegistrationPage.jsx, /src/index.css
+9:58:58 AM [vite] (client) hmr update /src/pages/AdminDashboard.jsx, /src/index.css
+9:59:35 AM [vite] (client) hmr update /src/pages/AdminDashboard.jsx, /src/index.css
+9:59:55 AM [vite] (client) hmr update /src/pages/AdminDashboard.jsx, /src/index.css
+10:01:28 AM [vite] (client) hmr update /src/pages/AdminDashboard.jsx, /src/index.css
+10:02:06 AM [vite] (client) hmr update /src/pages/RegistrationPage.jsx, /src/index.css
+10:02:34 AM [vite] (client) hmr update /src/pages/RegistrationPage.jsx, /src/index.css
+10:05:27 AM [vite] (client) hmr update /src/pages/RegistrationPage.jsx, /src/index.css

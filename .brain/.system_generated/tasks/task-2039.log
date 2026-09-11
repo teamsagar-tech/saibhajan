@@ -1,0 +1,61 @@
+Deploying Backend (excluding node_modules and .env)...
+spawn rsync -avz --exclude node_modules --exclude .env -e ssh -o StrictHostKeyChecking=no -p 22 backend/ root@95.135.166.109:/var/www/shrisaibhajansanskrutikmandal.com/backend/
+(root@95.135.166.109) Password: 
+Transfer starting: 29 files
+./
+package-lock.json
+routes/admin.js
+routes/registration.js
+
+sent 2964 bytes  received 1022 bytes  6967 bytes/sec
+total size is 148355  speedup is 37.22
+Deploying Frontend dist to html...
+spawn rsync -avz --delete -e ssh -o StrictHostKeyChecking=no -p 22 frontend/dist/ root@95.135.166.109:/var/www/shrisaibhajansanskrutikmandal.com/html/
+(root@95.135.166.109) Password: 
+Transfer starting: 9 files
+deleting assets/index-C7lMUEvx.css
+deleting assets/index-50wQb8XM.js
+./
+darshan_view.jpg
+favicon.svg
+hero_saibaba.jpg
+icons.svg
+index.html
+assets/
+assets/index-BEwoZdsR.js
+assets/index-CeRJvFnw.css
+
+sent 192117 bytes  received 12786 bytes  87711 bytes/sec
+total size is 2818409  speedup is 13.75
+Restarting Backend PM2 process...
+spawn ssh -o StrictHostKeyChecking=no -p 22 root@95.135.166.109 cd /var/www/shrisaibhajansanskrutikmandal.com/backend && npm install --production && pm2 restart saibhajan-api --update-env
+(root@95.135.166.109) Password: 
+npm warn config production Use `--omit=dev` instead.
+
+up to date, audited 193 packages in 1s
+
+41 packages are looking for funding
+  run `npm fund` for details
+
+4 vulnerabilities (3 moderate, 1 high)
+
+To address issues that do not require attention, run:
+  npm audit fix
+
+To address all issues (including breaking changes), run:
+  npm audit fix --force
+
+Run `npm audit` for details.
+[PM2] Applying action restartProcessId on app [saibhajan-api](ids: [ 3 ])
+[PM2] [saibhajan-api](3) ✓
+┌────┬─────────────────────┬─────────────┬─────────┬─────────┬──────────┬────────┬──────┬───────────┬──────────┬──────────┬──────────┬──────────┐
+│ id │ name                │ namespace   │ version │ mode    │ pid      │ uptime │ ↺    │ status    │ cpu      │ mem      │ user     │ watching │
+├────┼─────────────────────┼─────────────┼─────────┼─────────┼──────────┼────────┼──────┼───────────┼──────────┼──────────┼──────────┼──────────┤
+│ 1  │ retailnode-api      │ default     │ 1.0.0   │ fork    │ 47221    │ 5h     │ 62   │ online    │ 0%       │ 93.8mb   │ root     │ disabled │
+│ 3  │ saibhajan-api       │ default     │ 1.0.0   │ fork    │ 49152    │ 0s     │ 7    │ online    │ 0%       │ 17.6mb   │ root     │ disabled │
+│ 0  │ sriniwas-backend    │ default     │ 1.0.0   │ fork    │ 26579    │ 24h    │ 11   │ online    │ 0%       │ 78.2mb   │ root     │ disabled │
+│ 4  │ tally-sandbox       │ default     │ N/A     │ fork    │ 26618    │ 24h    │ 7    │ online    │ 0%       │ 32.2mb   │ root     │ disabled │
+│ 2  │ vh-bel-backend      │ default     │ 1.0.0   │ fork    │ 26595    │ 24h    │ 6    │ online    │ 0%       │ 62.9mb   │ root     │ disabled │
+└────┴─────────────────────┴─────────────┴─────────┴─────────┴──────────┴────────┴──────┴───────────┴──────────┴──────────┴──────────┴──────────┘
+host metrics | cpu: 13.3% | ram usage: 21.3% | disk: ⇓ 360.23mb/s ⇑ 179.485mb/s
+Deployment Complete!

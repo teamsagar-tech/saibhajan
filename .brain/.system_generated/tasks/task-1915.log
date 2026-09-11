@@ -1,0 +1,28 @@
+Deploying Backend...
+spawn scp -o StrictHostKeyChecking=no -P 22 -r backend/ root@95.135.166.109:/var/www/shrisaibhajansanskrutikmandal.com/
+(root@95.135.166.109) Password: 
+seed-admin.js                                   0%    0     0.0KB/s   --:-- ETAseed-admin.js                                 100%  869     4.7KB/s   00:00    
+database.js                                     0%    0     0.0KB/s   --:-- ETAdatabase.js                                   100%  437     2.5KB/s   00:00    
+server.js                                       0%    0     0.0KB/s   --:-- ETAserver.js                                     100% 1200     6.3KB/s   00:00    
+sync.js                                         0%    0     0.0KB/s   --:-- ETAsync.js                                       100% 5748    21.2KB/s   00:00    
+LICENSE                                         0%    0     0.0KB/s   --:-- ETALICENSE                                       100% 1104     5.8KB/s   00:00    
+CHANGELOG.md                                    0%    0     0.0KB/s   --:-- ETACHANGELOG.md                                  100% 4138    17.1KB/s   00:00    
+pako_inflate.js                                 0%    0     0.0KB/s   --:-- ETApako_inflate.js                               100%  106KB 172.3KB/s   00:00    
+pako_deflate.js                                 0%    0     0.0KB/s   --:-- ETApako_deflate.js                               100%  125KB 245.8KB/s   00:00    
+pako.min.js                                     0%    0     0.0KB/s   --:-- ETApako.min.js                                   100%   45KB 115.4KB/s   00:00    
+pako_deflate.min.js                             0%    0     0.0KB/s   --:-- ETApako_deflate.min.js                           100%   27KB  67.7KB/s   00:00    
+pako.js                                         0%    0     0.0KB/s   --:-- ETApako.js                                       100%  216KB 350.6KB/s   00:00    
+pako_inflate.min.js                             0%    0     0.0KB/s   --:-- ETApako_inflate.min.js                           100%   22KB  74.1KB/s   00:00    
+index.js                                        0%    0     0.0KB/s   --:-- ETAindex.js                                      100%  347     2.0KB/s   00:00    
+README.md                                       0%    0     0.0KB/s   --:-- ETAREADME.md                                     100% 6066    22.5KB/s   00:00    
+package.json                                    0%    0     0.0KB/s   --:-- ETApackage.json                                  100% 1026     5.7KB/s   00:00    
+inflate.js                                      0%    0     0.0KB/s   --:-- ETAinflate.js                                    100%   12KB  38.2KB/s   00:00    
+deflate.js                                      0%    0     0.0KB/s   --:-- ETAdeflate.js                                    100%   11KB  45.2KB/s   00:00    
+strings.js                                      0%    0     0.0KB/s   --:-- ETAstrings.js                                    100% 5293    23.2KB/s   00:00    
+common.js                                       0%    0     0.0KB/s   --:-- ETAcommon.js                                     100% 2444    11.6KB/s   00:00    
+constants.js                                    0%    0     0.0KB/s   --:-- ETAconstants.js                                  100% 2312    11.1KB/s   00:00    
+inflate.js                                      0%    0     0.0KB/s   --:-- ETAinflate.js                                    100%   49KB 115.1KB/s   00:00    
+deflate.js                                      0%    0     0.0KB/s   --:-- ETAdeflate.js                                    100%   60KB 155.0KB/s   00:00    
+crc32.js                                        0%    0     0.0KB/s   --:-- ETAcrc32.js                                      100% 1750     9.7KB/s   00:00    
+zstream.js                                      0%    0     0.0KB/s   --:-- ETAzstream.js                                    100% 1811     9.0KB/s   00:00    
+inffast.js                                      0%    0     0.0KB/s   --:-- ETAinffast.js                                    100%   12KB  37.3KB/s   00:00    
