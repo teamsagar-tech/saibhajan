@@ -15,7 +15,10 @@ import {
   Disc,
   SkipBack,
   SkipForward,
-  Radio
+  Radio,
+  Quote,
+  Flame,
+  Award
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -25,45 +28,99 @@ import { audioTracksData } from '../components/DevotionalAudioSanctuary';
 import { articlesData } from './articlesData';
 
 const ImageSlider = () => {
-  const images = [
-    "/hero_saibaba.jpg",
-    "/darshan_view.jpg",
+  const slides = [
+    {
+      img: "/hero_saibaba.jpg",
+      shloka: "॥ ॐ साई श्री साई जय जय साई ॥",
+      titleMr: "श्री साईभजन सांस्कृतिक मंडळ, भांडुप (प.)",
+      titleEn: "Shree Sai Bhajan Sanskrutik Mandal, Bhandup",
+      subtitleMr: "श्रद्धा आणि सबुरीच्या अमर प्रेरणेतून सुरू झालेला २८ वर्षांचा अखंड सेवाप्रवास",
+      subtitleEn: "A 28-Year Sacred Legacy of Faith, Devotion and Selfless Seva (Since 1999)"
+    },
+    {
+      img: "/darshan_view.jpg",
+      shloka: "॥ सबका मालिक एक • अखंड पदयात्रा परंपरा ॥",
+      titleMr: "भांडुप ते शिर्डी श्री साई पालखी पदयात्रा",
+      titleEn: "Bhandup to Shirdi Shri Sai Palkhi Padyatra",
+      subtitleMr: "हजारो भाविकांच्या भक्तीने पावन झालेला शिर्डीचा आनंदमय प्रवास",
+      subtitleEn: "Uniting over 1,800 pilgrims on the sacred footmarch to Shirdi"
+    },
   ];
   const [currentIndex, setCurrentIndex] = useState(0);
 
   useEffect(() => {
     const timer = setInterval(() => {
-      setCurrentIndex((prev) => (prev + 1) % images.length);
-    }, 5000);
+      setCurrentIndex((prev) => (prev + 1) % slides.length);
+    }, 6000);
     return () => clearInterval(timer);
-  }, [images.length]);
+  }, [slides.length]);
 
   return (
-    <div className="relative w-full h-[55vh] md:h-[80vh] overflow-hidden bg-stone-900 border-b-4 border-amber-600/40 shadow-2xl z-10">
-      {images.map((img, idx) => (
+    <div className="relative w-full h-[65vh] md:h-[85vh] overflow-hidden bg-stone-950 border-b-4 border-amber-600/40 shadow-2xl z-10">
+      {slides.map((slide, idx) => (
         <div
           key={idx}
           className={`absolute inset-0 transition-opacity duration-1000 ${idx === currentIndex ? 'opacity-100' : 'opacity-0'}`}
         >
-          <img src={img} alt={`Slide ${idx + 1}`} className="w-full h-full object-cover opacity-85" />
-          <div className="absolute inset-0 bg-gradient-to-t from-stone-950/70 via-stone-950/20 to-transparent"></div>
+          <img 
+            src={slide.img} 
+            alt={slide.titleMr} 
+            className="w-full h-full object-cover object-center transform scale-102 transition-transform duration-10000" 
+          />
+          {/* Subtle multi-layer gradient for regal depth */}
+          <div className="absolute inset-0 bg-gradient-to-t from-stone-950 via-stone-950/40 to-stone-950/20"></div>
+          <div className="absolute inset-0 bg-radial from-transparent via-stone-950/30 to-stone-950/70"></div>
         </div>
       ))}
-      
-      {/* Auspicious Blessing Tag on Hero */}
-      <div className="absolute top-6 left-1/2 -translate-x-1/2 z-30 pointer-events-none">
-        <div className="bg-stone-950/75 backdrop-blur-md border border-amber-400/40 text-amber-200 text-xs md:text-sm font-serif px-4 py-1.5 rounded-full shadow-lg flex items-center gap-2">
-          <span>॥ ॐ श्री साईनाथाय नमः ॥</span>
-          <span>•</span>
-          <span className="text-amber-300">श्रद्धा आणि सबुरी</span>
+
+      {/* Elegant Hero Typography Overlay */}
+      <div className="absolute inset-0 z-20 flex flex-col items-center justify-center text-center px-4 max-w-4xl mx-auto space-y-4">
+        {/* Shloka Tag */}
+        <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-stone-950/75 backdrop-blur-md border border-amber-400/50 text-amber-200 text-xs md:text-sm font-serif shadow-lg animate-in fade-in duration-700">
+          <Flame size={14} className="text-amber-400" />
+          <span>{slides[currentIndex].shloka}</span>
+        </div>
+
+        {/* Grand Headline */}
+        <h1 className="text-3xl md:text-6xl font-serif font-bold text-white tracking-wide leading-tight drop-shadow-lg">
+          {slides[currentIndex].titleMr}
+        </h1>
+
+        {/* Subtitle */}
+        <p className="text-sm md:text-xl font-light text-amber-100/90 max-w-2xl leading-relaxed drop-shadow-md">
+          {slides[currentIndex].subtitleMr}
+        </p>
+
+        {/* Action Buttons on Hero */}
+        <div className="flex flex-wrap justify-center gap-3 pt-3">
+          <Link
+            to="/v2/padyatra"
+            className="px-6 py-2.5 rounded-full bg-[#9A1C1F] hover:bg-[#7D1618] text-white font-serif font-bold text-xs md:text-sm tracking-wide shadow-lg shadow-red-950/40 transition-all hover:scale-102 cursor-pointer"
+          >
+            पदयात्रा माहिती
+          </Link>
+          <Link
+            to="/register"
+            className="px-6 py-2.5 rounded-full bg-[#241B15]/90 hover:bg-[#150F0B] text-amber-200 border border-amber-400/40 font-serif font-bold text-xs md:text-sm tracking-wide shadow-lg transition-all hover:scale-102 cursor-pointer"
+          >
+            पदयात्रा नोंदणी
+          </Link>
+          <Link
+            to="/v2/donate"
+            className="px-6 py-2.5 rounded-full bg-amber-400/90 hover:bg-amber-300 text-stone-950 font-serif font-bold text-xs md:text-sm tracking-wide shadow-lg transition-all hover:scale-102 inline-flex items-center gap-1.5 cursor-pointer"
+          >
+            <Heart size={14} className="fill-red-700 text-red-700" />
+            <span>दान करा (Seva)</span>
+          </Link>
         </div>
       </div>
 
+      {/* Slide Indicators */}
       <div className="absolute bottom-6 left-0 right-0 flex justify-center space-x-3 z-30">
-        {images.map((_, idx) => (
+        {slides.map((_, idx) => (
           <button
             key={idx}
-            className={`h-2.5 rounded-full transition-all cursor-pointer ${idx === currentIndex ? 'bg-amber-400 w-8' : 'bg-white/60 hover:bg-white w-2.5'}`}
+            className={`h-2 rounded-full transition-all cursor-pointer ${idx === currentIndex ? 'bg-amber-400 w-8' : 'bg-white/50 hover:bg-white w-2'}`}
             onClick={() => setCurrentIndex(idx)}
             aria-label={`Go to slide ${idx + 1}`}
           />
@@ -173,94 +230,122 @@ const HomePageV2 = () => {
   }, []);
 
   return (
-    <div className="font-sans min-h-screen bg-[#FAF7F0] flex flex-col selection:bg-amber-200 text-stone-800">
+    <div className="font-sans min-h-screen bg-[#FBF8F2] flex flex-col selection:bg-amber-200 text-stone-800">
       <NavbarV2 />
       <ImageSlider />
 
       {/* ===================================================================== */}
-      {/* 1. SACRED FOUNDATION & PURPOSE (NO CARD - CLEAN OPEN TYPOGRAPHY)       */}
+      {/* 1. DEVOTIONAL PURPOSE & TRUST FOUNDATION SPREAD (PREMIUM EDITORIAL)   */}
       {/* ===================================================================== */}
-      <section className="py-16 md:py-24 bg-[#FFFDF9] border-b border-amber-900/10 relative">
-        <div className="container mx-auto px-6 max-w-5xl space-y-12">
+      <section className="py-16 md:py-24 bg-[#FBF8F2] border-b border-amber-900/10 relative overflow-hidden">
+        <div className="container mx-auto px-6 max-w-6xl space-y-16">
           
-          {/* Sacred Traditional Invocation */}
-          <div className="text-center space-y-3">
+          {/* Centered Motto Lockup */}
+          <div className="text-center max-w-3xl mx-auto space-y-4">
             <div className="flex items-center justify-center gap-3 text-amber-700 font-serif text-sm tracking-widest">
               <span>❖</span>
-              <span className="font-bold">॥ श्री सद्गुरू साईनाथ महाराज की जय ॥</span>
+              <span className="font-bold">॥ ॐ श्री साईनाथाय नमः ॥</span>
               <span>❖</span>
             </div>
 
-            <h2 className="text-3xl md:text-5xl font-serif text-stone-900 leading-snug italic font-medium max-w-4xl mx-auto">
+            <h2 className="text-3xl md:text-5xl font-serif text-stone-900 leading-tight italic font-medium">
               "{getLocalized(missionStatement)}"
             </h2>
             <p className="text-xs uppercase tracking-widest text-amber-800 font-bold">
               {lang === 'mr' ? 'श्री साईभजन सांस्कृतिक मंडळ, भांडुप (प.) • ब्रीदवाक्य' : 'Shree Sai Bhajan Sanskrutik Mandal • Guiding Motto'}
             </p>
+
+            <div className="flex items-center justify-center gap-4 pt-3">
+              <div className="w-20 md:w-32 h-px bg-gradient-to-r from-transparent via-amber-400 to-transparent"></div>
+              <span className="text-amber-600 text-base">ॐ</span>
+              <div className="w-20 md:w-32 h-px bg-gradient-to-r from-transparent via-amber-400 to-transparent"></div>
+            </div>
           </div>
 
-          {/* Quick Devotee Actions */}
-          <div className="flex flex-wrap justify-center gap-4 pt-1">
-            <Link
-              to="/v2/padyatra"
-              className="px-7 py-3 rounded-full bg-[#9A1C1F] hover:bg-[#7D1618] text-white font-serif font-bold text-sm tracking-wide shadow-md transition-all cursor-pointer"
-            >
-              {lang === 'mr' ? 'पदयात्रा माहिती' : lang === 'hi' ? 'पदयात्रा जानकारी' : 'Padyatra Information'}
-            </Link>
-            <Link
-              to="/register"
-              className="px-7 py-3 rounded-full bg-[#241B15] hover:bg-[#150F0B] text-amber-200 font-serif font-bold text-sm tracking-wide shadow-md transition-all cursor-pointer"
-            >
-              {lang === 'mr' ? 'पदयात्रा नोंदणी' : lang === 'hi' ? 'पदयात्रा पंजीकरण' : 'Pilgrim Registration'}
-            </Link>
-            <Link
-              to="/v2/donate"
-              className="px-7 py-3 rounded-full bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-900 font-serif font-bold text-sm tracking-wide shadow-xs transition-all inline-flex items-center gap-2 cursor-pointer"
-            >
-              <Heart size={15} className="fill-red-700 text-red-700" />
-              <span>{lang === 'mr' ? 'दान करा (Seva)' : lang === 'hi' ? 'दान करें' : 'Donate Us'}</span>
-            </Link>
-          </div>
+          {/* Editorial Welcome Spread: Portrait + Narrative (Clean Open Layout) */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
+            
+            {/* Left: Revered Sai Portrait with Archival Seal */}
+            <div className="lg:col-span-4 flex flex-col items-center">
+              <div className="relative group">
+                {/* Gold Aureole */}
+                <div className="absolute -inset-2 bg-gradient-to-tr from-amber-400/20 via-orange-400/10 to-red-400/20 rounded-3xl blur-lg pointer-events-none"></div>
 
-          {/* Traditional Ornamental Divider */}
-          <div className="flex items-center justify-center gap-4 py-2">
-            <div className="w-24 md:w-36 h-px bg-gradient-to-r from-transparent via-amber-400 to-transparent"></div>
-            <span className="text-amber-600 text-base">ॐ</span>
-            <div className="w-24 md:w-36 h-px bg-gradient-to-r from-transparent via-amber-400 to-transparent"></div>
-          </div>
-
-          {/* OPEN NARRATIVE - ZERO CARD, ZERO BORDER BOX, CLEAN EDITORIAL SPREAD */}
-          <div className="space-y-6 max-w-4xl mx-auto">
-            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-[#9A1C1F]">
-              <span className="w-2 h-2 rounded-full bg-[#9A1C1F]"></span>
-              <span>{lang === 'mr' ? 'मंडळाचा सेवाप्रवास (१९९९ पासून)' : lang === 'hi' ? 'मंडल का सेवा प्रवास (१९९९ से)' : 'OUR SACRED JOURNEY (SINCE 1999)'}</span>
+                <div className="relative w-64 h-80 md:w-72 md:h-92 rounded-2xl overflow-hidden shadow-2xl border-2 border-amber-400/60 bg-stone-100">
+                  <img
+                    src="/saibaba_color_portrait.jpg"
+                    alt="Shri Sachchidanand Sadguru Sainath Maharaj"
+                    className="w-full h-full object-cover group-hover:scale-103 transition-transform duration-700"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-stone-950/80 via-transparent to-transparent"></div>
+                  
+                  {/* Bottom Seal */}
+                  <div className="absolute bottom-3 inset-x-3 text-center text-white">
+                    <p className="text-xs font-serif font-bold text-amber-300">॥ सच्चिदानंद सद्गुरु साईनाथ ॥</p>
+                    <p className="text-[11px] text-stone-300 font-light">स्थापना १९९९ • २८ वर्षांची सेवा</p>
+                  </div>
+                </div>
+              </div>
             </div>
 
-            <div className="space-y-4 text-stone-700 font-light leading-relaxed text-base md:text-lg">
-              <p>
-                {lang === 'mr'
-                  ? 'सच्चिदानंद सद्गुरू साईनाथ महाराजांच्या दिव्य आशीर्वादाने, श्री साई भजन सांस्कृतिक मंडळ, भांडुप, यांचा सेवाप्रवास १९९९ मध्ये साईभक्तांना श्रद्धा, भक्ती आणि निःस्वार्थ सेवेच्या माध्यमातून एकत्र आणण्याच्या ध्येयाने सुरू झाला. मोजक्या भक्तांपासून सुरू झालेला हा प्रवास आज साईबाबांच्या श्रद्धा, सबुरी आणि मानवतेच्या शिकवणीचा प्रसार करणाऱ्या एका भक्तिमय परिवारात विस्तारला आहे.'
-                  : lang === 'hi'
-                  ? 'सच्चिदानंद सद्गुरु साईनाथ महाराज के दिव्य आशीर्वाद से, श्री साईं भजन सांस्कृतिक मंडल, भांडुप की सेवा यात्रा १९९९ में साईं भक्तों को श्रद्धा, भक्ति और निःस्वार्थ सेवा के सूत्र में जोड़ने के उद्देश्य से शुरू हुई। कुछ भक्तों के छोटे से समूह से शुरू हुई यह यात्रा आज साईं बाबा की श्रद्धा, सबुरी और मानवता की शिक्षाओं को आगे बढ़ाने वाला एक समर्पित भक्त परिवार बन चुकी है।'
-                  : 'With the divine blessings of Sachchidanand Sadguru Sainath Maharaj, Shree Sai Bhajan Sanskrutik Mandal, Bhandup, began its journey in 1999 with a vision to unite Sai devotees through faith, devotion and selfless service. What started as a humble gathering of devotees has grown into a vibrant community dedicated to spreading Sai Baba’s timeless message of Shraddha, Saburi and Humanity.'}
-              </p>
-              <p>
-                {lang === 'mr'
-                  ? 'वार्षिक श्री साई पालखी पदयात्रा, साई भंडारा, साई भजन, साई चरित्र पारायण आणि विविध सामाजिक उपक्रमांच्या माध्यमातून आम्ही समाजात एकता, बंधुभाव आणि सेवाभाव रुजवण्याचा प्रयत्न करतो.'
-                  : lang === 'hi'
-                  ? 'वार्षिक श्री साईं पालखी पदयात्रा, साईं भंडारा, साईं भजन, साईं चरित्र पारायण और विभिन्न सामाजिक सेवा गतिविधियों के माध्यम से हम समाज में एकता, भाईचारे और सेवा की भावना को मजबूत करने का प्रयास करते हैं।'
-                  : 'Through our annual Shri Sai Palkhi Padyatra to Shirdi, Sai Bhandara, devotional bhajans, Sai Charitra Parayan and social welfare initiatives, we strive to bring people together beyond differences and serve society with compassion.'}
-              </p>
+            {/* Right: Open Sacred Journey Narrative (NO CARD, NO BOX) */}
+            <div className="lg:col-span-8 space-y-5">
+              <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-[#9A1C1F]">
+                <span className="w-2 h-2 rounded-full bg-[#9A1C1F]"></span>
+                <span>{lang === 'mr' ? 'मंडळाचा सेवाप्रवास (१९९९ पासून)' : lang === 'hi' ? 'मंडल का सेवा प्रवास (१९९९ से)' : 'OUR SACRED JOURNEY (SINCE 1999)'}</span>
+              </div>
+
+              <h3 className="text-2xl md:text-3xl font-serif text-stone-900 font-bold leading-snug">
+                {lang === 'mr' ? 'श्रद्धा, सबुरी आणि मानवतेचा पावन मार्ग' : 'The Sacred Path of Faith, Patience & Humanity'}
+              </h3>
+
+              <div className="space-y-4 text-stone-700 font-light leading-relaxed text-base md:text-lg">
+                <p>
+                  {lang === 'mr'
+                    ? 'सच्चिदानंद सद्गुरू साईनाथ महाराजांच्या दिव्य आशीर्वादाने, श्री साई भजन सांस्कृतिक मंडळ, भांडुप, यांचा सेवाप्रवास १९९९ मध्ये साईभक्तांना श्रद्धा, भक्ती आणि निःस्वार्थ सेवेच्या माध्यमातून एकत्र आणण्याच्या ध्येयाने सुरू झाला. मोजक्या भक्तांपासून सुरू झालेला हा प्रवास आज साईबाबांच्या श्रद्धा, सबुरी आणि मानवतेच्या शिकवणीचा प्रसार करणाऱ्या एका भक्तिमय परिवारात विस्तारला आहे.'
+                    : lang === 'hi'
+                    ? 'सच्चिदानंद सद्गुरु साईनाथ महाराज के दिव्य आशीर्वाद से, श्री साईं भजन सांस्कृतिक मंडल, भांडुप की सेवा यात्रा १९९९ में साईं भक्तों को श्रद्धा, भक्ति और निःस्वार्थ सेवा के सूत्र में जोड़ने के उद्देश्य से शुरू हुई। कुछ भक्तों के छोटे से समूह से शुरू हुई यह यात्रा आज साईं बाबा की श्रद्धा, सबुरी और मानवता की शिक्षाओं को आगे बढ़ाने वाला एक समर्पित भक्त परिवार बन चुकी है।'
+                    : 'With the divine blessings of Sachchidanand Sadguru Sainath Maharaj, Shree Sai Bhajan Sanskrutik Mandal, Bhandup, began its journey in 1999 with a vision to unite Sai devotees through faith, devotion and selfless service. What started as a humble gathering of devotees has grown into a vibrant community dedicated to spreading Sai Baba’s timeless message of Shraddha, Saburi and Humanity.'}
+                </p>
+                <p>
+                  {lang === 'mr'
+                    ? 'वार्षिक श्री साई पालखी पदयात्रा, साई भंडारा, साई भजन, साई चरित्र पारायण आणि विविध सामाजिक उपक्रमांच्या माध्यमातून आम्ही समाजात एकता, बंधुभाव आणि सेवाभाव रुजवण्याचा प्रयत्न करतो.'
+                    : lang === 'hi'
+                    ? 'वार्षिक श्री साईं पालखी पदयात्रा, साईं भंडारा, साईं भजन, साईं चरित्र पारायण और विभिन्न सामाजिक सेवा गतिविधियों के माध्यम से हम समाज में एकता, भाईचारे और सेवा की भावना को मजबूत करने का प्रयास करते हैं।'
+                    : 'Through our annual Shri Sai Palkhi Padyatra to Shirdi, Sai Bhandara, devotional bhajans, Sai Charitra Parayan and social welfare initiatives, we strive to bring people together beyond differences and serve society with compassion.'}
+                </p>
+              </div>
+
+              {/* Devotional Key Pillars */}
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
+                <div className="border-l-2 border-[#9A1C1F] pl-3 py-1">
+                  <p className="text-xs font-serif font-bold text-stone-900">पालखी पदयात्रा</p>
+                  <p className="text-[11px] text-stone-500">भांडुप ते शिर्डी</p>
+                </div>
+                <div className="border-l-2 border-[#9A1C1F] pl-3 py-1">
+                  <p className="text-xs font-serif font-bold text-stone-900">भव्य साई भंडारा</p>
+                  <p className="text-[11px] text-stone-500">दीड लाख भाविक</p>
+                </div>
+                <div className="border-l-2 border-[#9A1C1F] pl-3 py-1">
+                  <p className="text-xs font-serif font-bold text-stone-900">नित्य साई भजन</p>
+                  <p className="text-[11px] text-stone-500">गुरुवार उपासना</p>
+                </div>
+                <div className="border-l-2 border-[#9A1C1F] pl-3 py-1">
+                  <p className="text-xs font-serif font-bold text-stone-900">चरित्र पारायण</p>
+                  <p className="text-[11px] text-stone-500">स्वातंत्र्य दिन</p>
+                </div>
+              </div>
             </div>
+
           </div>
 
         </div>
       </section>
 
       {/* ===================================================================== */}
-      {/* 2. SACRED MILESTONES & HISTORY (NO CARDS - CLEAN OPEN TYPOGRAPHY)      */}
+      {/* 2. SACRED MILESTONES & HISTORY SHOWCASE (HARMONIOUS DEVOTIONAL TONE)   */}
       {/* ===================================================================== */}
-      <section className="py-16 md:py-24 relative overflow-hidden bg-[#F5EFE6] border-b border-amber-900/15">
+      <section className="py-16 md:py-24 bg-[#F5EFE6] border-b border-amber-900/10 relative overflow-hidden">
         <div className="container mx-auto px-6 max-w-6xl space-y-16">
           
           {/* Section Header */}
@@ -278,9 +363,9 @@ const HomePageV2 = () => {
             </p>
           </div>
 
-          {/* Open Milestone Band (NO CARDS - Seamless Open Horizontal Stats) */}
+          {/* Open Milestone Band (Regal Gold Numbers, No Cards) */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-6 text-center border-y border-amber-300/70 py-10">
-            <div className="space-y-1.5 px-2">
+            <div className="space-y-1.5 px-3">
               <span className="text-3xl md:text-5xl font-serif font-bold text-[#9A1C1F] block">
                 {lang === 'mr' ? '२८ वे वर्ष' : '28th Year'}
               </span>
@@ -292,7 +377,7 @@ const HomePageV2 = () => {
               </p>
             </div>
 
-            <div className="space-y-1.5 px-2 border-l border-amber-300/40">
+            <div className="space-y-1.5 px-3 border-l border-amber-300/40">
               <span className="text-3xl md:text-5xl font-serif font-bold text-amber-800 block">
                 {lang === 'mr' ? '१,५००+' : '1,500+'}
               </span>
@@ -304,7 +389,7 @@ const HomePageV2 = () => {
               </p>
             </div>
 
-            <div className="space-y-1.5 px-2 border-t md:border-t-0 border-l-0 md:border-l border-amber-300/40 pt-4 md:pt-0">
+            <div className="space-y-1.5 px-3 border-t md:border-t-0 border-l-0 md:border-l border-amber-300/40 pt-4 md:pt-0">
               <span className="text-3xl md:text-5xl font-serif font-bold text-amber-900 block">
                 {lang === 'mr' ? '१,५०,०००+' : '1,50,000+'}
               </span>
@@ -316,7 +401,7 @@ const HomePageV2 = () => {
               </p>
             </div>
 
-            <div className="space-y-1.5 px-2 border-t md:border-t-0 border-l border-amber-300/40 pt-4 md:pt-0">
+            <div className="space-y-1.5 px-3 border-t md:border-t-0 border-l border-amber-300/40 pt-4 md:pt-0">
               <span className="text-3xl md:text-5xl font-serif font-bold text-[#9A1C1F] block">
                 {lang === 'mr' ? '७ लाख+' : '7 Lakh+'}
               </span>
@@ -329,19 +414,19 @@ const HomePageV2 = () => {
             </div>
           </div>
 
-          {/* Open Bhandup to Shirdi Padyatra Showcase (NO CARDS) */}
+          {/* Bhandup to Shirdi Padyatra Showcase (Editorial Spread) */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
             
             {/* Historic Photo */}
             <div className="lg:col-span-5 relative group">
-              <div className="relative rounded-2xl overflow-hidden shadow-xl border-2 border-amber-400/50 aspect-[4/3] md:aspect-square flex items-center justify-center">
+              <div className="relative rounded-2xl overflow-hidden shadow-2xl border-2 border-amber-400/60 aspect-[4/3] md:aspect-[5/4] flex items-center justify-center">
                 <img 
                   src="/history_temple.png" 
                   alt="Shri Sai Bhajan History • Bhandup to Shirdi Padyatra" 
                   className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-700" 
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent"></div>
-                <div className="absolute bottom-3 left-3 right-3 text-white">
+                <div className="absolute bottom-4 left-4 right-4 text-white">
                   <p className="text-xs uppercase tracking-wider text-amber-300 font-bold">॥ भांडुप ते शिर्डी पदयात्रा ॥</p>
                   <p className="text-xs text-stone-200">२८ वर्षांची अखंड पदयात्रा परंपरा</p>
                 </div>
@@ -397,7 +482,7 @@ const HomePageV2 = () => {
       {/* ===================================================================== */}
       {/* 3 & 4. COMBINED DEVOTIONAL SHRINE: LIVE DARSHAN & 18 AUDIO TRACKS     */}
       {/* ===================================================================== */}
-      <section className="py-16 md:py-24 bg-[#1F1610] text-[#FDF8EE] relative overflow-hidden border-y-4 border-amber-600/40">
+      <section className="py-16 md:py-24 bg-[#1C140E] text-[#FDF8EE] relative overflow-hidden border-y-4 border-amber-600/40">
         
         {/* Hidden Audio Element */}
         <audio 
@@ -407,12 +492,25 @@ const HomePageV2 = () => {
           onEnded={handleNextTrack}
         />
 
-        <div className="container mx-auto px-6 max-w-7xl relative z-10">
+        <div className="container mx-auto px-6 max-w-7xl relative z-10 space-y-10">
           
+          {/* Section Sacred Intro */}
+          <div className="text-center max-w-3xl mx-auto space-y-2">
+            <span className="text-xs font-serif uppercase tracking-widest text-amber-400 font-bold block">
+              ॥ नित्य संगीत व दर्शन दालन ॥
+            </span>
+            <h2 className="text-3xl md:text-5xl font-serif text-amber-100 font-bold leading-tight">
+              {lang === 'mr' ? 'लाईव्ह दर्शन आणि प्रासादिक संगीत' : 'Live Darshan & Sacred Audio Sanctuary'}
+            </h2>
+            <p className="text-xs md:text-sm text-amber-200/70 font-light">
+              श्री साईभजन सांस्कृतिक मंडळ, भांडुप (प.) • अधिकृत इन्स्टाग्राम व १८ भक्तिमय ऑडिओ ट्रॅक
+            </p>
+          </div>
+
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12 items-stretch">
             
             {/* COLUMN 1: LIVE INSTAGRAM STORIES & REELS (@shreesaibhajan) */}
-            <div className="bg-[#291C14] rounded-3xl p-6 md:p-8 border border-amber-500/30 flex flex-col justify-between shadow-xl relative">
+            <div className="bg-[#291C14] rounded-3xl p-6 md:p-8 border border-amber-500/30 flex flex-col justify-between shadow-2xl relative">
               <div className="space-y-6">
                 
                 {/* Header */}
@@ -444,7 +542,7 @@ const HomePageV2 = () => {
                   </p>
                 </div>
 
-                {/* Dynamic Content: Live API vs Direct Live Instagram Launcher */}
+                {/* Dynamic Content */}
                 {instagramData.connected && instagramData.stories.length > 0 ? (
                   <div className="space-y-3">
                     <p className="text-[11px] font-bold uppercase tracking-wider text-amber-300 flex items-center gap-1.5">
@@ -564,7 +662,7 @@ const HomePageV2 = () => {
             </div>
 
             {/* COLUMN 2: 18-TRACK AUTHENTIC SAI BHAJAN & AARTI SANCTUARY */}
-            <div className="bg-[#291C14] rounded-3xl p-6 md:p-8 border border-amber-500/30 flex flex-col justify-between shadow-xl relative">
+            <div className="bg-[#291C14] rounded-3xl p-6 md:p-8 border border-amber-500/30 flex flex-col justify-between shadow-2xl relative">
               <div className="space-y-6">
                 
                 {/* Header */}
@@ -706,9 +804,9 @@ const HomePageV2 = () => {
       </section>
 
       {/* ===================================================================== */}
-      {/* 5. DEVOTIONAL EDITORIAL SHOWCASE (OPEN EDITORIAL SPREAD - NO CARDS)   */}
+      {/* 5. DEVOTIONAL ARTICLES SPREAD (WITH AUTHENTIC DEVOTIONAL PHOTOGRAPHY)  */}
       {/* ===================================================================== */}
-      <section className="py-16 md:py-24 bg-[#FAF7F0] relative overflow-hidden border-b border-amber-900/15">
+      <section className="py-16 md:py-24 bg-[#FBF8F2] relative overflow-hidden border-b border-amber-900/15">
         <div className="container mx-auto px-6 max-w-7xl space-y-12">
           
           {/* Header */}
@@ -717,10 +815,10 @@ const HomePageV2 = () => {
               <span className="text-xs font-serif uppercase tracking-widest text-[#9A1C1F] font-bold block">
                 ॥ विशेष लेख व संस्मरण ॥
               </span>
-              <h2 className="text-3xl md:text-4xl font-serif text-stone-900 font-bold leading-tight">
+              <h2 className="text-3xl md:text-5xl font-serif text-stone-900 font-bold leading-tight">
                 {lang === 'mr' ? 'साई विचार, भक्ती व संस्मरण' : 'Sai Devotion, Wisdom & Service'}
               </h2>
-              <p className="text-stone-600 text-sm font-light max-w-2xl">
+              <p className="text-stone-600 text-sm md:text-base font-light max-w-2xl">
                 {lang === 'mr' 
                   ? 'सद्गुरू साईबाबांची शिकवण, पदयात्रेचे अलौकिक अनुभव आणि निःस्वार्थ सेवेचे पैलू मांडणारे विशेष संस्मरण.'
                   : 'Sacred teachings of Sadguru Sainath Maharaj, inspiring chronicles of our annual Palkhi Padyatra, and stories of selfless seva.'}
@@ -729,29 +827,39 @@ const HomePageV2 = () => {
 
             <Link
               to="/v2/articles"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white hover:bg-amber-50 border border-amber-300 text-stone-800 hover:text-[#9A1C1F] font-bold text-xs md:text-sm tracking-wide shadow-xs transition-all self-start md:self-auto cursor-pointer"
+              className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-white hover:bg-amber-50 border border-amber-300 text-stone-800 hover:text-[#9A1C1F] font-bold text-xs md:text-sm tracking-wide shadow-xs transition-all self-start md:self-auto cursor-pointer"
             >
               <span>{lang === 'mr' ? 'सर्व लेख पहा' : 'View All Articles'}</span>
               <ChevronRight size={15} />
             </Link>
           </div>
 
-          {/* Open Editorial Spread (NO BOXED CARDS - Clean Magazine Columns) */}
+          {/* Open Magazine Spread (With High-Resolution Editorial Visuals) */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
             
-            {/* FEATURED STORY 1 (Lead Article - Open Layout) */}
+            {/* FEATURED STORY 1 (Lead Article with Image) */}
             <div className="lg:col-span-7 space-y-6 lg:border-r lg:border-amber-300/60 lg:pr-10">
-              <div className="space-y-3">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-serif uppercase font-bold tracking-wider text-[#9A1C1F]">
+              
+              {/* Lead Image */}
+              <div className="relative h-64 sm:h-80 rounded-2xl overflow-hidden shadow-xl border-2 border-amber-400/50 group">
+                <img
+                  src="/hero_saibaba.jpg"
+                  alt={articlesData[0].title[lang] || articlesData[0].title.mr}
+                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-stone-950/80 via-transparent to-transparent"></div>
+                <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between text-white">
+                  <span className="text-xs font-serif uppercase tracking-wider font-bold bg-[#9A1C1F] px-3 py-1 rounded-full shadow-md">
                     ★ {articlesData[0].category[lang] || articlesData[0].category.mr}
                   </span>
-                  <span className="text-xs text-stone-500 font-mono flex items-center gap-1">
+                  <span className="text-xs text-amber-300 font-mono bg-stone-900/80 px-2.5 py-1 rounded-full flex items-center gap-1">
                     <Clock size={12} /> {articlesData[0].readTime}
                   </span>
                 </div>
+              </div>
 
-                <h3 className="text-2xl md:text-3xl font-serif font-bold text-stone-900 leading-snug hover:text-[#9A1C1F] transition-colors">
+              <div className="space-y-3">
+                <h3 className="text-2xl md:text-4xl font-serif font-bold text-stone-900 leading-snug hover:text-[#9A1C1F] transition-colors">
                   <Link to={`/v2/articles/${articlesData[0].slug}`}>
                     {articlesData[0].title[lang] || articlesData[0].title.mr}
                   </Link>
@@ -761,7 +869,7 @@ const HomePageV2 = () => {
                   {articlesData[0].excerpt[lang] || articlesData[0].excerpt.mr}
                 </p>
 
-                {/* Sacred Pillars (Open list) */}
+                {/* 4 Sacred Pillars (Open list) */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-3">
                   <div className="text-xs font-serif text-stone-800 flex items-center gap-2 border-l-2 border-[#9A1C1F] pl-3 py-1">
                     <span>{lang === 'mr' ? 'श्रद्धा आणि सबुरीचा अमर संदेश' : 'Message of Faith & Patience'}</span>
@@ -782,7 +890,7 @@ const HomePageV2 = () => {
               <div className="pt-4 border-t border-amber-200/80 flex items-center justify-between">
                 <Link
                   to={`/v2/articles/${articlesData[0].slug}`}
-                  className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-[#9A1C1F] hover:bg-[#7D1618] text-white font-serif font-bold text-xs md:text-sm tracking-wide shadow-sm transition-all cursor-pointer"
+                  className="inline-flex items-center gap-2 px-7 py-3 rounded-full bg-[#9A1C1F] hover:bg-[#7D1618] text-white font-serif font-bold text-xs md:text-sm tracking-wide shadow-md transition-all cursor-pointer"
                 >
                   <span>{lang === 'mr' ? 'संपूर्ण लेख वाचा' : 'Read Full Article'}</span>
                   <ChevronRight size={14} />
@@ -794,28 +902,36 @@ const HomePageV2 = () => {
               </div>
             </div>
 
-            {/* COMPANION STORIES (Articles 2 & 3 - Open Editorial Stack) */}
+            {/* COMPANION STORIES (Articles 2 & 3 - With Editorial Thumbnails) */}
             <div className="lg:col-span-5 space-y-8 divide-y divide-amber-300/60">
               
               {/* Article 2: A Day in Our Palkhi Padyatra */}
               {articlesData[1] && (
-                <div className="space-y-3 pb-8">
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="font-serif uppercase font-bold text-amber-800">
-                      {articlesData[1].category[lang] || articlesData[1].category.mr}
-                    </span>
-                    <span className="text-stone-500 font-mono text-[11px]">
-                      {articlesData[1].readTime}
-                    </span>
+                <div className="space-y-4 pb-8">
+                  <div className="relative h-44 rounded-xl overflow-hidden shadow-md border border-amber-300/60 group">
+                    <img 
+                      src="/history_temple.png" 
+                      alt={articlesData[1].title[lang] || articlesData[1].title.mr}
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-stone-950/70 via-transparent to-transparent"></div>
+                    <div className="absolute bottom-2.5 left-3 right-3 flex items-center justify-between text-white text-xs">
+                      <span className="font-serif uppercase font-bold text-amber-300">
+                        {articlesData[1].category[lang] || articlesData[1].category.mr}
+                      </span>
+                      <span className="font-mono text-[11px] text-stone-300 flex items-center gap-1">
+                        <Clock size={11} /> {articlesData[1].readTime}
+                      </span>
+                    </div>
                   </div>
 
-                  <h4 className="text-lg md:text-xl font-serif font-bold text-stone-900 leading-snug hover:text-[#9A1C1F] transition-colors">
+                  <h4 className="text-xl md:text-2xl font-serif font-bold text-stone-900 leading-snug hover:text-[#9A1C1F] transition-colors">
                     <Link to={`/v2/articles/${articlesData[1].slug}`}>
                       {articlesData[1].title[lang] || articlesData[1].title.mr}
                     </Link>
                   </h4>
 
-                  <p className="text-stone-600 text-xs md:text-sm line-clamp-3 font-light leading-relaxed">
+                  <p className="text-stone-600 text-sm line-clamp-3 font-light leading-relaxed">
                     {articlesData[1].excerpt[lang] || articlesData[1].excerpt.mr}
                   </p>
 
@@ -836,23 +952,31 @@ const HomePageV2 = () => {
 
               {/* Article 3: Grand Sai Bhandara */}
               {articlesData[2] && (
-                <div className="space-y-3 pt-8">
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="font-serif uppercase font-bold text-amber-800">
-                      {articlesData[2].category[lang] || articlesData[2].category.mr}
-                    </span>
-                    <span className="text-stone-500 font-mono text-[11px]">
-                      {articlesData[2].readTime}
-                    </span>
+                <div className="space-y-4 pt-8">
+                  <div className="relative h-44 rounded-xl overflow-hidden shadow-md border border-amber-300/60 group">
+                    <img 
+                      src="/darshan_view.jpg" 
+                      alt={articlesData[2].title[lang] || articlesData[2].title.mr}
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-stone-950/70 via-transparent to-transparent"></div>
+                    <div className="absolute bottom-2.5 left-3 right-3 flex items-center justify-between text-white text-xs">
+                      <span className="font-serif uppercase font-bold text-amber-300">
+                        {articlesData[2].category[lang] || articlesData[2].category.mr}
+                      </span>
+                      <span className="font-mono text-[11px] text-stone-300 flex items-center gap-1">
+                        <Clock size={11} /> {articlesData[2].readTime}
+                      </span>
+                    </div>
                   </div>
 
-                  <h4 className="text-lg md:text-xl font-serif font-bold text-stone-900 leading-snug hover:text-[#9A1C1F] transition-colors">
+                  <h4 className="text-xl md:text-2xl font-serif font-bold text-stone-900 leading-snug hover:text-[#9A1C1F] transition-colors">
                     <Link to={`/v2/articles/${articlesData[2].slug}`}>
                       {articlesData[2].title[lang] || articlesData[2].title.mr}
                     </Link>
                   </h4>
 
-                  <p className="text-stone-600 text-xs md:text-sm line-clamp-3 font-light leading-relaxed">
+                  <p className="text-stone-600 text-sm line-clamp-3 font-light leading-relaxed">
                     {articlesData[2].excerpt[lang] || articlesData[2].excerpt.mr}
                   </p>
 
@@ -879,7 +1003,7 @@ const HomePageV2 = () => {
           <div className="text-center pt-4">
             <Link
               to="/v2/articles"
-              className="inline-flex items-center gap-2 px-8 py-3.5 rounded-full bg-[#9A1C1F] hover:bg-[#7D1618] text-white font-serif font-bold text-sm tracking-wide shadow-md transition-all cursor-pointer"
+              className="inline-flex items-center gap-2 px-9 py-3.5 rounded-full bg-[#9A1C1F] hover:bg-[#7D1618] text-white font-serif font-bold text-sm tracking-wide shadow-lg shadow-red-950/30 transition-all cursor-pointer"
             >
               <BookOpen size={16} />
               <span>{lang === 'mr' ? 'सर्व लेख व आध्यात्मिक विचार पहा' : 'Explore All Articles & Reflections'}</span>
