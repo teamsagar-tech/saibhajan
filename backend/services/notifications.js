@@ -17,6 +17,21 @@ export const sendNotifications = async (registration, payment) => {
     );
     
     console.log(`[Notifications] WhatsApp payment receipt sent to ${registration.mobileNumber}`);
+
+    // Item #6: Send a message to the guardian confirming Padyatri attendance
+    if (registration.guardianMobileNumber) {
+      try {
+        await whatsappService.sendGuardianConfirmation(
+          registration.guardianMobileNumber,
+          participantName,
+          registration.formNumber
+        );
+        console.log(`[Notifications] WhatsApp guardian confirmation sent to ${registration.guardianMobileNumber}`);
+      } catch (gErr) {
+        console.warn('[Notifications] Failed to send guardian confirmation:', gErr.message);
+      }
+    }
+
     return true;
   } catch (error) {
     console.error('[Notifications] Failed:', error);

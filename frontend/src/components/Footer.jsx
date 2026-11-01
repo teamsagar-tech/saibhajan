@@ -116,8 +116,19 @@ const Footer = () => {
         </div>
         
         <div className="container mx-auto px-4 mt-8 pt-8 border-t border-orange-800 text-sm text-center md:flex md:justify-between items-center flex-col md:flex-row gap-4">
-          <p>&copy; {new Date().getFullYear()} Shree Sai Bhajan Sanskrutik Mandal, Bhandup. All rights reserved.</p>
-          <div className="space-x-4 text-orange-400">
+          <p>&copy; {new Date().getFullYear()} Shri Sai Bhajan Sanskrutik Mandal, Bhandup. All rights reserved.</p>
+          <div className="flex items-center gap-1.5 text-xs text-orange-200">
+            <span>Designed & Developed by</span>
+            <a 
+              href="https://technfest.com" 
+              target="_blank" 
+              rel="noopener noreferrer" 
+              className="font-bold text-white hover:text-amber-300 transition-colors underline underline-offset-4 decoration-amber-400/50"
+            >
+              Technfest
+            </a>
+          </div>
+          <div className="space-x-4 text-orange-400 text-xs">
              <a href="#" className="hover:text-white transition-colors">Terms & Conditions</a>
              <a href="#" className="hover:text-white transition-colors">Privacy Policy</a>
           </div>

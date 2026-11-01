@@ -8,6 +8,7 @@ import Coupon from '../models/Coupon.js';
 import { syncToGoogleSheets } from '../services/sheets.js';
 import { generateIDCardAndReceipt } from '../services/pdf.js';
 import { sendNotifications } from '../services/notifications.js';
+import { getCurrentRegistrationFee } from '../services/feeService.js';
 import dotenv from 'dotenv';
 
 dotenv.config();
@@ -27,8 +28,15 @@ const getRazorpayInstance = async () => {
 
 router.get('/price', async (req, res) => {
   try {
-    const feeSetting = await Setting.findByPk('REGISTRATION_FEE');
-    res.json({ success: true, price: parseInt(feeSetting?.value || '1700', 10) });
+    const feeInfo = await getCurrentRegistrationFee();
+    const keyIdSetting = await Setting.findByPk('RAZORPAY_KEY_ID');
+    res.json({ 
+      success: true, 
+      price: feeInfo.amount,
+      currentSlab: feeInfo.currentSlab,
+      allSlabs: feeInfo.allSlabs,
+      razorpayKeyId: keyIdSetting?.value || process.env.RAZORPAY_KEY_ID || ''
+    });
   } catch (error) {
     res.status(500).json({ success: false, message: 'Server error' });
   }
@@ -73,9 +81,9 @@ router.post('/create-order', async (req, res) => {
       return res.status(404).json({ success: false, message: 'Registration not found' });
     }
 
-    // Get Base Fee
-    const feeSetting = await Setting.findByPk('REGISTRATION_FEE');
-    let amount = parseInt(feeSetting?.value || '1700', 10);
+    // Get Base Fee dynamically
+    const feeInfo = await getCurrentRegistrationFee();
+    let amount = feeInfo.amount;
     
     // Apply Coupon if valid
     let appliedCoupon = null;
@@ -87,26 +95,43 @@ router.post('/create-order', async (req, res) => {
     }
 
     if (amount === 0) {
-      // 100% Free via coupon
+      // 100% Free via coupon - Item #15: must register amount as ₹0 in records and reports
       if (appliedCoupon) {
         appliedCoupon.currentUses += 1;
         await appliedCoupon.save();
       }
+
+      const currentYearSetting = await Setting.findByPk('CURRENT_EVENT_YEAR');
+      const currentYear = currentYearSetting ? parseInt(currentYearSetting.value, 10) : (registration.year || new Date().getFullYear());
+
+      // Create Payment record with amount 0
+      const payment = await Payment.create({
+        registrationId: registration.id,
+        amount: 0,
+        currency: 'INR',
+        year: currentYear,
+        paymentMode: 'Coupon',
+        couponCode: appliedCoupon?.code || couponCode,
+        razorpayOrderId: `COUPON_${appliedCoupon?.code || 'FREE'}`,
+        razorpayPaymentId: `FREE_${Date.now()}`,
+        status: 'paid'
+      });
+
       registration.paymentStatus = 'Completed';
       await registration.save();
       
       // Trigger Post-Payment Hooks for free registration
       try {
-        await syncToGoogleSheets(registration, { amount: 0, status: 'free' });
-        const pdfUrl = await generateIDCardAndReceipt(registration, { amount: 0, status: 'free' });
+        await syncToGoogleSheets(registration, payment);
+        const pdfUrl = await generateIDCardAndReceipt(registration, payment);
         registration.otherUrl = pdfUrl;
         await registration.save();
-        await sendNotifications(registration, { amount: 0, status: 'free' });
+        await sendNotifications(registration, payment);
       } catch (err) {
         console.error('Post-payment tasks failed:', err);
       }
       
-      return res.json({ success: true, isFree: true, message: 'Registration complete via 100% discount' });
+      return res.json({ success: true, isFree: true, paymentId: payment.id, message: 'Registration complete via 100% discount' });
     }
 
     const options = {
@@ -130,7 +155,16 @@ router.post('/create-order', async (req, res) => {
       status: 'created'
     });
 
-    res.json({ success: true, order, paymentId: payment.id, appliedCoupon: appliedCoupon?.code });
+    const keyIdSetting = await Setting.findByPk('RAZORPAY_KEY_ID');
+    const razorpayKeyId = keyIdSetting?.value || process.env.RAZORPAY_KEY_ID || '';
+
+    res.json({ 
+      success: true, 
+      order, 
+      paymentId: payment.id, 
+      appliedCoupon: appliedCoupon?.code,
+      key: razorpayKeyId
+    });
   } catch (error) {
     console.error('Error creating order:', error);
     res.status(500).json({ success: false, message: 'Could not create order' });
@@ -158,17 +192,23 @@ router.post('/verify', async (req, res) => {
         { where: { razorpayOrderId: razorpay_order_id } }
       );
 
-      await Registration.update({ paymentStatus: 'Completed' }, { where: { formNumber: registrationId } });
-
-      // Trigger Google Sheets & PDF Generation
       const registration = await Registration.findByPk(registrationId);
+      if (!registration) {
+        return res.status(404).json({ success: false, message: "Registration not found" });
+      }
+
+      registration.paymentStatus = 'Completed';
+      await registration.save();
+
       const updatedPayment = await Payment.findOne({ where: { razorpayOrderId: razorpay_order_id } });
       
       try {
         await syncToGoogleSheets(registration, updatedPayment);
         const pdfUrl = await generateIDCardAndReceipt(registration, updatedPayment);
-        // Save the generated document URL to registration
-        await Registration.update({ otherUrl: pdfUrl }, { where: { formNumber: registrationId } });
+        if (pdfUrl) {
+          registration.otherUrl = pdfUrl;
+          await registration.save();
+        }
         
         // Trigger WhatsApp / SMS Notifications
         await sendNotifications(registration, updatedPayment);

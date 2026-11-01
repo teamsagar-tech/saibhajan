@@ -23,9 +23,12 @@ const Payment = sequelize.define('Payment', {
     allowNull: false
   },
   paymentMode: {
-    type: DataTypes.ENUM('Razorpay', 'Cash'),
+    type: DataTypes.STRING,
     defaultValue: 'Razorpay'
   },
+  collectorId: { type: DataTypes.INTEGER, allowNull: true },
+  collectorName: { type: DataTypes.STRING, allowNull: true },
+  couponCode: { type: DataTypes.STRING, allowNull: true },
   razorpayOrderId: { type: DataTypes.STRING, allowNull: true },
   razorpayPaymentId: { type: DataTypes.STRING, allowNull: true },
   razorpaySignature: { type: DataTypes.STRING, allowNull: true },

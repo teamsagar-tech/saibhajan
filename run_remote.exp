@@ -1,0 +1,15 @@
+#!/usr/bin/expect -f
+set timeout 30
+set cmd [lindex $argv 0]
+set password "H-ABvSGw93024Lrs"
+set host "95.135.166.109"
+set user "root"
+
+spawn ssh -o StrictHostKeyChecking=no -p 22 $user@$host $cmd
+expect {
+  "*?assword:*" {
+    send "$password\r"
+    exp_continue
+  }
+  eof
+}

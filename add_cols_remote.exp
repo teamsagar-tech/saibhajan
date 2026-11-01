@@ -1,0 +1,6 @@
+#!/usr/bin/expect -f
+set timeout -1
+spawn ssh -o StrictHostKeyChecking=no -p 22 root@95.135.166.109 "cd /var/www/shrisaibhajansanskrutikmandal.com/backend && node -e \"import('./config/database.js').then(async ({default: sequelize}) => { try { await sequelize.query('ALTER TABLE form_fields ADD COLUMN label_mr VARCHAR(255);'); await sequelize.query('ALTER TABLE form_fields ADD COLUMN label_hi VARCHAR(255);'); console.log('Cols added'); } catch(e) { console.log(e.message); } process.exit(); }).catch(console.error);\""
+expect "*?assword:*"
+send "H-ABvSGw93024Lrs\r"
+expect eof

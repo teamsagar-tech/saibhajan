@@ -1,0 +1,18 @@
+#!/usr/bin/expect -f
+set timeout 180
+set password "H-ABvSGw93024Lrs"
+set host "95.135.166.109"
+set user "root"
+set remotePath "/var/www/shrisaibhajansanskrutikmandal.com/html"
+
+puts "Running rsync for frontend dist with --size-only..."
+spawn rsync -avz --size-only -e "ssh -o StrictHostKeyChecking=no -p 22" frontend/dist/ $user@$host:$remotePath/
+expect {
+  "*?assword:*" {
+    send "$password\r"
+    exp_continue
+  }
+  eof
+}
+
+puts "Rsync complete!"

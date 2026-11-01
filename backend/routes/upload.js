@@ -8,7 +8,7 @@ const router = express.Router();
 const storage = multer.diskStorage({
   destination: function (req, file, cb) {
     const formNumber = req.body.formNumber;
-    if (!formNumber) {
+    if (formNumber === undefined || formNumber === null || formNumber === '') {
       return cb(new Error('Form Number is required to upload documents'));
     }
     const uploadPath = path.join(process.cwd(), 'uploads', formNumber.toString());

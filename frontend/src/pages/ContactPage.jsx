@@ -1,12 +1,20 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import React from 'react';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 import { MapPin, PhoneCall, Mail, Clock, Send } from 'lucide-react';
 
 const ContactPage = () => {
+  const [content, setContent] = useState(null);
+
   useEffect(() => {
-    document.title = "Contact Us - Shree Sai Bhajan Sanskrutik Mandal";
+    document.title = "Contact Us - Shri Sai Bhajan Sanskrutik Mandal";
+    fetch('/api/website/pages/contact')
+      .then(res => res.json())
+      .then(data => {
+        if (data.success && data.data) setContent(data.data);
+      })
+      .catch(err => console.error(err));
   }, []);
 
   return (
@@ -38,12 +46,18 @@ const ContactPage = () => {
                 </div>
                 <div>
                   <h4 className="font-serif text-2xl text-stone-900 mb-3">Visit Us</h4>
-                  <p className="text-stone-600 font-light leading-relaxed">
-                    Adarsh Sahakari Society,<br />
-                    Ganesh Nagar, Ganesh Path,<br />
-                    Bhandup (West),<br />
-                    Mumbai 400 078
-                  </p>
+                  {content?.address ? (
+                    <p className="text-stone-600 font-light leading-relaxed whitespace-pre-line">
+                      {content.address}
+                    </p>
+                  ) : (
+                    <p className="text-stone-600 font-light leading-relaxed">
+                      Adarsh Sahakari Society,<br />
+                      Ganesh Nagar, Ganesh Path,<br />
+                      Bhandup (West),<br />
+                      Mumbai 400 078
+                    </p>
+                  )}
                 </div>
               </div>
               
@@ -53,8 +67,16 @@ const ContactPage = () => {
                 </div>
                 <div>
                   <h4 className="font-serif text-2xl text-stone-900 mb-3">Call Us</h4>
-                  <p className="text-stone-600 font-light leading-relaxed">+91 (022) 1234 5678</p>
-                  <p className="text-stone-600 font-light leading-relaxed">+91 98765 43210</p>
+                  {content?.phone ? (
+                    <p className="text-stone-600 font-light leading-relaxed whitespace-pre-line">
+                      {content.phone}
+                    </p>
+                  ) : (
+                    <>
+                      <p className="text-stone-600 font-light leading-relaxed">+91 (022) 1234 5678</p>
+                      <p className="text-stone-600 font-light leading-relaxed">+91 98765 43210</p>
+                    </>
+                  )}
                 </div>
               </div>
 
@@ -64,7 +86,9 @@ const ContactPage = () => {
                 </div>
                 <div>
                   <h4 className="font-serif text-2xl text-stone-900 mb-3">Write to Us</h4>
-                  <p className="text-stone-600 font-light leading-relaxed">info@shreesaibhajan.org</p>
+                  <p className="text-stone-600 font-light leading-relaxed">
+                    {content?.email || "info@shreesaibhajan.org"}
+                  </p>
                 </div>
               </div>
 

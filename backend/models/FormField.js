@@ -16,6 +16,14 @@ const FormField = sequelize.define('FormField', {
     type: DataTypes.STRING,
     allowNull: false
   },
+  label_mr: {
+    type: DataTypes.STRING,
+    allowNull: true
+  },
+  label_hi: {
+    type: DataTypes.STRING,
+    allowNull: true
+  },
   type: {
     type: DataTypes.STRING, // 'text', 'email', 'number', 'date', 'select', 'radio', 'checkbox', 'file'
     allowNull: false,

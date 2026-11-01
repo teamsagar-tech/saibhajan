@@ -1,20 +1,5 @@
 @import "tailwindcss";
 @import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Playfair+Display:ital,wght@0,400..900;1,400..900&display=swap');
-@font-face {
-  font-family: "Inter";
-  src: url("/Inter/Inter-VariableFont_opsz,wght.ttf") format("truetype");
-  font-weight: 100 900;
-  font-display: swap;
-  font-style: normal;
-}
-
-@font-face {
-  font-family: "Inter";
-  src: url("/Inter/Inter-Italic-VariableFont_opsz,wght.ttf") format("truetype");
-  font-weight: 100 900;
-  font-display: swap;
-  font-style: italic;
-}
 
 @custom-variant dark (&:is(.dark *));
 
@@ -1096,6 +1081,10 @@ body {
   .receipt *,
   #inward-print-section,
   #inward-print-section *,
+  .form-a4-page,
+  .form-a4-page *,
+  .padyatri-print-area,
+  .padyatri-print-area *,
   .print\:block,
   .print\:block * {
     visibility: visible !important;

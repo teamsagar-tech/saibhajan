@@ -25,7 +25,7 @@ const Registration = sequelize.define('Registration', {
   homeContactNumber: { type: DataTypes.STRING },
   email: { type: DataTypes.STRING },
   dateOfBirth: { type: DataTypes.DATEONLY, allowNull: false },
-  bloodGroup: { type: DataTypes.STRING, allowNull: false },
+  bloodGroup: { type: DataTypes.STRING, allowNull: true },
   idProofType: { type: DataTypes.STRING, allowNull: false },
   idNumber: { type: DataTypes.STRING, allowNull: false, unique: true },
   
@@ -51,6 +51,15 @@ const Registration = sequelize.define('Registration', {
     defaultValue: 'Pending Approval'
   },
   isVolunteerForm: { type: DataTypes.BOOLEAN, defaultValue: false },
+  cashCollectorId: { type: DataTypes.INTEGER, allowNull: true },
+  cashCollectorName: { type: DataTypes.STRING, allowNull: true },
+  kitDelivered: { type: DataTypes.BOOLEAN, defaultValue: false },
+  kitDeliveredAt: { type: DataTypes.DATE, allowNull: true },
+  kitDeliveredBy: { type: DataTypes.STRING, allowNull: true },
+  kitDeliveryChannel: { type: DataTypes.STRING, allowNull: true },
+  ipAddress: { type: DataTypes.STRING, allowNull: true },
+  userAgent: { type: DataTypes.TEXT, allowNull: true },
+  browserConfig: { type: DataTypes.JSON, allowNull: true },
   dynamicData: {
     type: DataTypes.JSON,
     allowNull: true

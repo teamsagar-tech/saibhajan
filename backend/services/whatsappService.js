@@ -118,6 +118,16 @@ class WhatsAppService {
     ];
     return this.sendTemplateMessage(mobileNumber, config.templatePaymentLink, parameters);
   }
+
+  async sendGuardianConfirmation(mobileNumber, padyatriName, formNumber) {
+    const config = await this.getSettings();
+    const template = config['WABA_TEMPLATE_GUARDIAN'] || config.templateRegistration || 'guardian_notification';
+    const parameters = [
+      { type: 'text', text: padyatriName },
+      { type: 'text', text: String(formNumber) }
+    ];
+    return this.sendTemplateMessage(mobileNumber, template, parameters);
+  }
 }
 
 export default new WhatsAppService();

@@ -7,7 +7,7 @@ const Prebooking = sequelize.define('Prebooking', {
     autoIncrement: true,
     primaryKey: true
   },
-  mobileNumber: { 
+  aadharNumber: { 
     type: DataTypes.STRING, 
     allowNull: false 
   },
@@ -29,7 +29,7 @@ const Prebooking = sequelize.define('Prebooking', {
   indexes: [
     {
       unique: true,
-      fields: ['mobileNumber', 'year']
+      fields: ['aadharNumber', 'year']
     }
   ]
 });

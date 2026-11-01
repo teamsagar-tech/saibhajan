@@ -1,5 +1,5 @@
 #!/usr/bin/expect -f
-set timeout -1
+set timeout 180
 set password "H-ABvSGw93024Lrs"
 set host "95.135.166.109"
 set port "22"
@@ -16,8 +16,8 @@ expect {
   eof
 }
 
-puts "Deploying Frontend dist to html..."
-spawn rsync -avz --delete -e "ssh -o StrictHostKeyChecking=no -p $port" frontend/dist/ $user@$host:$remotePath/html/
+puts "Deploying Frontend assets..."
+spawn rsync -avz --size-only --inplace -e "ssh -o StrictHostKeyChecking=no -p $port" frontend/dist/assets/ $user@$host:$remotePath/html/assets/
 expect {
   "*?assword:*" {
     send "$password\r"
@@ -26,8 +26,18 @@ expect {
   eof
 }
 
-puts "Restarting Backend PM2 process..."
-spawn ssh -o StrictHostKeyChecking=no -p $port $user@$host "cd $remotePath/backend && npm install --production && pm2 restart saibhajan-api --update-env"
+puts "Deploying Frontend index.html..."
+spawn rsync -avz -e "ssh -o StrictHostKeyChecking=no -p $port" frontend/dist/index.html $user@$host:$remotePath/html/index.html
+expect {
+  "*?assword:*" {
+    send "$password\r"
+    exp_continue
+  }
+  eof
+}
+
+puts "Setting permissions and restarting Backend PM2 process..."
+spawn ssh -o StrictHostKeyChecking=no -p $port $user@$host "chmod -R 755 $remotePath/html && pm2 restart saibhajan-api"
 expect {
   "*?assword:*" {
     send "$password\r"

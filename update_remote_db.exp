@@ -1,0 +1,6 @@
+#!/usr/bin/expect -f
+set timeout -1
+spawn ssh -o StrictHostKeyChecking=no -p 22 root@95.135.166.109 "cd /var/www/shrisaibhajansanskrutikmandal.com/backend && node -e \"import('./config/database.js').then(async ({default: sequelize}) => { const targetDate = new Date('2026-12-23T23:59:59+05:30').toISOString(); await sequelize.query('UPDATE settings SET \\\`value\\\` = \\'' + targetDate + '\\', updatedAt = NOW() WHERE \\\`key\\\` = \\'REGISTRATION_END_DATE\\';'); console.log('Updated remote DB'); process.exit(); }).catch(console.error);\""
+expect "*?assword:*"
+send "H-ABvSGw93024Lrs\r"
+expect eof

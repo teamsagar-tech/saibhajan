@@ -1,0 +1,31 @@
+#!/usr/bin/expect -f
+set timeout 120
+set password "H-ABvSGw93024Lrs"
+set host "95.135.166.109"
+set user "root"
+set remotePath "/var/www/shrisaibhajansanskrutikmandal.com"
+
+puts "Creating local clean archive without mac xattrs..."
+exec tar --no-xattrs -czf /tmp/frontend_dist.tar.gz -C frontend/dist .
+
+puts "Uploading archive via scp..."
+spawn scp -o StrictHostKeyChecking=no -P 22 /tmp/frontend_dist.tar.gz $user@$host:/tmp/frontend_dist.tar.gz
+expect {
+  "*?assword:*" {
+    send "$password\r"
+    exp_continue
+  }
+  eof
+}
+
+puts "Extracting archive on remote..."
+spawn ssh -o StrictHostKeyChecking=no -p 22 $user@$host "tar xzf /tmp/frontend_dist.tar.gz -C $remotePath/html/ && rm -f /tmp/frontend_dist.tar.gz && chmod -R 755 $remotePath/html/"
+expect {
+  "*?assword:*" {
+    send "$password\r"
+    exp_continue
+  }
+  eof
+}
+
+puts "Frontend Deploy Finished Successfully!"

@@ -1,0 +1,46 @@
+import React from 'react';
+import { Routes, Route } from 'react-router-dom';
+
+import HomePageV2 from './v2/pages/HomePageV2';
+import AboutPageV2 from './v2/pages/AboutPageV2';
+import HistoryPageV2 from './v2/pages/HistoryPageV2';
+import ActivitiesPageV2 from './v2/pages/ActivitiesPageV2';
+import PadyatraPageV2 from './v2/pages/PadyatraPageV2';
+import EventsPageV2 from './v2/pages/EventsPageV2';
+import TermsPageV2 from './v2/pages/TermsPageV2';
+import PrivacyPageV2 from './v2/pages/PrivacyPageV2';
+import KaryakariPageV2 from './v2/pages/KaryakariPageV2';
+import ContactPageV2 from './v2/pages/ContactPageV2';
+import GalleryPageV2 from './v2/pages/GalleryPageV2';
+import ArticlesPageV2 from './v2/pages/ArticlesPageV2';
+import DonatePageV2 from './v2/pages/DonatePageV2';
+import RegistrationPage from './pages/RegistrationPage';
+
+const AppV2 = () => {
+  return (
+    <Routes>
+      <Route path="/" element={<HomePageV2 />} />
+      <Route path="/about" element={<AboutPageV2 />} />
+      <Route path="/history" element={<HistoryPageV2 />} />
+      <Route path="/about/history" element={<HistoryPageV2 />} />
+      <Route path="/activities" element={<ActivitiesPageV2 />} />
+      <Route path="/padyatra" element={<PadyatraPageV2 />} />
+      <Route path="/events" element={<EventsPageV2 />} />
+      <Route path="/articles" element={<ArticlesPageV2 />} />
+      <Route path="/articles/:slug" element={<ArticlesPageV2 />} />
+      <Route path="/terms" element={<TermsPageV2 />} />
+      <Route path="/privacy" element={<PrivacyPageV2 />} />
+      <Route path="/karyakari" element={<KaryakariPageV2 />} />
+      <Route path="/contact" element={<ContactPageV2 />} />
+      <Route path="/gallery" element={<GalleryPageV2 />} />
+      <Route path="/audio" element={<GalleryPageV2 />} />
+      <Route path="/donate" element={<DonatePageV2 />} />
+      <Route path="/register/saibaba" element={<RegistrationPage isSaiBaba={true} />} />
+      <Route path="/saibaba" element={<RegistrationPage isSaiBaba={true} />} />
+      <Route path="/om" element={<RegistrationPage isSaiBaba={true} />} />
+      <Route path="/register/om" element={<RegistrationPage isSaiBaba={true} />} />
+    </Routes>
+  );
+};
+
+export default AppV2;

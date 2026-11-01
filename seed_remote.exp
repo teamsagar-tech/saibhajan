@@ -1,0 +1,11 @@
+#!/usr/bin/expect -f
+set timeout -1
+spawn scp -o StrictHostKeyChecking=no -P 22 seed_translations.js root@95.135.166.109:/var/www/shrisaibhajansanskrutikmandal.com/seed_translations.js
+expect "*?assword:*"
+send "H-ABvSGw93024Lrs\r"
+expect eof
+
+spawn ssh -o StrictHostKeyChecking=no -p 22 root@95.135.166.109 "cd /var/www/shrisaibhajansanskrutikmandal.com/backend && node ../seed_translations.js"
+expect "*?assword:*"
+send "H-ABvSGw93024Lrs\r"
+expect eof

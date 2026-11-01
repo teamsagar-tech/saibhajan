@@ -15,6 +15,8 @@ export default function FormBuilder({ token }) {
   const [newField, setNewField] = useState({
     name: '',
     label: '',
+    label_mr: '',
+    label_hi: '',
     type: 'text',
     group: 'Additional Information',
     options: '',
@@ -52,6 +54,8 @@ export default function FormBuilder({ token }) {
       const payload = {
         name: newField.name.replace(/\s+/g, ''), // no spaces for internal key
         label: newField.label,
+        label_mr: newField.label_mr,
+        label_hi: newField.label_hi,
         type: newField.type,
         group: newField.group,
         options: optionsArray,
@@ -93,7 +97,7 @@ export default function FormBuilder({ token }) {
   const resetForm = () => {
     setIsAdding(false);
     setEditingFieldId(null);
-    setNewField({ name: '', label: '', type: 'text', group: 'Additional Information', options: '', isRequired: false });
+    setNewField({ name: '', label: '', label_mr: '', label_hi: '', type: 'text', group: 'Additional Information', options: '', isRequired: false });
   };
 
   const handleEditClick = (field) => {
@@ -101,6 +105,8 @@ export default function FormBuilder({ token }) {
     setNewField({
       name: field.name,
       label: field.label,
+      label_mr: field.label_mr || '',
+      label_hi: field.label_hi || '',
       type: field.type,
       group: field.group,
       options: field.options ? field.options.join(', ') : '',
@@ -185,13 +191,23 @@ export default function FormBuilder({ token }) {
           <CardContent className="p-6">
             <form onSubmit={handleAddField} className="space-y-4">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="space-y-1">
-                  <label className="text-xs font-semibold text-slate-600">Field Label (Displayed to User)</label>
-                  <Input placeholder="e.g. T-Shirt Size" value={newField.label} onChange={e => setNewField({...newField, label: e.target.value})} required />
+                <div className="space-y-1 md:col-span-2 grid grid-cols-1 md:grid-cols-3 gap-4">
+                  <div className="space-y-1">
+                    <label className="text-xs font-semibold text-slate-600">English Label</label>
+                    <Input placeholder="e.g. Full Name" value={newField.label} onChange={e => setNewField({...newField, label: e.target.value})} required />
+                  </div>
+                  <div className="space-y-1">
+                    <label className="text-xs font-semibold text-slate-600">Marathi Label (Optional)</label>
+                    <Input placeholder="e.g. पूर्ण नाव" value={newField.label_mr} onChange={e => setNewField({...newField, label_mr: e.target.value})} />
+                  </div>
+                  <div className="space-y-1">
+                    <label className="text-xs font-semibold text-slate-600">Hindi Label (Optional)</label>
+                    <Input placeholder="e.g. पूरा नाम" value={newField.label_hi} onChange={e => setNewField({...newField, label_hi: e.target.value})} />
+                  </div>
                 </div>
                 <div className="space-y-1">
                   <label className="text-xs font-semibold text-slate-600">Internal Key (camelCase)</label>
-                  <Input placeholder="e.g. tShirtSize" value={newField.name} onChange={e => setNewField({...newField, name: e.target.value.replace(/\s+/g, '')})} required disabled={newField.isCore} />
+                  <Input placeholder="e.g. fullName" value={newField.name} onChange={e => setNewField({...newField, name: e.target.value.replace(/\s+/g, '')})} required disabled={newField.isCore} />
                 </div>
                 <div className="space-y-1">
                   <label className="text-xs font-semibold text-slate-600">Input Type</label>

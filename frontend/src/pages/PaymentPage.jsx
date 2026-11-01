@@ -6,7 +6,7 @@ import { Button } from '../components/ui/button';
 
 export default function PaymentPage() {
   useEffect(() => {
-    document.title = "Complete Payment - Shree Sai Bhajan Sanskrutik Mandal";
+    document.title = "Complete Payment - Shri Sai Bhajan Sanskrutik Mandal";
   }, []);
 
   const location = useLocation();
@@ -24,6 +24,7 @@ export default function PaymentPage() {
   const [payStatus, setPayStatus] = useState(null);
   const [userName, setUserName] = useState('');
   const [verifying, setVerifying] = useState(true);
+  const [razorpayKey, setRazorpayKey] = useState('');
 
   useEffect(() => {
     if (!registrationId) {
@@ -53,7 +54,12 @@ export default function PaymentPage() {
       try {
         const res = await fetch('/api/payment/price');
         const data = await res.json();
-        if (data.success) setBasePrice(data.price);
+        if (data.success) {
+          setBasePrice(data.price);
+          if (data.razorpayKeyId) {
+            setRazorpayKey(data.razorpayKeyId);
+          }
+        }
       } catch (err) {
         console.error(err);
       }
@@ -126,9 +132,16 @@ export default function PaymentPage() {
         return;
       }
 
+      const resolvedKey = orderData.key || razorpayKey;
+      if (!resolvedKey || resolvedKey === 'dummy_key_id') {
+        toast.error('Payment gateway is not configured yet. Please contact Mandal admin.');
+        setLoading(false);
+        return;
+      }
+
       // 2. Initialize Razorpay Checkout
       const options = {
-        key: 'dummy_key_id', // Replace with actual Razorpay Key in .env
+        key: resolvedKey,
         amount: orderData.order.amount,
         currency: orderData.order.currency,
         name: 'Saibhajan Padyatra 2026',

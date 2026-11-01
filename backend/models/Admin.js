@@ -21,12 +21,20 @@ const Admin = sequelize.define('Admin', {
     type: DataTypes.STRING, 
     allowNull: false 
   },
+  marathiName: {
+    type: DataTypes.STRING,
+    allowNull: true
+  },
+  signatureUrl: {
+    type: DataTypes.TEXT,
+    allowNull: true
+  },
   mobileNumber: {
     type: DataTypes.STRING,
     allowNull: true // True for now so existing seeds don't break immediately, but should be populated
   },
   role: { 
-    type: DataTypes.ENUM('SuperAdmin', 'Organizer', 'Cashier'), 
+    type: DataTypes.STRING(50), 
     defaultValue: 'Organizer' 
   }
 }, {

@@ -1,0 +1,86 @@
+<svg width="80" height="80" viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <style>
+      .pat { fill: none; stroke: #b45309; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; opacity: 0.32; }
+      .pat-fill { fill: #d97706; opacity: 0.16; }
+      .pat-accent { fill: #c2410c; opacity: 0.22; }
+      .pat-dot { fill: #9a3412; opacity: 0.38; }
+    </style>
+  </defs>
+
+  <!-- Center Mandala Flower -->
+  <g transform="translate(40, 40)">
+    <!-- 8 Lotus Petals -->
+    <path class="pat-fill" d="M 0,-18 C -6,-10 -6,-4 0,0 C 6,-4 6,-10 0,-18 Z" />
+    <path class="pat-fill" d="M 0,18 C -6,10 -6,4 0,0 C 6,4 6,10 0,18 Z" />
+    <path class="pat-fill" d="M -18,0 C -10,-6 -4,-6 0,0 C -4,6 -10,6 -18,0 Z" />
+    <path class="pat-fill" d="M 18,0 C 10,-6 4,-6 0,0 C 4,6 10,6 18,0 Z" />
+
+    <!-- Diagonal Petals -->
+    <path class="pat-fill" d="M -12.7,-12.7 C -11.3,-4.2 -7,-7 0,0 C -7,-7 -4.2,-11.3 -12.7,-12.7 Z" />
+    <path class="pat-fill" d="M 12.7,-12.7 C 4.2,-11.3 7,-7 0,0 C 7,-7 11.3,-4.2 12.7,-12.7 Z" />
+    <path class="pat-fill" d="M -12.7,12.7 C -11.3,4.2 -7,7 0,0 C -7,7 -4.2,11.3 -12.7,12.7 Z" />
+    <path class="pat-fill" d="M 12.7,12.7 C 4.2,11.3 7,7 0,0 C 7,7 11.3,4.2 12.7,12.7 Z" />
+
+    <!-- Outlines -->
+    <circle class="pat" r="10" />
+    <circle class="pat" r="5" />
+    <circle class="pat-dot" r="2.2" />
+
+    <!-- Radiating ornamental tips -->
+    <circle class="pat-dot" cx="0" cy="-21" r="1.5" />
+    <circle class="pat-dot" cx="0" cy="21" r="1.5" />
+    <circle class="pat-dot" cx="-21" cy="0" r="1.5" />
+    <circle class="pat-dot" cx="21" cy="0" r="1.5" />
+  </g>
+
+  <!-- Corner Quarter Mandalas (Tiles Seamlessly at 0,0, 80,0, 0,80, 80,80) -->
+  <!-- Top Left (0,0) -->
+  <g transform="translate(0, 0)">
+    <circle class="pat" r="12" />
+    <circle class="pat" r="6" />
+    <circle class="pat-dot" r="2.5" />
+    <path class="pat" d="M 0,20 C 8,16 16,8 20,0" />
+    <circle class="pat-dot" cx="14" cy="14" r="1.5" />
+  </g>
+
+  <!-- Top Right (80,0) -->
+  <g transform="translate(80, 0)">
+    <circle class="pat" r="12" />
+    <circle class="pat" r="6" />
+    <circle class="pat-dot" r="2.5" />
+    <path class="pat" d="M 80,20 C 72,16 64,8 60,0" />
+    <circle class="pat-dot" cx="-14" cy="14" r="1.5" />
+  </g>
+
+  <!-- Bottom Left (0,80) -->
+  <g transform="translate(0, 80)">
+    <circle class="pat" r="12" />
+    <circle class="pat" r="6" />
+    <circle class="pat-dot" r="2.5" />
+    <path class="pat" d="M 0,60 C 8,64 16,72 20,80" />
+    <circle class="pat-dot" cx="14" cy="-14" r="1.5" />
+  </g>
+
+  <!-- Bottom Right (80,80) -->
+  <g transform="translate(80, 80)">
+    <circle class="pat" r="12" />
+    <circle class="pat" r="6" />
+    <circle class="pat-dot" r="2.5" />
+    <path class="pat" d="M 80,60 C 72,64 64,72 60,80" />
+    <circle class="pat-dot" cx="-14" cy="-14" r="1.5" />
+  </g>
+
+  <!-- Connecting Ornamental Floral Lattice Arches -->
+  <path class="pat" d="M 0,40 Q 20,30 40,0" />
+  <path class="pat" d="M 40,0 Q 60,30 80,40" />
+  <path class="pat" d="M 0,40 Q 20,50 40,80" />
+  <path class="pat" d="M 40,80 Q 60,50 80,40" />
+
+  <!-- Diamond Accents -->
+  <polygon class="pat-accent" points="40,26 43,29 40,32 37,29" />
+  <polygon class="pat-accent" points="40,48 43,51 40,54 37,51" />
+  <polygon class="pat-accent" points="26,40 29,43 32,40 29,37" />
+  <polygon class="pat-accent" points="48,40 51,43 54,40 51,37" />
+</svg>
+

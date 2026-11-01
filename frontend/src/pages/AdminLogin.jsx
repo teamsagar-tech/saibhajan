@@ -7,7 +7,7 @@ import { useNavigate } from 'react-router-dom';
 
 export default function AdminLogin() {
   useEffect(() => {
-    document.title = "Admin Login - Shree Sai Bhajan";
+    document.title = "Admin Login - Shri Sai Bhajan";
   }, []);
 
   const [email, setEmail] = useState('');
@@ -27,7 +27,14 @@ export default function AdminLogin() {
       if (data.success) {
         localStorage.setItem('adminToken', data.token);
         localStorage.setItem('adminRole', data.admin.role);
-        navigate('/admin/dashboard');
+        if (data.admin.name) localStorage.setItem('adminName', data.admin.name);
+        if (data.admin.role === 'Cashier') {
+          navigate('/admin/dashboard/cash-registration');
+        } else if (data.admin.role === 'AttendanceTaker') {
+          navigate('/admin/dashboard/attendance');
+        } else {
+          navigate('/admin/dashboard');
+        }
       } else {
         setError(data.message);
       }
@@ -37,10 +44,16 @@ export default function AdminLogin() {
   };
 
   return (
-    <div className="min-h-screen bg-muted/30 flex items-center justify-center p-4">
-      <Card className="w-full max-w-sm">
-        <CardHeader>
-          <CardTitle className="text-2xl text-center">Admin Login</CardTitle>
+    <div className="min-h-screen bg-slate-100 flex items-center justify-center p-4">
+      <Card className="w-full max-w-sm shadow-xl border-slate-200">
+        <CardHeader className="text-center pb-2">
+          <div className="flex justify-center mb-3">
+            <div className="bg-white p-2.5 rounded-2xl shadow-sm border border-slate-100">
+              <img src="/shri_saibhajan_logo.png" alt="Shri Saibhajan Logo" className="h-16 w-auto object-contain" />
+            </div>
+          </div>
+          <CardTitle className="text-xl font-bold text-slate-900">Admin Login</CardTitle>
+          <p className="text-xs text-slate-500 mt-1">श्री साईभजन सांस्कृतिक मंडळ</p>
         </CardHeader>
         <form onSubmit={handleLogin}>
           <CardContent className="space-y-4">

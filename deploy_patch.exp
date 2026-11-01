@@ -1,0 +1,28 @@
+#!/usr/bin/expect -f
+set timeout 60
+set password "H-ABvSGw93024Lrs"
+set host "95.135.166.109"
+set user "root"
+set remotePath "/var/www/shrisaibhajansanskrutikmandal.com"
+
+puts "Uploading 480K patch archive..."
+spawn scp -O -o StrictHostKeyChecking=no -o IPQoS=lowdelay -P 22 /tmp/dist_patch.tar.gz $user@$host:/tmp/dist_patch.tar.gz
+expect {
+  "*?assword:*" {
+    send "$password\r"
+    exp_continue
+  }
+  eof
+}
+
+puts "Extracting patch on remote..."
+spawn ssh -o StrictHostKeyChecking=no -o IPQoS=lowdelay -p 22 $user@$host "tar xzf /tmp/dist_patch.tar.gz -C $remotePath/html/ && rm -f /tmp/dist_patch.tar.gz && chmod -R 755 $remotePath/html/assets"
+expect {
+  "*?assword:*" {
+    send "$password\r"
+    exp_continue
+  }
+  eof
+}
+
+puts "Patch Extracted Successfully!"

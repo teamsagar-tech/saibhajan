@@ -93,19 +93,60 @@ export const generateBatchIDCards = async (registrations) => {
       const writeStream = fs.createWriteStream(pdfPath);
       doc.pipe(writeStream);
 
+      // Register Devanagari & Poppins fonts
+      const fontBoldPath = path.join(process.cwd(), 'assets', 'fonts', 'NotoSansDevanagari-Bold.ttf');
+      const fontRegularPath = path.join(process.cwd(), 'assets', 'fonts', 'NotoSansDevanagari-Regular.ttf');
+      const fontPoppinsPath = path.join(process.cwd(), 'assets', 'fonts', 'Poppins-SemiBold.ttf');
+
+      const hasDevanagari = fs.existsSync(fontBoldPath);
+      if (hasDevanagari) {
+        doc.registerFont('Devanagari-Bold', fontBoldPath);
+        if (fs.existsSync(fontRegularPath)) doc.registerFont('Devanagari-Regular', fontRegularPath);
+      }
+      const hasPoppins = fs.existsSync(fontPoppinsPath);
+      if (hasPoppins) {
+        doc.registerFont('Poppins-SemiBold', fontPoppinsPath);
+      }
+
       // Fetch background Setting
       const bgSetting = await Setting.findByPk('ID_CARD_BACKGROUND_URL');
       let bgPath = null;
       if (bgSetting && bgSetting.value) {
         try {
           const possibleBgPath = path.join(process.cwd(), bgSetting.value);
-          if (fs.existsSync(possibleBgPath)) {
-            bgPath = possibleBgPath;
-          }
+          if (fs.existsSync(possibleBgPath)) bgPath = possibleBgPath;
         } catch (e) {
           console.error('Could not load background image:', e);
         }
       }
+      if (!bgPath) {
+        const defaultTemplate = path.join(process.cwd(), 'uploads', 'templates', 'id_card_template_2025.jpg');
+        if (fs.existsSync(defaultTemplate)) bgPath = defaultTemplate;
+      }
+
+      // Fetch Studio layout configuration
+      const studioSetting = await Setting.findByPk('ID_CARD_STUDIO_CONFIG');
+      let config = null;
+      if (studioSetting && studioSetting.value) {
+        try {
+          config = JSON.parse(studioSetting.value);
+        } catch (e) {
+          console.warn('Could not parse studio config, using defaults');
+        }
+      }
+
+      const elements = config?.elements || {
+        photo: { x: 28.2, y: 45.6, width: 43.6, height: 33.8, enabled: true },
+        kramank: { x: 48.0, y: 40.2, fontSize: 24, color: '#b91c1c', enabled: true },
+        name: { x: 6.0, y: 80.8, width: 88.0, fontSize: 20, enabled: true },
+        bloodGroup: { x: 8.0, y: 87.0, fontSize: 13, color: '#dc2626', enabled: true },
+        mobileNumber: { x: 35.0, y: 87.0, fontSize: 13, color: '#1e293b', enabled: true },
+        emergencyContact: { x: 8.0, y: 90.8, fontSize: 11, color: '#475569', enabled: true },
+        qrCode: { x: 77.5, y: 85.0, width: 14.5, height: 11.2, enabled: true }
+      };
+
+      const cardWidth = 595.28;
+      const cardHeight = 841.89;
 
       for (let i = 0; i < registrations.length; i++) {
         const registration = registrations[i];
@@ -114,31 +155,137 @@ export const generateBatchIDCards = async (registrations) => {
           doc.addPage();
         }
 
+        // 1. Draw Template Background
         if (bgPath) {
-          doc.image(bgPath, 0, 0, { width: 595.28, height: 841.89 });
+          doc.image(bgPath, 0, 0, { width: cardWidth, height: cardHeight });
         } else {
           doc.fillColor('black');
           doc.rect(50, 50, 500, 250).stroke();
         }
 
-        const qrDataUrl = await QRCode.toDataURL(JSON.stringify({
-          formNumber: registration.formNumber,
-          name: registration.fullName,
-          bloodGroup: registration.bloodGroup
-        }));
+        // 2. Draw Devotee Photo ("phptp")
+        if (elements.photo && elements.photo.enabled !== false && registration.photoUrl) {
+          try {
+            const cleanPhotoPath = registration.photoUrl.startsWith('/') ? registration.photoUrl.slice(1) : registration.photoUrl;
+            const fullPhotoPath = path.join(process.cwd(), cleanPhotoPath);
+            if (fs.existsSync(fullPhotoPath)) {
+              const px = (elements.photo.x / 100) * cardWidth;
+              const py = (elements.photo.y / 100) * cardHeight;
+              const pw = (elements.photo.width / 100) * cardWidth;
+              const ph = (elements.photo.height / 100) * cardHeight;
 
-        doc.fillColor('black');
-        doc.fontSize(20).text('SAIBHAJAN PADYATRA ID CARD', 0, 70, { align: 'center' });
-        
-        doc.fontSize(14).text(`Form No: ${registration.formNumber}`, 70, 120);
-        doc.text(`Name (English): ${registration.fullName}`, 70, 140);
-        doc.text(`Name (Marathi): ${registration.marathiName || 'N/A'}`, 70, 160);
-        doc.text(`DOB: ${registration.dateOfBirth}`, 70, 180);
-        doc.text(`Blood Group: ${registration.bloodGroup}`, 70, 200);
-        doc.text(`Mobile: ${registration.mobileNumber}`, 70, 220);
-        doc.text(`Year: ${registration.year}`, 70, 240);
-        
-        doc.image(qrDataUrl, 400, 120, { width: 100 });
+              doc.save();
+              // Clip rounded rect
+              doc.roundedRect(px, py, pw, ph, 8).clip();
+              doc.image(fullPhotoPath, px, py, {
+                fit: [pw, ph],
+                align: 'center',
+                valign: 'center'
+              });
+              doc.restore();
+            }
+          } catch (pErr) {
+            console.warn('Could not draw photo on PDF:', pErr);
+          }
+        }
+
+        // 3. Draw Kramank ("Padyatri kramank")
+        if (elements.kramank && elements.kramank.enabled !== false) {
+          const kx = (elements.kramank.x / 100) * cardWidth;
+          const ky = (elements.kramank.y / 100) * cardHeight;
+          const rawNum = registration.formNumber === 0 ? 'ॐ' : (registration.formNumber || registration.id || 'N/A');
+          
+          doc.save();
+          if (hasPoppins) {
+            doc.font('Poppins-SemiBold');
+          } else if (hasDevanagari) {
+            doc.font('Devanagari-Bold');
+          } else {
+            doc.font('Helvetica-Bold');
+          }
+          doc.fontSize(elements.kramank.fontSize || 22)
+             .fillColor(elements.kramank.color || '#b91c1c')
+             .text(String(rawNum), kx, ky, { lineBreak: false });
+          doc.restore();
+        }
+
+        // 4. Draw Name ("name & other details")
+        if (elements.name && elements.name.enabled !== false) {
+          const nx = (elements.name.x / 100) * cardWidth;
+          const ny = (elements.name.y / 100) * cardHeight;
+          const nw = (elements.name.width / 100) * cardWidth;
+          const nameText = registration.marathiName || registration.fullName || '';
+
+          doc.save();
+          if (hasDevanagari) {
+            doc.font('Devanagari-Bold');
+          } else {
+            doc.font('Helvetica-Bold');
+          }
+          doc.fontSize(elements.name.fontSize || 20)
+             .fillColor(elements.name.color || '#0f172a')
+             .text(nameText, nx, ny, { width: nw, align: elements.name.textAlign || 'center' });
+          doc.restore();
+        }
+
+        // 5. Draw Blood Group
+        if (elements.bloodGroup && elements.bloodGroup.enabled !== false && registration.bloodGroup) {
+          const bx = (elements.bloodGroup.x / 100) * cardWidth;
+          const by = (elements.bloodGroup.y / 100) * cardHeight;
+
+          doc.save();
+          if (hasDevanagari) {
+            doc.font('Devanagari-Bold');
+          } else {
+            doc.font('Helvetica-Bold');
+          }
+          doc.fontSize(elements.bloodGroup.fontSize || 12)
+             .fillColor(elements.bloodGroup.color || '#dc2626')
+             .text(`रक्तगट: ${registration.bloodGroup}`, bx, by, { lineBreak: false });
+          doc.restore();
+        }
+
+        // 6. Draw Mobile Number
+        if (elements.mobileNumber && elements.mobileNumber.enabled !== false && registration.mobileNumber) {
+          const mx = (elements.mobileNumber.x / 100) * cardWidth;
+          const my = (elements.mobileNumber.y / 100) * cardHeight;
+
+          doc.save();
+          if (hasPoppins) {
+            doc.font('Poppins-SemiBold');
+          } else {
+            doc.font('Helvetica-Bold');
+          }
+          doc.fontSize(elements.mobileNumber.fontSize || 12)
+             .fillColor(elements.mobileNumber.color || '#1e293b')
+             .text(`मो.: ${registration.mobileNumber}`, mx, my, { lineBreak: false });
+          doc.restore();
+        }
+
+        // 7. Draw QR Code
+        if (elements.qrCode && elements.qrCode.enabled !== false) {
+          try {
+            const qrDataUrl = await QRCode.toDataURL(JSON.stringify({
+              formNumber: registration.formNumber,
+              name: registration.fullName,
+              mobile: registration.mobileNumber,
+              bloodGroup: registration.bloodGroup,
+              year: registration.year || 2026
+            }));
+
+            const qx = (elements.qrCode.x / 100) * cardWidth;
+            const qy = (elements.qrCode.y / 100) * cardHeight;
+            const qw = (elements.qrCode.width / 100) * cardWidth;
+
+            // White rounded box behind QR
+            doc.save();
+            doc.roundedRect(qx, qy, qw, qw, 4).fill('#ffffff');
+            doc.image(qrDataUrl, qx + 2, qy + 2, { width: qw - 4 });
+            doc.restore();
+          } catch (qrErr) {
+            console.error('Error drawing QR code on batch PDF:', qrErr);
+          }
+        }
       }
 
       doc.end();
