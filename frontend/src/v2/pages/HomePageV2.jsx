@@ -15,8 +15,7 @@ import {
   Disc,
   SkipBack,
   SkipForward,
-  Radio,
-  Quote
+  Radio
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -35,7 +34,7 @@ const ImageSlider = () => {
   useEffect(() => {
     const timer = setInterval(() => {
       setCurrentIndex((prev) => (prev + 1) % images.length);
-    }, 5000); // 5 seconds as requested in PDF
+    }, 5000);
     return () => clearInterval(timer);
   }, [images.length]);
 
@@ -93,7 +92,7 @@ const HomePageV2 = () => {
     hi: "हर हृदय में भक्ति, हर कर्म में सेवा, मानवता सर्वोपरि."
   };
 
-  // Audio Player State for Audio Album Section
+  // Audio Player State
   const [activeTrackIndex, setActiveTrackIndex] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentTime, setCurrentTime] = useState("00:00");
@@ -179,10 +178,10 @@ const HomePageV2 = () => {
       <ImageSlider />
 
       {/* ===================================================================== */}
-      {/* 1. SACRED FOUNDATION & PURPOSE (Human Devotional Touch)                */}
+      {/* 1. SACRED FOUNDATION & PURPOSE (NO CARD - CLEAN OPEN TYPOGRAPHY)       */}
       {/* ===================================================================== */}
-      <section className="py-14 md:py-20 bg-[#FFFDF9] border-b border-amber-900/10 relative">
-        <div className="container mx-auto px-6 max-w-5xl space-y-10">
+      <section className="py-16 md:py-24 bg-[#FFFDF9] border-b border-amber-900/10 relative">
+        <div className="container mx-auto px-6 max-w-5xl space-y-12">
           
           {/* Sacred Traditional Invocation */}
           <div className="text-center space-y-3">
@@ -192,7 +191,7 @@ const HomePageV2 = () => {
               <span>❖</span>
             </div>
 
-            <h2 className="text-2xl md:text-4xl font-serif text-stone-900 leading-snug italic font-medium max-w-3xl mx-auto">
+            <h2 className="text-3xl md:text-5xl font-serif text-stone-900 leading-snug italic font-medium max-w-4xl mx-auto">
               "{getLocalized(missionStatement)}"
             </h2>
             <p className="text-xs uppercase tracking-widest text-amber-800 font-bold">
@@ -201,43 +200,43 @@ const HomePageV2 = () => {
           </div>
 
           {/* Quick Devotee Actions */}
-          <div className="flex flex-wrap justify-center gap-3.5 pt-1">
+          <div className="flex flex-wrap justify-center gap-4 pt-1">
             <Link
               to="/v2/padyatra"
-              className="px-6 py-2.5 rounded-full bg-[#9A1C1F] hover:bg-[#7D1618] text-white font-serif font-bold text-sm tracking-wide shadow-md transition-all cursor-pointer"
+              className="px-7 py-3 rounded-full bg-[#9A1C1F] hover:bg-[#7D1618] text-white font-serif font-bold text-sm tracking-wide shadow-md transition-all cursor-pointer"
             >
               {lang === 'mr' ? 'पदयात्रा माहिती' : lang === 'hi' ? 'पदयात्रा जानकारी' : 'Padyatra Information'}
             </Link>
             <Link
               to="/register"
-              className="px-6 py-2.5 rounded-full bg-[#241B15] hover:bg-[#150F0B] text-amber-200 font-serif font-bold text-sm tracking-wide shadow-md transition-all cursor-pointer"
+              className="px-7 py-3 rounded-full bg-[#241B15] hover:bg-[#150F0B] text-amber-200 font-serif font-bold text-sm tracking-wide shadow-md transition-all cursor-pointer"
             >
               {lang === 'mr' ? 'पदयात्रा नोंदणी' : lang === 'hi' ? 'पदयात्रा पंजीकरण' : 'Pilgrim Registration'}
             </Link>
             <Link
               to="/v2/donate"
-              className="px-6 py-2.5 rounded-full bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-900 font-serif font-bold text-sm tracking-wide shadow-xs transition-all inline-flex items-center gap-1.5 cursor-pointer"
+              className="px-7 py-3 rounded-full bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-900 font-serif font-bold text-sm tracking-wide shadow-xs transition-all inline-flex items-center gap-2 cursor-pointer"
             >
-              <Heart size={14} className="fill-red-700 text-red-700" />
+              <Heart size={15} className="fill-red-700 text-red-700" />
               <span>{lang === 'mr' ? 'दान करा (Seva)' : lang === 'hi' ? 'दान करें' : 'Donate Us'}</span>
             </Link>
           </div>
 
           {/* Traditional Ornamental Divider */}
-          <div className="flex items-center justify-center gap-3 pt-2">
-            <div className="w-20 md:w-32 h-px bg-gradient-to-r from-transparent via-amber-400 to-transparent"></div>
-            <span className="text-amber-600 text-sm">ॐ</span>
-            <div className="w-20 md:w-32 h-px bg-gradient-to-r from-transparent via-amber-400 to-transparent"></div>
+          <div className="flex items-center justify-center gap-4 py-2">
+            <div className="w-24 md:w-36 h-px bg-gradient-to-r from-transparent via-amber-400 to-transparent"></div>
+            <span className="text-amber-600 text-base">ॐ</span>
+            <div className="w-24 md:w-36 h-px bg-gradient-to-r from-transparent via-amber-400 to-transparent"></div>
           </div>
 
-          {/* Human Narrative - Foundation Story */}
-          <div className="bg-[#FAF6EE] p-6 md:p-8 rounded-2xl border border-amber-300/60 shadow-xs space-y-4">
-            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-amber-900">
+          {/* OPEN NARRATIVE - ZERO CARD, ZERO BORDER BOX, CLEAN EDITORIAL SPREAD */}
+          <div className="space-y-6 max-w-4xl mx-auto">
+            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-[#9A1C1F]">
               <span className="w-2 h-2 rounded-full bg-[#9A1C1F]"></span>
               <span>{lang === 'mr' ? 'मंडळाचा सेवाप्रवास (१९९९ पासून)' : lang === 'hi' ? 'मंडल का सेवा प्रवास (१९९९ से)' : 'OUR SACRED JOURNEY (SINCE 1999)'}</span>
             </div>
 
-            <div className="space-y-3 text-stone-700 font-light leading-relaxed text-base md:text-lg">
+            <div className="space-y-4 text-stone-700 font-light leading-relaxed text-base md:text-lg">
               <p>
                 {lang === 'mr'
                   ? 'सच्चिदानंद सद्गुरू साईनाथ महाराजांच्या दिव्य आशीर्वादाने, श्री साई भजन सांस्कृतिक मंडळ, भांडुप, यांचा सेवाप्रवास १९९९ मध्ये साईभक्तांना श्रद्धा, भक्ती आणि निःस्वार्थ सेवेच्या माध्यमातून एकत्र आणण्याच्या ध्येयाने सुरू झाला. मोजक्या भक्तांपासून सुरू झालेला हा प्रवास आज साईबाबांच्या श्रद्धा, सबुरी आणि मानवतेच्या शिकवणीचा प्रसार करणाऱ्या एका भक्तिमय परिवारात विस्तारला आहे.'
@@ -259,84 +258,79 @@ const HomePageV2 = () => {
       </section>
 
       {/* ===================================================================== */}
-      {/* 2. SACRED MILESTONES & 28-YEAR TRADITION (Plaque Design)               */}
+      {/* 2. SACRED MILESTONES & HISTORY (NO CARDS - CLEAN OPEN TYPOGRAPHY)      */}
       {/* ===================================================================== */}
-      <section className="py-14 md:py-20 relative overflow-hidden bg-[#F5EFE6] border-b border-amber-900/15">
-        <div className="container mx-auto px-6 max-w-6xl space-y-12">
+      <section className="py-16 md:py-24 relative overflow-hidden bg-[#F5EFE6] border-b border-amber-900/15">
+        <div className="container mx-auto px-6 max-w-6xl space-y-16">
           
           {/* Section Header */}
-          <div className="text-center max-w-2xl mx-auto space-y-2">
+          <div className="text-center max-w-3xl mx-auto space-y-3">
             <span className="text-xs font-serif font-bold uppercase tracking-widest text-[#9A1C1F]">
               ॥ श्रद्धा • भक्ती • सेवा ॥
             </span>
-            <h2 className="text-3xl md:text-4xl font-serif text-stone-900 font-bold leading-tight">
+            <h2 className="text-3xl md:text-5xl font-serif text-stone-900 font-bold leading-tight">
               {lang === 'mr' ? 'श्रद्धा, भक्ती आणि सेवेचा अखंड वारसा' : lang === 'hi' ? 'श्रद्धा, भक्ति और सेवा की अविरत विरासत' : 'A Legacy of Faith, Devotion & Seva'}
             </h2>
-            <p className="text-stone-600 text-sm font-light">
+            <p className="text-stone-600 text-sm md:text-base font-light">
               {lang === 'mr' 
                 ? 'श्रद्धा, सेवा आणि मानवतेच्या माध्यमातून हजारो भाविकांना एकत्र आणणाऱ्या प्रेरणादायी प्रवासाचे २८ वे वर्ष.' 
                 : '28th year of an inspiring journey, uniting thousands of devotees in faith and compassion.'}
             </p>
           </div>
 
-          {/* Plaque-Style Milestones Grid */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
-            
-            {/* Plaque 1 */}
-            <div className="bg-[#FFFDF9] p-5 md:p-6 rounded-2xl border-2 border-amber-300/80 shadow-sm text-center space-y-1.5 relative group hover:border-[#9A1C1F] transition-all">
-              <span className="text-2xl md:text-4xl font-serif font-bold text-[#9A1C1F] block">
+          {/* Open Milestone Band (NO CARDS - Seamless Open Horizontal Stats) */}
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-6 text-center border-y border-amber-300/70 py-10">
+            <div className="space-y-1.5 px-2">
+              <span className="text-3xl md:text-5xl font-serif font-bold text-[#9A1C1F] block">
                 {lang === 'mr' ? '२८ वे वर्ष' : '28th Year'}
               </span>
-              <span className="text-xs font-bold uppercase tracking-wider text-stone-800 block">
+              <span className="text-xs font-bold uppercase tracking-wider text-stone-900 block">
                 {lang === 'mr' ? 'अखंड परंपरा' : 'Tradition'}
               </span>
-              <p className="text-[11px] text-stone-500 font-light">
+              <p className="text-xs text-stone-600 font-light">
                 {lang === 'mr' ? '१९९९ पासून श्रद्धा व सेवेचा प्रवास' : 'Faith and Seva since 1999'}
               </p>
             </div>
 
-            {/* Plaque 2 */}
-            <div className="bg-[#FFFDF9] p-5 md:p-6 rounded-2xl border-2 border-amber-300/80 shadow-sm text-center space-y-1.5 relative group hover:border-[#9A1C1F] transition-all">
-              <span className="text-2xl md:text-4xl font-serif font-bold text-amber-800 block">
+            <div className="space-y-1.5 px-2 border-l border-amber-300/40">
+              <span className="text-3xl md:text-5xl font-serif font-bold text-amber-800 block">
                 {lang === 'mr' ? '१,५००+' : '1,500+'}
               </span>
-              <span className="text-xs font-bold uppercase tracking-wider text-stone-800 block">
+              <span className="text-xs font-bold uppercase tracking-wider text-stone-900 block">
                 {lang === 'mr' ? 'साई पालखी पदयात्री' : 'Palkhi Pilgrims'}
               </span>
-              <p className="text-[11px] text-stone-500 font-light">
+              <p className="text-xs text-stone-600 font-light">
                 {lang === 'mr' ? 'शिर्डीच्या दिशेने एकत्र चालणारे भाविक' : 'Walking together to Shirdi'}
               </p>
             </div>
 
-            {/* Plaque 3 */}
-            <div className="bg-[#FFFDF9] p-5 md:p-6 rounded-2xl border-2 border-amber-300/80 shadow-sm text-center space-y-1.5 relative group hover:border-[#9A1C1F] transition-all">
-              <span className="text-2xl md:text-4xl font-serif font-bold text-amber-900 block">
+            <div className="space-y-1.5 px-2 border-t md:border-t-0 border-l-0 md:border-l border-amber-300/40 pt-4 md:pt-0">
+              <span className="text-3xl md:text-5xl font-serif font-bold text-amber-900 block">
                 {lang === 'mr' ? '१,५०,०००+' : '1,50,000+'}
               </span>
-              <span className="text-xs font-bold uppercase tracking-wider text-stone-800 block">
+              <span className="text-xs font-bold uppercase tracking-wider text-stone-900 block">
                 {lang === 'mr' ? 'साई भंडारा भाविक' : 'Bhandara Devotees'}
               </span>
-              <p className="text-[11px] text-stone-500 font-light">
+              <p className="text-xs text-stone-600 font-light">
                 {lang === 'mr' ? 'पालखी दर्शन व महाप्रसाद सोहळा' : 'Palkhi Darshan & Maha Prasad'}
               </p>
             </div>
 
-            {/* Plaque 4 */}
-            <div className="bg-[#FFFDF9] p-5 md:p-6 rounded-2xl border-2 border-amber-300/80 shadow-sm text-center space-y-1.5 relative group hover:border-[#9A1C1F] transition-all">
-              <span className="text-2xl md:text-4xl font-serif font-bold text-[#9A1C1F] block">
+            <div className="space-y-1.5 px-2 border-t md:border-t-0 border-l border-amber-300/40 pt-4 md:pt-0">
+              <span className="text-3xl md:text-5xl font-serif font-bold text-[#9A1C1F] block">
                 {lang === 'mr' ? '७ लाख+' : '7 Lakh+'}
               </span>
-              <span className="text-xs font-bold uppercase tracking-wider text-stone-800 block">
+              <span className="text-xs font-bold uppercase tracking-wider text-stone-900 block">
                 {lang === 'mr' ? 'यूट्यूब प्रेक्षकसंख्या' : 'YouTube Views'}
               </span>
-              <p className="text-[11px] text-stone-500 font-light">
+              <p className="text-xs text-stone-600 font-light">
                 {lang === 'mr' ? 'आमच्या भक्तिमय साई भजनांचे श्रोते' : 'Devotional Sai Bhajan viewership'}
               </p>
             </div>
           </div>
 
-          {/* Bhandup to Shirdi Padyatra Showcase */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center bg-[#FFFDF9] p-6 md:p-10 rounded-3xl border border-amber-300/80 shadow-md">
+          {/* Open Bhandup to Shirdi Padyatra Showcase (NO CARDS) */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
             
             {/* Historic Photo */}
             <div className="lg:col-span-5 relative group">
@@ -355,17 +349,17 @@ const HomePageV2 = () => {
             </div>
 
             {/* Narrative */}
-            <div className="lg:col-span-7 space-y-5">
-              <div className="space-y-1">
+            <div className="lg:col-span-7 space-y-6">
+              <div className="space-y-2">
                 <span className="text-xs font-serif uppercase tracking-widest text-[#9A1C1F] font-bold block">
                   ॥ आमचा पवित्र इतिहास ॥
                 </span>
-                <h3 className="text-2xl md:text-4xl font-serif text-stone-900 font-bold leading-tight">
+                <h3 className="text-3xl md:text-4xl font-serif text-stone-900 font-bold leading-tight">
                   {lang === 'mr' ? 'भांडुप ते शिर्डी श्री साई पालखी पदयात्रा' : 'Bhandup to Shirdi Shri Sai Palkhi Padyatra'}
                 </h3>
               </div>
 
-              <div className="border-l-4 border-[#9A1C1F] bg-[#FAF5EB] pl-5 pr-4 py-3 rounded-r-xl">
+              <div className="border-l-4 border-[#9A1C1F] pl-5 pr-2 py-1">
                 <p className="text-stone-800 font-serif italic text-base md:text-lg leading-relaxed">
                   “{lang === 'mr' 
                     ? 'श्री साईबाबांच्या कृपेने आणि भाई सुर्वे यांच्या दूरदृष्टीतून २५–३० भक्तांनी सुरू झालेला हा पवित्र प्रवास आज १,८०० हून अधिक पदयात्रींच्या श्रद्धेचा आणि निःस्वार्थ सेवेचा अखंड वारसा बनला आहे.'
@@ -374,13 +368,13 @@ const HomePageV2 = () => {
               </div>
 
               <div className="flex flex-wrap gap-2 pt-1">
-                <span className="px-3 py-1 bg-white border border-amber-300 text-stone-700 text-xs font-medium rounded-full">
+                <span className="px-3.5 py-1 bg-white/80 border border-amber-300 text-stone-800 text-xs font-medium rounded-full">
                   ✓ भांडुप ते शिर्डी पदयात्रा
                 </span>
-                <span className="px-3 py-1 bg-white border border-amber-300 text-stone-700 text-xs font-medium rounded-full">
+                <span className="px-3.5 py-1 bg-white/80 border border-amber-300 text-stone-800 text-xs font-medium rounded-full">
                   ✓ १,८००+ पदयात्री
                 </span>
-                <span className="px-3 py-1 bg-white border border-amber-300 text-stone-700 text-xs font-medium rounded-full">
+                <span className="px-3.5 py-1 bg-white/80 border border-amber-300 text-stone-800 text-xs font-medium rounded-full">
                   ✓ २८ वर्षांची अखंड परंपरा
                 </span>
               </div>
@@ -388,7 +382,7 @@ const HomePageV2 = () => {
               <div className="pt-2">
                 <Link
                   to="/v2/history"
-                  className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#9A1C1F] hover:bg-[#7D1618] text-white font-serif font-bold text-sm tracking-wide shadow-md transition-all group cursor-pointer"
+                  className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-[#9A1C1F] hover:bg-[#7D1618] text-white font-serif font-bold text-sm tracking-wide shadow-md transition-all group cursor-pointer"
                 >
                   <span>{lang === 'mr' ? 'संपूर्ण इतिहास व कालक्रम पहा' : 'Explore Sacred Journey Timeline'}</span>
                   <ChevronRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
@@ -403,7 +397,7 @@ const HomePageV2 = () => {
       {/* ===================================================================== */}
       {/* 3 & 4. COMBINED DEVOTIONAL SHRINE: LIVE DARSHAN & 18 AUDIO TRACKS     */}
       {/* ===================================================================== */}
-      <section className="py-14 md:py-20 bg-[#1F1610] text-[#FDF8EE] relative overflow-hidden border-y-4 border-amber-600/40">
+      <section className="py-16 md:py-24 bg-[#1F1610] text-[#FDF8EE] relative overflow-hidden border-y-4 border-amber-600/40">
         
         {/* Hidden Audio Element */}
         <audio 
@@ -418,7 +412,7 @@ const HomePageV2 = () => {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12 items-stretch">
             
             {/* COLUMN 1: LIVE INSTAGRAM STORIES & REELS (@shreesaibhajan) */}
-            <div className="bg-[#291C14] rounded-3xl p-6 md:p-8 border-2 border-amber-500/30 flex flex-col justify-between shadow-2xl relative">
+            <div className="bg-[#291C14] rounded-3xl p-6 md:p-8 border border-amber-500/30 flex flex-col justify-between shadow-xl relative">
               <div className="space-y-6">
                 
                 {/* Header */}
@@ -482,7 +476,7 @@ const HomePageV2 = () => {
                     </div>
                   </div>
                 ) : (
-                  /* Official Instagram Live Hub (Devotional Warmth) */
+                  /* Official Instagram Live Hub */
                   <div className="bg-[#1C140E] rounded-2xl border border-amber-600/30 p-5 space-y-4">
                     <div className="flex items-center gap-4">
                       {/* Live Glowing Profile Avatar */}
@@ -570,7 +564,7 @@ const HomePageV2 = () => {
             </div>
 
             {/* COLUMN 2: 18-TRACK AUTHENTIC SAI BHAJAN & AARTI SANCTUARY */}
-            <div className="bg-[#291C14] rounded-3xl p-6 md:p-8 border-2 border-amber-500/30 flex flex-col justify-between shadow-2xl relative">
+            <div className="bg-[#291C14] rounded-3xl p-6 md:p-8 border border-amber-500/30 flex flex-col justify-between shadow-xl relative">
               <div className="space-y-6">
                 
                 {/* Header */}
@@ -712,9 +706,9 @@ const HomePageV2 = () => {
       </section>
 
       {/* ===================================================================== */}
-      {/* 5. DEVOTIONAL EDITORIAL SHOWCASE (Multiple Articles With Human Touch) */}
+      {/* 5. DEVOTIONAL EDITORIAL SHOWCASE (OPEN EDITORIAL SPREAD - NO CARDS)   */}
       {/* ===================================================================== */}
-      <section className="py-14 md:py-20 bg-[#FAF7F0] relative overflow-hidden border-b border-amber-900/15">
+      <section className="py-16 md:py-24 bg-[#FAF7F0] relative overflow-hidden border-b border-amber-900/15">
         <div className="container mx-auto px-6 max-w-7xl space-y-12">
           
           {/* Header */}
@@ -742,15 +736,14 @@ const HomePageV2 = () => {
             </Link>
           </div>
 
-          {/* Multiple Articles Layout (Featured Lead + Companion Stories) */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+          {/* Open Editorial Spread (NO BOXED CARDS - Clean Magazine Columns) */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
             
-            {/* FEATURED STORY 1 (Lead Editorial Plaque) */}
-            <div className="lg:col-span-7 bg-[#FFFDF9] rounded-3xl border-2 border-amber-300/80 p-6 md:p-8 shadow-md flex flex-col justify-between space-y-6">
-              <div className="space-y-4">
-                {/* Category & Date */}
+            {/* FEATURED STORY 1 (Lead Article - Open Layout) */}
+            <div className="lg:col-span-7 space-y-6 lg:border-r lg:border-amber-300/60 lg:pr-10">
+              <div className="space-y-3">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-serif uppercase font-bold tracking-wider text-[#9A1C1F] bg-amber-50 border border-amber-300 px-3 py-1 rounded-full">
+                  <span className="text-xs font-serif uppercase font-bold tracking-wider text-[#9A1C1F]">
                     ★ {articlesData[0].category[lang] || articlesData[0].category.mr}
                   </span>
                   <span className="text-xs text-stone-500 font-mono flex items-center gap-1">
@@ -758,41 +751,35 @@ const HomePageV2 = () => {
                   </span>
                 </div>
 
-                {/* Title */}
                 <h3 className="text-2xl md:text-3xl font-serif font-bold text-stone-900 leading-snug hover:text-[#9A1C1F] transition-colors">
                   <Link to={`/v2/articles/${articlesData[0].slug}`}>
                     {articlesData[0].title[lang] || articlesData[0].title.mr}
                   </Link>
                 </h3>
 
-                {/* Excerpt */}
-                <p className="text-stone-700 text-sm md:text-base leading-relaxed font-light">
+                <p className="text-stone-700 text-base md:text-lg leading-relaxed font-light">
                   {articlesData[0].excerpt[lang] || articlesData[0].excerpt.mr}
                 </p>
 
-                {/* Sacred Pillars Pills */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2">
-                  <div className="bg-[#FAF5EB] p-2.5 rounded-xl border border-amber-200/70 text-xs font-serif text-stone-800 flex items-center gap-2">
-                    <span className="text-[#9A1C1F]">❖</span>
+                {/* Sacred Pillars (Open list) */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-3">
+                  <div className="text-xs font-serif text-stone-800 flex items-center gap-2 border-l-2 border-[#9A1C1F] pl-3 py-1">
                     <span>{lang === 'mr' ? 'श्रद्धा आणि सबुरीचा अमर संदेश' : 'Message of Faith & Patience'}</span>
                   </div>
-                  <div className="bg-[#FAF5EB] p-2.5 rounded-xl border border-amber-200/70 text-xs font-serif text-stone-800 flex items-center gap-2">
-                    <span className="text-[#9A1C1F]">❖</span>
+                  <div className="text-xs font-serif text-stone-800 flex items-center gap-2 border-l-2 border-[#9A1C1F] pl-3 py-1">
                     <span>{lang === 'mr' ? '“सबका मालिक एक” — एकतेचा मंत्र' : '“Sabka Malik Ek” — Universal Unity'}</span>
                   </div>
-                  <div className="bg-[#FAF5EB] p-2.5 rounded-xl border border-amber-200/70 text-xs font-serif text-stone-800 flex items-center gap-2">
-                    <span className="text-[#9A1C1F]">❖</span>
+                  <div className="text-xs font-serif text-stone-800 flex items-center gap-2 border-l-2 border-[#9A1C1F] pl-3 py-1">
                     <span>{lang === 'mr' ? 'निःस्वार्थ सेवा हीच खरी भक्ती' : 'Selfless Seva as Devotion'}</span>
                   </div>
-                  <div className="bg-[#FAF5EB] p-2.5 rounded-xl border border-amber-200/70 text-xs font-serif text-stone-800 flex items-center gap-2">
-                    <span className="text-[#9A1C1F]">❖</span>
+                  <div className="text-xs font-serif text-stone-800 flex items-center gap-2 border-l-2 border-[#9A1C1F] pl-3 py-1">
                     <span>{lang === 'mr' ? 'साईचरणी संपूर्ण आत्मसमर्पण' : 'Complete Surrender at Sai\'s Feet'}</span>
                   </div>
                 </div>
               </div>
 
               {/* Lead Article Actions */}
-              <div className="pt-4 border-t border-amber-200 flex items-center justify-between">
+              <div className="pt-4 border-t border-amber-200/80 flex items-center justify-between">
                 <Link
                   to={`/v2/articles/${articlesData[0].slug}`}
                   className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-[#9A1C1F] hover:bg-[#7D1618] text-white font-serif font-bold text-xs md:text-sm tracking-wide shadow-sm transition-all cursor-pointer"
@@ -807,34 +794,32 @@ const HomePageV2 = () => {
               </div>
             </div>
 
-            {/* COMPANION STORIES (Articles 2 & 3) */}
-            <div className="lg:col-span-5 flex flex-col gap-6 justify-between">
+            {/* COMPANION STORIES (Articles 2 & 3 - Open Editorial Stack) */}
+            <div className="lg:col-span-5 space-y-8 divide-y divide-amber-300/60">
               
               {/* Article 2: A Day in Our Palkhi Padyatra */}
               {articlesData[1] && (
-                <div className="bg-[#FFFDF9] rounded-3xl border-2 border-amber-300/80 p-5 md:p-6 shadow-sm hover:shadow-md transition-all flex flex-col justify-between space-y-4">
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between text-xs">
-                      <span className="font-serif uppercase font-bold text-amber-800">
-                        {articlesData[1].category[lang] || articlesData[1].category.mr}
-                      </span>
-                      <span className="text-stone-500 font-mono text-[11px]">
-                        {articlesData[1].readTime}
-                      </span>
-                    </div>
-
-                    <h4 className="text-lg md:text-xl font-serif font-bold text-stone-900 leading-snug hover:text-[#9A1C1F] transition-colors">
-                      <Link to={`/v2/articles/${articlesData[1].slug}`}>
-                        {articlesData[1].title[lang] || articlesData[1].title.mr}
-                      </Link>
-                    </h4>
-
-                    <p className="text-stone-600 text-xs md:text-sm line-clamp-2 font-light">
-                      {articlesData[1].excerpt[lang] || articlesData[1].excerpt.mr}
-                    </p>
+                <div className="space-y-3 pb-8">
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="font-serif uppercase font-bold text-amber-800">
+                      {articlesData[1].category[lang] || articlesData[1].category.mr}
+                    </span>
+                    <span className="text-stone-500 font-mono text-[11px]">
+                      {articlesData[1].readTime}
+                    </span>
                   </div>
 
-                  <div className="pt-2 border-t border-amber-100 flex items-center justify-between">
+                  <h4 className="text-lg md:text-xl font-serif font-bold text-stone-900 leading-snug hover:text-[#9A1C1F] transition-colors">
+                    <Link to={`/v2/articles/${articlesData[1].slug}`}>
+                      {articlesData[1].title[lang] || articlesData[1].title.mr}
+                    </Link>
+                  </h4>
+
+                  <p className="text-stone-600 text-xs md:text-sm line-clamp-3 font-light leading-relaxed">
+                    {articlesData[1].excerpt[lang] || articlesData[1].excerpt.mr}
+                  </p>
+
+                  <div className="pt-2 flex items-center justify-between">
                     <Link
                       to={`/v2/articles/${articlesData[1].slug}`}
                       className="inline-flex items-center gap-1 text-xs font-serif font-bold text-[#9A1C1F] hover:underline"
@@ -851,29 +836,27 @@ const HomePageV2 = () => {
 
               {/* Article 3: Grand Sai Bhandara */}
               {articlesData[2] && (
-                <div className="bg-[#FFFDF9] rounded-3xl border-2 border-amber-300/80 p-5 md:p-6 shadow-sm hover:shadow-md transition-all flex flex-col justify-between space-y-4">
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between text-xs">
-                      <span className="font-serif uppercase font-bold text-amber-800">
-                        {articlesData[2].category[lang] || articlesData[2].category.mr}
-                      </span>
-                      <span className="text-stone-500 font-mono text-[11px]">
-                        {articlesData[2].readTime}
-                      </span>
-                    </div>
-
-                    <h4 className="text-lg md:text-xl font-serif font-bold text-stone-900 leading-snug hover:text-[#9A1C1F] transition-colors">
-                      <Link to={`/v2/articles/${articlesData[2].slug}`}>
-                        {articlesData[2].title[lang] || articlesData[2].title.mr}
-                      </Link>
-                    </h4>
-
-                    <p className="text-stone-600 text-xs md:text-sm line-clamp-2 font-light">
-                      {articlesData[2].excerpt[lang] || articlesData[2].excerpt.mr}
-                    </p>
+                <div className="space-y-3 pt-8">
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="font-serif uppercase font-bold text-amber-800">
+                      {articlesData[2].category[lang] || articlesData[2].category.mr}
+                    </span>
+                    <span className="text-stone-500 font-mono text-[11px]">
+                      {articlesData[2].readTime}
+                    </span>
                   </div>
 
-                  <div className="pt-2 border-t border-amber-100 flex items-center justify-between">
+                  <h4 className="text-lg md:text-xl font-serif font-bold text-stone-900 leading-snug hover:text-[#9A1C1F] transition-colors">
+                    <Link to={`/v2/articles/${articlesData[2].slug}`}>
+                      {articlesData[2].title[lang] || articlesData[2].title.mr}
+                    </Link>
+                  </h4>
+
+                  <p className="text-stone-600 text-xs md:text-sm line-clamp-3 font-light leading-relaxed">
+                    {articlesData[2].excerpt[lang] || articlesData[2].excerpt.mr}
+                  </p>
+
+                  <div className="pt-2 flex items-center justify-between">
                     <Link
                       to={`/v2/articles/${articlesData[2].slug}`}
                       className="inline-flex items-center gap-1 text-xs font-serif font-bold text-[#9A1C1F] hover:underline"
@@ -893,10 +876,10 @@ const HomePageV2 = () => {
           </div>
 
           {/* Bottom Explore Button */}
-          <div className="text-center pt-2">
+          <div className="text-center pt-4">
             <Link
               to="/v2/articles"
-              className="inline-flex items-center gap-2 px-8 py-3 rounded-full bg-[#9A1C1F] hover:bg-[#7D1618] text-white font-serif font-bold text-sm tracking-wide shadow-md transition-all cursor-pointer"
+              className="inline-flex items-center gap-2 px-8 py-3.5 rounded-full bg-[#9A1C1F] hover:bg-[#7D1618] text-white font-serif font-bold text-sm tracking-wide shadow-md transition-all cursor-pointer"
             >
               <BookOpen size={16} />
               <span>{lang === 'mr' ? 'सर्व लेख व आध्यात्मिक विचार पहा' : 'Explore All Articles & Reflections'}</span>
