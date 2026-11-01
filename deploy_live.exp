@@ -26,6 +26,16 @@ expect {
   eof
 }
 
+puts "Deploying Frontend audio files..."
+spawn rsync -avz --size-only --inplace -e "ssh -o StrictHostKeyChecking=no -p $port" frontend/dist/audio/ $user@$host:$remotePath/html/audio/
+expect {
+  "*?assword:*" {
+    send "$password\r"
+    exp_continue
+  }
+  eof
+}
+
 puts "Deploying Frontend index.html..."
 spawn rsync -avz -e "ssh -o StrictHostKeyChecking=no -p $port" frontend/dist/index.html $user@$host:$remotePath/html/index.html
 expect {
