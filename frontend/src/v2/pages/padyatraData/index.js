@@ -13,3 +13,4 @@ export const getPadyatraContent = (lang = 'mr') => {
 };
 
 export default getPadyatraContent;
+

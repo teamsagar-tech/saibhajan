@@ -17,7 +17,8 @@ import {
   Sparkles,
   MapPin,
   HeartPulse,
-  HandHeart
+  HandHeart,
+  Download
 } from 'lucide-react';
 import { getPadyatraContent } from './padyatraData';
 
@@ -52,6 +53,41 @@ const PadyatraPageV2 = () => {
           <h2 className="text-xl md:text-2xl font-serif text-stone-700 font-light leading-relaxed">
             {c.header.subtitle}
           </h2>
+
+          {/* Download Official PDF brochure in 3 languages */}
+          <div className="flex flex-wrap items-center justify-center gap-2.5 mt-6">
+            <span className="text-xs font-bold text-stone-500 uppercase tracking-wider flex items-center gap-1.5 mr-1">
+              <Download size={14} className="text-orange-700" />
+              {lang === 'mr' ? 'माहिती पत्रक PDF डाउनलोड करा:' : lang === 'hi' ? 'विवरण पत्र PDF डाउनलोड करें:' : 'Download Brochure PDF:'}
+            </span>
+            <a
+              href="/docs/shri_sai_palkhi_padyatra_info_marathi.pdf"
+              target="_blank"
+              rel="noopener noreferrer"
+              download="Shri_Sai_Palkhi_Padyatra_Info_Marathi.pdf"
+              className="px-3.5 py-1.5 rounded-full bg-white border border-stone-300 hover:border-orange-500 hover:text-orange-700 text-xs font-semibold shadow-xs transition"
+            >
+              📄 मराठी (PDF)
+            </a>
+            <a
+              href="/docs/shri_sai_palkhi_padyatra_info_hindi.pdf"
+              target="_blank"
+              rel="noopener noreferrer"
+              download="Shri_Sai_Palkhi_Padyatra_Info_Hindi.pdf"
+              className="px-3.5 py-1.5 rounded-full bg-white border border-stone-300 hover:border-orange-500 hover:text-orange-700 text-xs font-semibold shadow-xs transition"
+            >
+              📄 हिन्दी (PDF)
+            </a>
+            <a
+              href="/docs/shri_sai_palkhi_padyatra_info_english.pdf"
+              target="_blank"
+              rel="noopener noreferrer"
+              download="Shri_Sai_Palkhi_Padyatra_Info_English.pdf"
+              className="px-3.5 py-1.5 rounded-full bg-white border border-stone-300 hover:border-orange-500 hover:text-orange-700 text-xs font-semibold shadow-xs transition"
+            >
+              📄 English (PDF)
+            </a>
+          </div>
         </div>
 
         {/* Overview Card */}
