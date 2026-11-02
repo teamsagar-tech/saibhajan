@@ -12,6 +12,7 @@ const en = {
     audio: "Audio",
     articles: "Articles",
     contact: "Contact Us",
+    sahkarya: "Sahkarya Mandal",
     karyakari: "Karyakari Mandal",
     donate: "Donate Us",
     language: "Language"

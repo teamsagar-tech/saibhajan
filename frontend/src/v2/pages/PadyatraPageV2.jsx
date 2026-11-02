@@ -400,7 +400,7 @@ const PadyatraPageV2 = () => {
           {/* Quick links to Sahkarya Mandal & Helping Hands */}
           <div className="flex flex-wrap justify-center gap-4 mb-10">
             <Link 
-              to="/v2/karyakari" 
+              to="/v2/sahkarya" 
               className="px-6 py-2.5 rounded-full bg-white text-orange-800 border border-orange-300 font-semibold text-sm hover:bg-orange-100 transition shadow-sm"
             >
               सहकार्य मंडळ (Sahkarya Mandal)

@@ -220,13 +220,13 @@ export default function PadyatriFormView({ isAdmin = false }) {
           
           {/* Header Top Line */}
           <div className="flex items-center justify-between text-[#e3000f] text-[11px] font-bold px-1 mb-0.5">
-            <span>स्थापना १९९९ (रजि. नं. M-960/99)</span>
+            <span>स्थापना १९९९</span>
             <span>।। श्री गणेशाय नमः ।। &nbsp;&nbsp;&nbsp;&nbsp; ।। ॐ श्री साईनाथाय नमः ।।</span>
             <span>वर्ष {toDevanagariDigits(mandalYearCount)} वे</span>
           </div>
 
           {/* Main Title & Logo Area */}
-          <div className="flex items-center border-b-[2px] border-[#e3000f] pb-1.5 mb-1.5 gap-2 md:gap-3">
+          <div className="flex items-center border-b-[2px] border-[#e3000f] pb-1 mb-1 gap-2 md:gap-3">
             {/* Sai Baba Photo (Red framed) */}
             <div className="w-14 h-18 md:w-16 md:h-20 border-[2px] border-[#e3000f] rounded-lg overflow-hidden flex-shrink-0 bg-red-50 flex items-center justify-center shadow-xs">
               <img 
@@ -241,12 +241,16 @@ export default function PadyatriFormView({ isAdmin = false }) {
             </div>
 
             {/* Authentic Mandal Title & Address Lockup Banner */}
-            <div className="flex-1 flex items-center justify-center">
+            <div className="flex-1 flex flex-col items-center justify-center">
               <img 
                 src="/mandal_header_banner.png" 
                 alt="श्री साईभजन सांस्कृतिक मंडळ (रजि.)" 
                 className="w-full max-h-16 md:max-h-20 object-contain" 
               />
+              <div className="text-center text-[#e3000f] text-[8.5px] md:text-[9.5px] font-bold leading-tight mt-0.5">
+                <div>(रजि.क्रं. ९६०/१९९९ जी.बी.बी.एस.डी. महाराष्ट्र राज्य मुंबई.)</div>
+                <div>(धर्मदाय विश्वस्त क्र. एफ २२६७०.)</div>
+              </div>
             </div>
           </div>
 
@@ -475,7 +479,7 @@ export default function PadyatriFormView({ isAdmin = false }) {
           
           {/* Receipt Top Line */}
           <div className="flex items-center justify-between text-[#e3000f] text-[11px] font-bold px-1 mb-0.5">
-            <span>स्थापना १९९९ (रजि. नं. M-960/99)</span>
+            <span>स्थापना १९९९</span>
             <span>।। श्री गणेशाय नमः ।। &nbsp;&nbsp;&nbsp;&nbsp; ।। ॐ श्री साईनाथाय नमः ।।</span>
             <span>वर्ष {toDevanagariDigits(mandalYearCount)} वे</span>
           </div>
@@ -498,6 +502,10 @@ export default function PadyatriFormView({ isAdmin = false }) {
                 alt="श्री साईभजन सांस्कृतिक मंडळ (रजि.)" 
                 className="w-full max-h-11 md:max-h-13 object-contain" 
               />
+              <div className="text-center text-[#e3000f] text-[8px] md:text-[9px] font-bold leading-tight mt-0.5">
+                <div>(रजि.क्रं. ९६०/१९९९ जी.बी.बी.एस.डी. महाराष्ट्र राज्य मुंबई.)</div>
+                <div>(धर्मदाय विश्वस्त क्र. एफ २२६७०.)</div>
+              </div>
             </div>
           </div>
 
@@ -606,10 +614,25 @@ export default function PadyatriFormView({ isAdmin = false }) {
             )}
           </div>
 
-          {/* Mandal Contacts */}
-          <div className="text-center text-[9px] md:text-[10px] font-bold text-[#e3000f] mt-1 leading-tight">
-            संपर्क : ९८६९ १८३ ८६० / ९८६७ १११ ४९० / ९८१९ ६४० ६०१ / ९९६७ ४३९ २३१ / ९७६९ ६९६ १४९<br/>
-            ८१०८ ८४४ ९२२ / ७५०६ ३१६ १६६ / ८१६९ ७९३ ४९३ / ९८९२ ९९९ ०६९
+          {/* Mandal Contacts with Names in Marathi */}
+          <div className="mt-1 pt-0.5 border-t border-red-200">
+            <div className="text-center text-[9px] md:text-[9.5px] font-extrabold text-[#e3000f] mb-0.5">
+              संपर्क
+            </div>
+            <div className="grid grid-cols-2 md:grid-cols-4 print:grid-cols-4 gap-x-2 gap-y-0.5 text-[7.5px] md:text-[8px] print:text-[7.5px] text-center font-bold text-[#e3000f] leading-tight">
+              <div>प्रदीप सुर्वे : <span className="font-semibold text-slate-800">9869 183 860</span></div>
+              <div>सुधीर राणे : <span className="font-semibold text-slate-800">9967 439 231</span></div>
+              <div>प्रसाद कोकाटे : <span className="font-semibold text-slate-800">9892 919 069</span></div>
+              <div>नितीन गायचोर : <span className="font-semibold text-slate-800">8108 844 922</span></div>
+              <div>प्रशांत घोरपडे : <span className="font-semibold text-slate-800">9820 698 203</span></div>
+              <div>सचिन धुमाळ : <span className="font-semibold text-slate-800">9833 604 163</span></div>
+              <div>प्रफुल्ल खानविलकर : <span className="font-semibold text-slate-800">7506 316 166</span></div>
+              <div>सुधीर सावंत : <span className="font-semibold text-slate-800">7666 017 901</span></div>
+              <div>अतुल कांबळे : <span className="font-semibold text-slate-800">8433 706 772</span></div>
+              <div>अविनाश कोकाटे : <span className="font-semibold text-slate-800">9819 640 501</span></div>
+              <div>दादा दहीतुले : <span className="font-semibold text-slate-800">8169 793 493</span></div>
+              <div>नितीन देवरुखकर : <span className="font-semibold text-slate-800">9867 111 490</span></div>
+            </div>
           </div>
 
         </div>

@@ -12,6 +12,7 @@ const hi = {
     audio: "भजन व ऑडियो",
     articles: "विशेष लेख",
     contact: "संपर्क करें",
+    sahkarya: "सहकार्य मंडल",
     karyakari: "कार्यकारी मंडल",
     donate: "दान करें",
     language: "भाषा"

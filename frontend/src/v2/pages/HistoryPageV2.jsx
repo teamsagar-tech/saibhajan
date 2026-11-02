@@ -187,10 +187,10 @@ const HistoryPageV2 = () => {
 
               <div className="pt-2">
                 <Link
-                  to="/v2/karyakari"
+                  to="/v2/sahkarya"
                   className="inline-flex items-center gap-2 text-xs md:text-sm font-bold text-[#E3000F] hover:text-red-700 transition-colors"
                 >
-                  <span>{lang === 'mr' ? 'कार्यकारी मंडळ व विश्वस्त पहा' : 'Meet Our Karyakari Mandal'} →</span>
+                  <span>{lang === 'mr' ? 'सहकार्य मंडळ (सक्रिय सहभाग) पहा' : 'View Sahkarya Mandal (Active Collaboration)'} →</span>
                 </Link>
               </div>
             </div>

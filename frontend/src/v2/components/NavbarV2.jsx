@@ -148,11 +148,11 @@ const NavbarV2 = () => {
                     {t('nav.history', 'Our History')}
                   </Link>
                   <Link 
-                    to="/v2/karyakari" 
+                    to="/v2/sahkarya" 
                     onClick={closeMenu}
                     className="block px-4 py-2 hover:bg-red-50 hover:text-[#e3000f] font-medium transition-colors"
                   >
-                    {t('nav.karyakari', 'Karyakari Mandal')}
+                    {t('nav.sahkarya', 'सहकार्य मंडळ (Sahkarya Mandal)')}
                   </Link>
                 </div>
               </div>
@@ -175,11 +175,11 @@ const NavbarV2 = () => {
                     {t('nav.history', 'Our History')}
                   </Link>
                   <Link 
-                    to="/v2/karyakari" 
+                    to="/v2/sahkarya" 
                     onClick={closeMenu}
                     className="block px-3 py-1.5 text-xs font-medium text-red-100 hover:text-white"
                   >
-                    {t('nav.karyakari', 'Karyakari Mandal')}
+                    {t('nav.sahkarya', 'सहकार्य मंडळ (Sahkarya Mandal)')}
                   </Link>
                 </div>
               )}

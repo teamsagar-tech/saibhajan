@@ -37,7 +37,7 @@ const FooterV2 = () => {
               <li><Link to="/v2/padyatra" className="hover:text-orange-400 transition-colors">Padyatra Info</Link></li>
               <li><Link to="/v2/events" className="hover:text-orange-400 transition-colors">Events</Link></li>
               <li><Link to="/v2/gallery" className="hover:text-orange-400 transition-colors">Gallery</Link></li>
-              <li><Link to="/v2/karyakari" className="hover:text-orange-400 transition-colors font-semibold text-orange-200">Karyakari Mandal</Link></li>
+              <li><Link to="/v2/sahkarya" className="hover:text-orange-400 transition-colors font-semibold text-amber-200">सहकार्य मंडळ (Sahkarya)</Link></li>
               <li><Link to="/register" className="hover:text-orange-400 transition-colors">Registration</Link></li>
               <li>
                 <Link to="/v2/donate" className="hover:text-orange-400 transition-colors font-semibold text-amber-300 inline-flex items-center gap-1">

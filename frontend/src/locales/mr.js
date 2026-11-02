@@ -12,6 +12,7 @@ const mr = {
     audio: "भजन व ऑडिओ",
     articles: "विशेष लेख",
     contact: "संपर्क",
+    sahkarya: "सहकार्य मंडळ",
     karyakari: "कार्यकारी मंडळ",
     donate: "दान करा",
     language: "भाषा"

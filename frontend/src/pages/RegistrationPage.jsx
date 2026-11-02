@@ -611,7 +611,7 @@ export default function RegistrationPage({ isCashier = false, isVolunteerForm = 
           <div className="flex flex-col items-center justify-center w-full text-center relative">
             {/* Top Invocation Header Bar */}
             <div className="flex items-center justify-between w-full text-[11px] md:text-xs font-bold text-amber-100 pb-2 border-b border-white/20 mb-3 px-1">
-              <span>स्थापना १९९९ (रजि. नं. M-960/99)</span>
+              <span>स्थापना १९९९</span>
               <span>।। श्री गणेशाय नमः ।। &nbsp;•&nbsp; ।। ॐ श्री साईनाथाय नमः ।।</span>
               <span>वर्ष २८ वे</span>
             </div>
@@ -634,6 +634,10 @@ export default function RegistrationPage({ isCashier = false, isVolunteerForm = 
                   alt="श्री साईभजन सांस्कृतिक मंडळ (रजि.)" 
                   className="w-full max-h-14 md:max-h-20 object-contain" 
                 />
+                <div className="text-center text-[#e3000f] text-[9px] md:text-[10.5px] font-bold leading-tight mt-1">
+                  <div>(रजि.क्रं. ९६०/१९९९ जी.बी.बी.एस.डी. महाराष्ट्र राज्य मुंबई.)</div>
+                  <div>(धर्मदाय विश्वस्त क्र. एफ २२६७०.)</div>
+                </div>
               </div>
             </div>
 
