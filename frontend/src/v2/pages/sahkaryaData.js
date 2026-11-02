@@ -116,3 +116,4 @@ export const sahkaryaData = {
 };
 
 export default sahkaryaData;
+
