@@ -11,7 +11,7 @@ import { Button } from '../components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '../components/ui/dialog';
 import { Checkbox } from '../components/ui/checkbox';
-import { Printer, FileText, RotateCcw, Users, Clock } from 'lucide-react';
+import { Printer, FileText, RotateCcw, Users, Clock, AlertTriangle } from 'lucide-react';
 import LiveCameraCapture from '../components/LiveCameraCapture';
 import { getBrowserConfig } from '../utils/browserConfig';
 
@@ -264,7 +264,7 @@ export default function RegistrationPage({ isCashier = false, isVolunteerForm = 
           initialForm.bloodGroup = '';
           initialForm.mobileNumber = '';
           initialForm.homeContactNumber = '';
-          initialForm.address = 'श्री साईबाबा संस्थान समाधी मंदिर, मु. पो. शिर्डी, ता. राहाता, जि. अहमदनगर - ४२३१०९ / श्री साईभजन सांस्कृतिक मंडळ, आदर्श सहकारी संस्था, गणेश नगर, गणेश पथ, भांडुप (प.), मुंबई ४०० ०७८';
+          initialForm.address = 'श्री साईबाबा संस्थान समाधी मंदिर, मु. पो. शिर्डी, ता. राहाता, जि. अहमदनगर - ४२३१०९ / श्री साईभजन सांस्कृतिक मंडळ, २६, आदर्श सहकार सोसायटी, गणेश नगर, गणेश पथ, भांडुप (प.), मुंबई - ४०० ०७८';
           initialForm.profession = 'ईश्वर सेवा व मार्गदर्शन (Divine Guide & Universal Seva)';
           initialForm.occupationAddress = 'शिर्डी, महाराष्ट्र';
           initialForm.idProofType = 'Special';
@@ -783,6 +783,22 @@ export default function RegistrationPage({ isCashier = false, isVolunteerForm = 
         ) : (
           <>
             <CardContent className="space-y-8 mt-6">
+              {/* Vyasanmukti & Code of Conduct Notice - Displayed before Personal Information */}
+              <div className="bg-gradient-to-r from-amber-50 via-orange-50 to-amber-50 border-2 border-amber-300 rounded-2xl p-5 md:p-6 shadow-sm space-y-3.5">
+                <div className="flex items-center gap-2.5 text-red-700 font-bold text-base md:text-lg border-b border-amber-200 pb-2.5">
+                  <AlertTriangle className="w-5 h-5 shrink-0 text-red-600" />
+                  <span>महत्त्वाची सूचना : सर्वधर्म समभाव सद्भावना यात्रा व व्यसनमुक्ती अभियान</span>
+                </div>
+                <p className="text-slate-800 text-xs md:text-sm leading-relaxed text-justify font-medium">
+                  श्री साईभजन सांस्कृतिक आयोजित भांडूप ते श्रीक्षेत्र शिर्डी पालखीसह पदयात्रा सोहळा हा सर्वधर्म समभाव, सद्भावना यात्रा व व्यसनमुक्ती अभियान (सप्ताह) असल्यामुळे २३ डिसे ते ३० डिसे या कालावधीत पालखीसह पदयात्रा सोहळ्यात समाविष्ट असलेले पदयात्री, सदस्य, सेवेकरी मद्यपान, अमली पदार्थ (चरस, गांजा, गर्द वगैरे) धुम्रपान, तंबाखू सेवन केलेला आढळल्या किंवा वरील अमली पदार्थ त्याच्या जवळ अथवा त्या बॅगमध्ये आढळल्यास त्या व्यक्तीवर कारवाई करण्यात येईल याची सर्व सभासद, पदयात्री, सेवेकरी यांनी नोंद घ्यावी.
+                </p>
+                <div className="bg-white/90 border border-amber-200 rounded-xl p-3 text-center shadow-xs">
+                  <p className="font-serif font-bold text-red-800 text-sm md:text-base tracking-wide">
+                    “जन्मास यावे परि एकदा तरी शिर्डीस चालत जावे<br className="hidden sm:inline" /> आणि जीवन व्यसनमुक्त असावे”
+                  </p>
+                </div>
+              </div>
+
               {loadingFields ? (
                 <div className="py-12 text-center text-slate-500">Loading form fields...</div>
               ) : (
@@ -977,11 +993,28 @@ export default function RegistrationPage({ isCashier = false, isVolunteerForm = 
         <DialogContent className="max-w-[100vw] max-h-[100vh] w-screen h-screen m-0 p-0 rounded-none border-none flex flex-col bg-white">
           <div className="flex-1 overflow-y-auto p-6 md:p-12">
             <DialogHeader>
-              <DialogTitle className="text-3xl font-bold text-center text-red-700 bg-red-100 rounded-full py-3 mb-8 mx-auto w-64 shadow-sm border border-red-200">
+              <DialogTitle className="text-3xl font-bold text-center text-red-700 bg-red-100 rounded-full py-3 mb-6 mx-auto w-64 shadow-sm border border-red-200">
                 प्रतिज्ञा / Terms
               </DialogTitle>
             </DialogHeader>
-            <div className="space-y-6 text-gray-800 my-8 text-lg md:text-xl text-justify max-w-4xl mx-auto">
+
+            {/* महत्त्वाची सूचना : सर्वधर्म समभाव सद्भावना यात्रा व व्यसनमुक्ती अभियान */}
+            <div className="max-w-4xl mx-auto my-4 bg-gradient-to-r from-red-50 via-amber-50 to-orange-50 border-2 border-red-500 rounded-2xl p-5 md:p-7 shadow-sm">
+              <div className="flex items-center gap-2 md:gap-3 text-red-700 font-black text-lg md:text-2xl mb-3 border-b border-red-200 pb-3">
+                <span className="text-2xl">⚠️</span>
+                <span>महत्त्वाची सूचना : सर्वधर्म समभाव सद्भावना यात्रा व व्यसनमुक्ती अभियान</span>
+              </div>
+              <p className="text-gray-900 leading-relaxed font-semibold text-base md:text-lg mb-4 text-justify">
+                श्री साईभजन सांस्कृतिक आयोजित भांडूप ते श्रीक्षेत्र शिर्डी पालखीसह पदयात्रा सोहळा हा सर्वधर्म समभाव, सद्भावना यात्रा व व्यसनमुक्ती अभियान (सप्ताह) असल्यामुळे २३ डिसे ते ३० डिसे या कालावधीत पालखीसह पदयात्रा सोहळ्यात समाविष्ट असलेले पदयात्री, सदस्य, सेवेकरी मद्यपान, अमली पदार्थ (चरस, गांजा, गर्द वगैरे) धुम्रपान, तंबाखू सेवन केलेला आढळल्या किंवा वरील अमली पदार्थ त्याच्या जवळ अथवा त्या बॅगमध्ये आढळल्यास त्या व्यक्तीवर कारवाई करण्यात येईल याची सर्व सभासद, पदयात्री, सेवेकरी यांनी नोंद घ्यावी.
+              </p>
+              <div className="bg-white/90 border border-red-300 rounded-xl p-4 text-center shadow-xs">
+                <p className="text-red-700 font-black text-lg md:text-xl tracking-wide italic">
+                  “जन्मास यावे परि एकदा तरी शिर्डीस चालत जावे<br className="hidden sm:inline" /> आणि जीवन व्यसनमुक्त असावे”
+                </p>
+              </div>
+            </div>
+
+            <div className="space-y-6 text-gray-800 my-6 text-lg md:text-xl text-justify max-w-4xl mx-auto">
               {serverTerms ? (
                 serverTerms.split('\n').map((paragraph, index) => (
                   paragraph.trim() ? (
@@ -995,7 +1028,7 @@ export default function RegistrationPage({ isCashier = false, isVolunteerForm = 
                 <>
                   <p className="flex gap-3"><span className="text-red-600 font-bold">१.</span> <span>मी साईबाबांचा अनन्य दास असून मी श्री साईभजन सांस्कृतिक मंडळाच्या पदयात्रेत सहभागी होऊ इच्छितो.</span></p>
                   <p className="flex gap-3"><span className="text-red-600 font-bold">२.</span> <span>मी नित्यनियमाने पालखी घेण्यास प्रयत्न करेन व बाबांच्या नामस्मरणात व भजनात वेळ घालवीन.</span></p>
-                  <p className="flex gap-3"><span className="text-red-600 font-bold">३.</span> <span>मी पालखी सोहळ्यात मद्यपान, अंमली पदार्थांचे सेवन (चरस, गांजा,गर्द वगैरे) करणार नाही. तसेच धुम्रपान व तंबाखू सेवन करणार नाही.</span></p>
+                  <p className="flex gap-3"><span className="text-red-600 font-bold">३.</span> <span>मी पालखी सोहळ्यात मद्यपान, अंमली पदार्थांचे सेवन (चरस, गांजा, गर्द वगैरे) करणार नाही. तसेच धुम्रपान व तंबाखू सेवन करणार नाही.</span></p>
                   <p className="flex gap-3"><span className="text-red-600 font-bold">४.</span> <span>मी श्री साईभजन सांस्कृतिक मंडळ व मंडळासाठी पुरस्कृत असलेली संस्था किंवा कंपनीच्या व्यतिरिक्त कोणत्याही वैयक्तिक पक्षाची, मंडळाची संस्थेची अथवा कंपनीची जाहिरात करणार नाही.</span></p>
                   <p className="flex gap-3"><span className="text-red-600 font-bold">५.</span> <span>पालखी सोहळ्यादरम्यान देण्यात येणारे भोजन हा साईप्रसाद समजून त्याबाबत कोणत्याही प्रकारची तक्रार न करता सेवन करीन. तसेच त्याव्यतिरिक्त इतरत्र कोठेही खाणार नाही.</span></p>
                   <p className="flex gap-3"><span className="text-red-600 font-bold">६.</span> <span>मी मंडळाने योजलेल्या दोन निशाणांपैकी पुढील निशाणाच्यापुढे जाणार नाही. तसेच शेवटच्या सांकेतिक निशाणाच्या मागे राहणार नाही.</span></p>

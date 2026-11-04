@@ -46,8 +46,8 @@ expect {
   eof
 }
 
-puts "Deploying Frontend index.html..."
-spawn rsync -avz -e "ssh -o StrictHostKeyChecking=no -p $port" frontend/dist/index.html $user@$host:$remotePath/html/index.html
+puts "Deploying Frontend index.html and root verification files..."
+spawn rsync -avz -e "ssh -o StrictHostKeyChecking=no -p $port" frontend/dist/index.html frontend/dist/uucr8luhkizo2lvp4ecad541j82ozi.html $user@$host:$remotePath/html/
 expect {
   "*?assword:*" {
     send "$password\r"
@@ -56,8 +56,8 @@ expect {
   eof
 }
 
-puts "Setting permissions and restarting Backend PM2 process..."
-spawn ssh -o StrictHostKeyChecking=no -p $port $user@$host "chmod -R 755 $remotePath/html && pm2 restart saibhajan-api"
+puts "Setting permissions, updating content, and restarting Backend PM2 process..."
+spawn ssh -o StrictHostKeyChecking=no -p $port $user@$host "chmod -R 755 $remotePath/html && cd $remotePath/backend && node seedWebsiteContent.js && pm2 restart saibhajan-api"
 expect {
   "*?assword:*" {
     send "$password\r"

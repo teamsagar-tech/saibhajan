@@ -76,7 +76,7 @@ export async function sendKitDeliveryConfirmation(registration, channel = 'WHATS
 
               <div style="margin-top: 30px; padding-top: 15px; border-top: 1px solid #f1f5f9; text-align: center; color: #94a3b8; font-size: 12px;">
                 ।। ॐ श्री साईनाथाय नमः ।।<br/>
-                श्री साईभजन सांस्कृतिक मंडळ, आदर्श सहकार संस्था, गणेश नगर, गणेश पथ, भांडुप (प.), मुंबई ४०० ०७८
+                श्री साईभजन सांस्कृतिक मंडळ, २६, आदर्श सहकार सोसायटी, गणेश नगर, गणेश पथ, भांडुप (प.), मुंबई - ४०० ०७८
               </div>
             </div>
           </div>

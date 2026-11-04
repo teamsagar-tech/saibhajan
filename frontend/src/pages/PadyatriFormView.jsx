@@ -620,8 +620,8 @@ export default function PadyatriFormView({ isAdmin = false }) {
               संपर्क
             </div>
             <div className="grid grid-cols-2 md:grid-cols-4 print:grid-cols-4 gap-x-2 gap-y-0.5 text-[7.5px] md:text-[8px] print:text-[7.5px] text-center font-bold text-[#e3000f] leading-tight">
-              <div>प्रदीप सुर्वे : <span className="font-semibold text-slate-800">9869 183 860</span></div>
-              <div>सुधीर राणे : <span className="font-semibold text-slate-800">9967 439 231</span></div>
+              <div>प्रदिप (भाई) सुर्वे : <span className="font-semibold text-slate-800">9869 983 860</span></div>
+              <div>सुधीर (भाऊ) राणे : <span className="font-semibold text-slate-800">9967 439 231</span></div>
               <div>प्रसाद कोकाटे : <span className="font-semibold text-slate-800">9892 919 069</span></div>
               <div>नितीन गायचोर : <span className="font-semibold text-slate-800">8108 844 922</span></div>
               <div>प्रशांत घोरपडे : <span className="font-semibold text-slate-800">9820 698 203</span></div>
@@ -630,8 +630,8 @@ export default function PadyatriFormView({ isAdmin = false }) {
               <div>सुधीर सावंत : <span className="font-semibold text-slate-800">7666 017 901</span></div>
               <div>अतुल कांबळे : <span className="font-semibold text-slate-800">8433 706 772</span></div>
               <div>अविनाश कोकाटे : <span className="font-semibold text-slate-800">9819 640 501</span></div>
-              <div>दादा दहीतुले : <span className="font-semibold text-slate-800">8169 793 493</span></div>
-              <div>नितीन देवरुखकर : <span className="font-semibold text-slate-800">9867 111 490</span></div>
+              <div>संतोष (दादा) दहितुले : <span className="font-semibold text-slate-800">8169 793 493</span></div>
+              <div>नितीन देवरुकर : <span className="font-semibold text-slate-800">9867 111 490</span></div>
             </div>
           </div>
 
@@ -724,18 +724,23 @@ export default function PadyatriFormView({ isAdmin = false }) {
         {/* व्यसनमुक्ती अभियान */}
         <div className="pb-2">
           <div className="text-center mb-2">
-            <h3 className="text-lg md:text-xl font-black text-[#e3000f] tracking-wide underline decoration-[#e3000f] decoration-2 underline-offset-4">
-              व्यसनमुक्ती अभियान
+            <h3 className="text-base md:text-lg font-black text-[#e3000f] tracking-wide underline decoration-[#e3000f] decoration-2 underline-offset-4">
+              महत्त्वाची सूचना : सर्वधर्म समभाव सद्भावना यात्रा व व्यसनमुक्ती अभियान
             </h3>
           </div>
 
           <div className="space-y-2 text-xs md:text-sm text-[#e3000f] font-bold leading-relaxed px-2 text-justify">
             <p className="font-black text-sm">श्री साईभक्त यांस,</p>
             <p>
-              आपण श्री साईबाबांच्या पदयात्रा सोहळ्यात सामील होत आहात ही आनंदाची गोष्ट आहे.
+              श्री साईभजन सांस्कृतिक आयोजित भांडूप ते श्रीक्षेत्र शिर्डी पालखीसह पदयात्रा सोहळा हा सर्वधर्म समभाव, सद्भावना यात्रा व व्यसनमुक्ती अभियान (सप्ताह) असल्यामुळे २३ डिसे ते ३० डिसे या कालावधीत पालखीसह पदयात्रा सोहळ्यात समाविष्ट असलेले पदयात्री, सदस्य, सेवेकरी मद्यपान, अमली पदार्थ (चरस, गांजा, गर्द वगैरे) धुम्रपान, तंबाखू सेवन केलेला आढळल्या किंवा वरील अमली पदार्थ त्याच्या जवळ अथवा त्या बॅगमध्ये आढळल्यास त्या व्यक्तीवर कारवाई करण्यात येईल याची सर्व सभासद, पदयात्री, सेवेकरी यांनी नोंद घ्यावी.
             </p>
+            <div className="border border-[#e3000f] bg-red-50/50 rounded-lg p-2 text-center my-1">
+              <p className="text-[#e3000f] font-black text-xs md:text-sm italic">
+                “जन्मास यावे परि एकदा तरी शिर्डीस चालत जावे<br />आणि जीवन व्यसनमुक्त असावे”
+              </p>
+            </div>
             <p>
-              हा सोहळा कसा यशस्वी होईल व पालखी सोहळ्यास कोठेही गालबोट लागणार नाही ही आपणा सर्व साई भक्तांची जबाबदारी आहे.
+              आपण श्री साईबाबांच्या पदयात्रा सोहळ्यात सामील होत आहात ही आनंदाची गोष्ट आहे. हा सोहळा कसा यशस्वी होईल व पालखी सोहळ्यास कोठेही गालबोट लागणार नाही ही आपणा सर्व साई भक्तांची जबाबदारी आहे.
             </p>
             <p>
               भाविक जनता पदयात्रेकरुला आदराने पाया पडून त्याला साईस्वरुप समजतात तरी त्यांच्या श्रद्धेस कोणत्याही प्रकारची ठेच पोहचू नये यासाठी मंडळाने दिलेले नियम बाबांची आज्ञा समजून कटाक्षाने पालन करावे.

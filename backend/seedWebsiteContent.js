@@ -85,8 +85,8 @@ const seedContent = async () => {
       {
         pageName: 'contact',
         contentData: {
-          address: "Adarsh Sahakari Society,\nGanesh Nagar, Ganesh Path,\nBhandup (West),\nMumbai 400 078",
-          phone: "+91 (022) 1234 5678\n+91 98765 43210",
+          address: "Registered Address:\n26 AADARSH CO OP HSG SOC, S ROAD\nBHANDUP WEST, MUMBAI\nMAHARASHTRA, 400078.",
+          phone: "+91 98699 83860",
           email: "info@shreesaibhajan.org"
         }
       }

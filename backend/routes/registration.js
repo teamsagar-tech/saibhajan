@@ -159,7 +159,7 @@ router.post('/', async (req, res) => {
       const safeMarathiName = formData.marathiName || 'श्री साईनाथ महाराज';
       const safeDob = (formData.dateOfBirth && typeof formData.dateOfBirth === 'string' && formData.dateOfBirth.trim() !== '') ? formData.dateOfBirth : '1838-09-28';
       const safeBloodGroup = (formData.bloodGroup && typeof formData.bloodGroup === 'string' && formData.bloodGroup.trim() !== '') ? formData.bloodGroup : 'Universal';
-      const safeAddress = formData.address || 'श्री साईबाबा संस्थान समाधी मंदिर, मु. पो. शिर्डी, ता. राहाता, जि. अहमदनगर - ४२३१०९ / श्री साईभजन सांस्कृतिक मंडळ, आदर्श सहकारी संस्था, गणेश नगर, गणेश पथ, भांडुप (प.), मुंबई ४०० ०७८';
+      const safeAddress = formData.address || 'श्री साईबाबा संस्थान समाधी मंदिर, मु. पो. शिर्डी, ता. राहाता, जि. अहमदनगर - ४२३१०९ / श्री साईभजन सांस्कृतिक मंडळ, २६, आदर्श सहकार सोसायटी, गणेश नगर, गणेश पथ, भांडुप (प.), मुंबई - ४०० ०७८';
       const safeProfession = formData.profession || 'ईश्वर सेवा व मार्गदर्शन (Divine Guide & Universal Seva)';
       const safeIdProofType = formData.idProofType || 'Special';
 

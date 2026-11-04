@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import React from 'react';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
-import { MapPin, PhoneCall, Mail, Clock, Send } from 'lucide-react';
+import { MapPin, PhoneCall, Mail, Clock, Send, ShieldCheck } from 'lucide-react';
 
 const ContactPage = () => {
   const [content, setContent] = useState(null);
@@ -46,18 +46,10 @@ const ContactPage = () => {
                 </div>
                 <div>
                   <h4 className="font-serif text-2xl text-stone-900 mb-3">Visit Us</h4>
-                  {content?.address ? (
-                    <p className="text-stone-600 font-light leading-relaxed whitespace-pre-line">
-                      {content.address}
-                    </p>
-                  ) : (
-                    <p className="text-stone-600 font-light leading-relaxed">
-                      Adarsh Sahakari Society,<br />
-                      Ganesh Nagar, Ganesh Path,<br />
-                      Bhandup (West),<br />
-                      Mumbai 400 078
-                    </p>
-                  )}
+                  <p className="font-semibold text-stone-800 mb-1">SHRI SAIBHAJAN SANSKRITIK MANDAL</p>
+                  <p className="text-stone-600 font-light leading-relaxed whitespace-pre-line">
+                    {content?.address || `Registered Address:\n26 AADARSH CO OP HSG SOC, S ROAD\nBHANDUP WEST, MUMBAI\nMAHARASHTRA, 400078.`}
+                  </p>
                 </div>
               </div>
               
@@ -67,16 +59,12 @@ const ContactPage = () => {
                 </div>
                 <div>
                   <h4 className="font-serif text-2xl text-stone-900 mb-3">Call Us</h4>
-                  {content?.phone ? (
-                    <p className="text-stone-600 font-light leading-relaxed whitespace-pre-line">
-                      {content.phone}
-                    </p>
-                  ) : (
-                    <>
-                      <p className="text-stone-600 font-light leading-relaxed">+91 (022) 1234 5678</p>
-                      <p className="text-stone-600 font-light leading-relaxed">+91 98765 43210</p>
-                    </>
-                  )}
+                  <p className="text-stone-600 font-light leading-relaxed">
+                    <a href="tel:+919869983860" className="hover:text-orange-600 font-medium transition-colors text-lg text-stone-800">
+                      +91 98699 83860
+                    </a>
+                  </p>
+                  <p className="text-xs text-stone-500 mt-1">Official Mobile / Helpline</p>
                 </div>
               </div>
 
@@ -87,7 +75,9 @@ const ContactPage = () => {
                 <div>
                   <h4 className="font-serif text-2xl text-stone-900 mb-3">Write to Us</h4>
                   <p className="text-stone-600 font-light leading-relaxed">
-                    {content?.email || "info@shreesaibhajan.org"}
+                    <a href="mailto:info@shreesaibhajan.org" className="hover:text-orange-600 transition-colors">
+                      {content?.email || "info@shreesaibhajan.org"}
+                    </a>
                   </p>
                 </div>
               </div>
@@ -100,6 +90,38 @@ const ContactPage = () => {
                   <h4 className="font-serif text-2xl text-stone-900 mb-3">Open Hours</h4>
                   <p className="text-stone-600 font-light leading-relaxed">Monday - Sunday</p>
                   <p className="text-stone-600 font-light leading-relaxed">10:00 AM - 8:00 PM</p>
+                </div>
+              </div>
+
+              {/* Official Registration & Verification Details Card */}
+              <div className="p-6 rounded-2xl bg-amber-50/70 border border-amber-200 space-y-3">
+                <div className="flex items-center gap-2 text-amber-950 font-serif font-bold text-base">
+                  <ShieldCheck className="w-5 h-5 text-amber-700 shrink-0" />
+                  <span>Official Registration & Verification Details</span>
+                </div>
+                <div className="text-xs text-stone-700 space-y-2 leading-relaxed pt-1">
+                  <div>
+                    <span className="font-semibold text-stone-900 block">Legal Name:</span>
+                    <span className="font-medium text-stone-800">SHRI SAIBHAJAN SANSKRITIK MANDAL</span>
+                  </div>
+                  <div>
+                    <span className="font-semibold text-stone-900 block">Permanent Account Number (PAN):</span>
+                    <span className="font-mono font-bold text-amber-900 bg-amber-100 px-2 py-0.5 rounded text-sm inline-block">AAGTS3159L</span>
+                  </div>
+                  <div>
+                    <span className="font-semibold text-stone-900 block">Date of Incorporation / Formation:</span>
+                    <span className="text-stone-800">07/08/1999 (07 August 1999)</span>
+                  </div>
+                  <div>
+                    <span className="font-semibold text-stone-900 block">Registered Office Address:</span>
+                    <span className="text-stone-800">
+                      26 AADARSH CO OP HSG SOC, S ROAD, BHANDUP WEST, MUMBAI, MAHARASHTRA, 400078.
+                    </span>
+                  </div>
+                  <div>
+                    <span className="font-semibold text-stone-900 block">Official Mobile:</span>
+                    <a href="tel:+919869983860" className="text-amber-900 font-semibold hover:underline">+91 98699 83860</a>
+                  </div>
                 </div>
               </div>
             </div>

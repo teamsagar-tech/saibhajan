@@ -5,156 +5,180 @@ export const padyatraEn = {
     description: 'Annual Shri Sai Palkhi Padyatra from Bhandup to Shirdi. Schedule, purpose, daily routine, and registration.'
   },
   header: {
-    badge: 'Annual Pilgrimage • 23rd Dec to 31st Dec',
+    badge: 'Annual Pilgrimage • 23rd Dec to 31st Dec 2026 (Year 28)',
     title: 'Padyatra Information',
-    subtitle: 'Bhandup to Shirdi — A Journey of Faith, Unity & Social Harmony'
+    subtitle: 'Bhandup to Shirdi Palkhi Padyatra Ceremony',
+    tagline: 'Sarva Dharma Sambhav Sadbhavna Yatra & De-addiction Mission'
   },
   overview: {
-    p1: 'Every year on 23rd December, thousands of Sai devotees come together for the sacred Shri Sai Palkhi Padyatra, journeying on foot from Shri Saibaba Mandir, Khirade Compound, Ganesh Nagar, Bhandup (W), Mumbai, to the Holy Samadhi Mandir in Shirdi.',
-    p2: 'The sacred journey begins in the early hours of dawn with Kakad Aarti at 4:00 AM, followed by divine preparations for the Palkhi procession. By 8:00 AM, over 5,000 pilgrims commence their walk, chanting the sacred name of Sai Baba with utmost devotion.',
-    p3: 'Far beyond a pilgrimage, the Sai Palkhi Padyatra is a living expression of faith, social harmony, universal brotherhood, and selfless seva.'
-  },
-  purpose: {
-    badge: 'Our Sacred Pillars',
-    title: 'Our Two Core Missions',
-    card1: {
-      title: 'Sarva Dharma Sadbhavna Yatra',
-      desc: 'Inspired by Sai Baba’s timeless message of "Sabka Malik Ek", this pilgrimage dissolves all barriers of caste, creed, and community, fostering universal brotherhood, harmony, and national unity.'
-    },
-    card2: {
-      title: 'Vyasan Mukti Abhiyan (Addiction-Free Mission)',
-      desc: 'Active public awareness drives along highways and rural villages discouraging alcohol, tobacco, and substance abuse, empowering youth and families towards a healthy, disciplined, and spiritual lifestyle.'
-    }
+    p1: 'Every year on 23rd December, thousands of Sai devotees unite for the sacred Shri Sai Palkhi Padyatra, journeying from Shri Sai Baba Temple in Bhandup, Mumbai to the Holy Samadhi Temple in Shirdi.',
+    p2: 'The sacred journey begins at 4:00 AM with Kakad Aarti, followed by ceremonial preparations. By 8:00 AM, the Palkhi commences its holy procession, as over 15,000 devotees walk with unwavering devotion, chanting Sai Baba’s holy name.',
+    p3: 'More than a pilgrimage, the Sai Palkhi Padyatra is a collective expression of faith, social unity, and community service.',
+    purposeTitle: 'Our Sacred Mission',
+    purposeDesc: 'This holy pilgrimage is anchored around two noble social pillars:',
+    sadbhavTitle: 'Universal Harmony Pilgrimage (Sarva Dharma Samabhav Sadbhavana Yatra)',
+    sadbhavDesc: 'Inspired by Sai Baba’s timeless message of "Sabka Malik Ek", this pilgrimage dissolves all barriers of caste, creed, and community, fostering universal brotherhood, harmony, and national unity.',
+    vyasanTitle: 'De-Addiction Campaign (Vyasanmukti Abhiyan)',
+    vyasanDesc: 'Spreading awareness on the immense value of living a healthy, disciplined, and addiction-free life, inspiring families toward a brighter future.',
+    journeyTitle: 'A Sacred Journey That Unites All',
+    journeyDesc: 'With every step toward Shirdi, devotees dissolve barriers of caste, creed, and background. The resounding chants of “Sai Naam” fill the air with devotion, oneness, and pure divine energy.',
+    journeyQuote: 'One Journey. One Faith. One Divine Message.'
   },
   routine: {
-    badge: 'Pilgrim Lifestyle',
-    title: 'How Our Day Goes in the Palkhi',
-    subtitle: 'A disciplined, uplifting 24-hour cycle of devotion, selfless service, and joyful camaraderie on the open highway.',
+    badge: 'A Day in Our Sai Palkhi Padyatra',
+    title: 'Every Step in Faith, Every Halt in Seva',
+    subtitle: 'From the first whistle at 3:00 AM to dinner at night, every moment reflects our commitment to Sai Seva.',
+    tagline: 'One Palkhi. One Journey. Thousands of Hearts. One Sai.',
     items: [
       {
         time: '3:00 AM',
-        title: "Dada's Wake-up Whistle",
-        desc: 'The morning begins with Dada blowing the traditional wake-up whistle across the camps. Padyatris wake up, finish morning ablutions, and pack luggage into service trucks.'
-      },
-      {
-        time: '4:30 AM',
-        title: 'Kakad Aarti & Sai Snan',
-        desc: 'The sacred silver Charan and Sai idol receive holy snan followed by the soul-stirring Kakad Aarti. Hot tea and freshly cooked poha / breakfast are served to everyone.'
+        title: 'The First Whistle',
+        desc: 'The day begins with the first whistle from our beloved “Dada,” a Shri Sai Bhajan Sanskrutik Mandal volunteer. Padyatris and Pooja Samiti volunteers wake up and prepare for the morning Hoom, performed by 20–30 devotees, followed by Aarti. Meanwhile, the Seva Samiti prepares hot tea for everyone.'
       },
       {
         time: '5:30 AM',
-        title: 'Palkhi Prasthan (Morning Walk)',
-        desc: 'With shouts of "Shri Satchidananda Sadguru Sainath Maharaj Ki Jai", saffron flags take flight. The Palkhi resumes its walk along the misty highway with Sai Dhun.'
+        title: 'The Journey Begins',
+        desc: 'The Pahile Nishan leads the way, followed by Shri Sai Palkhi, Sairath and the Padyatris, beginning another day of faith and devotion.'
       },
       {
-        time: '8:30 AM',
-        title: 'Morning Village Reception & Fruits',
-        desc: 'Local villagers and seva mandals along the highway welcome the Palkhi with rangoli, flower petals, fresh bananas, apples, and cold lime juice.'
+        time: '8:00–9:00 AM',
+        title: 'Breakfast Seva',
+        desc: 'The first halt brings a freshly prepared breakfast of Pav Bhaji, Upma, Idli-Sambhar, Misal Pav and other varieties, along with tea, to energise the Padyatris for the journey ahead.'
       },
       {
         time: '12:30 PM',
-        title: 'Midday Halt & Mahaprasad',
-        desc: 'The procession halts at designated ashrams or schools. A complete freshly prepared satvik meal (Dal, Rice, Vegetables, Chapati, Kheer) is served. Devotees rest during peak afternoon sun.'
-      },
-      {
-        time: '3:30 PM',
-        title: 'Afternoon Walk with Lezim & Dhol',
-        desc: 'Youth volunteers and troupes lead with traditional Lezim, Dhol-Tasha, and devotional dance, invigorating pilgrims for the scenic afternoon miles.'
+        title: 'Lunch as Maha Prasad',
+        desc: 'At noon, volunteers serve a wholesome meal of vegetables, rice, dal, chapati, bhakri and sweets to approximately 1,800 Padyatris. During the noon Madhyan Aarti, sacred Naivedya is dedicated to Shri Sai Baba, and the sanctified offering is mixed into the food served to the devotees.'
       },
       {
         time: '7:00 PM',
-        title: 'Dhoop Aarti at Evening Camp',
-        desc: 'Arrival at the night shelter venue. The evening Dhoop Aarti is performed with sacred incense, lamps, and chorus bhajans echoing across the camp.'
+        title: 'Tea and Snacks',
+        desc: 'A refreshing halt brings tea and light snacks such as chakli, biscuits and chivda before the journey resumes.'
       },
       {
-        time: '8:30 PM',
-        title: 'Dinner, Medical Care & Night Rest',
-        desc: 'Hot dinner is served. The Mandal doctor team treats blisters and muscle strain with oil massages, hot fomentation, and medicine before quiet night rest.'
+        time: '8:00 PM',
+        title: 'Night Halt — Dinner & Rest',
+        desc: 'At the night halt, the Seva Samiti arranges the Padyatris’ luggage, sets up sleeping tents and prepares dinner for everyone. Food is also lovingly offered to Shri Sai Palkhi, continuing the spirit of devotion and seva.'
+      },
+      {
+        time: '10:00 PM – 11:00 PM',
+        title: 'Shri Sai Bhajan Program',
+        desc: 'After a fulfilling day of devotion and walking, pilgrims and devotees gather for a soulful session of Shri Sai Bhajans, singing praise and immersing in divine joy.'
+      },
+      {
+        time: 'Continuous Seva',
+        title: 'Seva Until the Final Nishan',
+        desc: 'Our vision is that every Padyatri receives Maha Prasad. Therefore, food counters remain open until the final Nishan (flag) reaches the halt. Volunteers visit every halt in advance, organise arrangements and guide Padyatris along the route for a smoother journey.'
       }
     ]
   },
   schedule: {
     badge: 'Official Itinerary • December 2026',
-    title: 'Padyatra Schedule 2026',
+    title: 'Padyatra Schedule',
     stageLabel: 'Stage',
     dayLabel: 'Day',
     distanceLabel: 'Distance',
-    morningRouteLabel: 'Morning Route (सकाळची वाटचाल)',
-    eveningRouteLabel: 'Evening Route & Night Halt (रात्रीचा मुक्काम)',
+    morningRouteLabel: 'Afternoon Journey',
+    eveningRouteLabel: 'Night Journey',
     days: [
       {
         dayNum: 1,
-        date: '23 December',
-        dayRoute: 'Shri Sai Mandir, Khirade Compound, Ganesh Nagar, Bhandup (W) to Shri Saibaba Mandir, Vartaknagar, Thane',
-        nightRoute: 'Vartaknagar, Thane to Radhekrishna Warehouse, Opp. Tata Housing (Night Stay)',
-        distance: '24 km'
+        tabDate: '23 Dec',
+        date: 'Wednesday, 23 December 2026',
+        dayRoute: 'Shri Sai Mandir, Khirade Compound, Bhandup to Shri Sai Mandir, Vartak Nagar, Thane.',
+        nightRoute: 'Shri Saibaba Mandir, Vartak Nagar to (RKG) Radhakrishna Warehouse, Kalyan.',
+        distance: '27 km'
       },
       {
         dayNum: 2,
-        date: '24 December',
-        dayRoute: 'Radhekrishna Warehouse, Opp. Tata Housing to Shivsai Rain Basera Ashram Trust, Padgha',
-        nightRoute: 'Shivsai Rain Basera Ashram, Padgha to S.S. Jondhale College, Asangaon / Shahapur (Night Stay)',
-        distance: '28 km'
+        tabDate: '24 Dec',
+        date: 'Thursday, 24 December 2026',
+        dayRoute: '(RKG) Radhakrishna Warehouse, Kalyan to Rain Basera Ashram, Padgha.',
+        nightRoute: 'Rain Basera Ashram, Padgha to Jondhale College, Asangaon, Shahapur.',
+        distance: '40 km'
       },
       {
         dayNum: 3,
-        date: '25 December',
-        dayRoute: 'S.S. Jondhale College, Asangaon to Kavya Buildcon, Mumbai-Nashik Highway, Khardi',
-        nightRoute: 'Kavya Buildcon, Khardi to Talyacha Mal, Latif Wadi, Kasara (Night Stay)',
+        tabDate: '25 Dec',
+        date: 'Friday, 25 December 2026',
+        dayRoute: 'Jondhale College, Asangaon, Shahapur to Shri Swami Samarth Seva Kendra, Khardi.',
+        nightRoute: 'Shri Swami Samarth Seva Kendra, Khardi to Shri Sai Palkhi Niwara, Kasara (Shri Mahesh Agarwal).',
         distance: '32 km'
       },
       {
         dayNum: 4,
-        date: '26 December',
-        dayRoute: 'Talyacha Mal, Kasara Ghat climb to Omkareshwar Mahadev Mandir, Igatpuri',
-        nightRoute: 'Omkareshwar Mandir, Igatpuri to Swaraj Hotel / Belgaon Phata, Near Lakshmi Kuber Mandir (Night Stay)',
-        distance: '26 km'
+        tabDate: '26 Dec',
+        date: 'Saturday, 26 December 2026',
+        dayRoute: 'Shri Sai Palkhi Niwara, Kasara (Shri Mahesh Agarwal) to Shri Mahadev Mandir, Igatpuri.',
+        nightRoute: 'Shri Mahadev Mandir, Igatpuri to Anusaya Lounge, Belgaon Tarale, beyond Pimpalgaon Mor.',
+        distance: '42 km'
       },
       {
         dayNum: 5,
-        date: '27 December',
-        dayRoute: 'Belgaon Phata to Hanuman Mandir, Pimpalgaon Mor (Noon Halt & Health Camp)',
-        nightRoute: 'Pimpalgaon Mor to Chhatrapati Shivaji Vidyalaya, Dende Phata, Chandwad / Pandhurli (Night Stay)',
-        distance: '29 km'
+        tabDate: '27 Dec',
+        date: 'Sunday, 27 December 2026',
+        dayRoute: 'Anusaya Lounge, Belgaon Tarale, beyond Pimpalgaon Mor to New English School, Kadwadra, Shri Hanuman Mandir.',
+        nightRoute: 'New English School, Kadwadra, Shri Hanuman Mandir to Shubhankar Lawns, Pandurli (Shri Dalvi Saheb).',
+        distance: '32 km'
       },
       {
         dayNum: 6,
-        date: '28 December',
-        dayRoute: 'Dende Phata / Pandhurli to Bandhan Lodge, Bhatuwadi, Sinnar (Midday Halt)',
-        nightRoute: 'Bhatuwadi, Sinnar to Shri Mhalasapati Sai Niwara / Bhakt Niwas, Vavi (Night Stay)',
-        distance: '31 km'
+        tabDate: '28 Dec',
+        date: 'Monday, 28 December 2026',
+        dayRoute: 'Shubhankar Lawns, Pandurli (Shri Dalvi Saheb) to Bandhan Lawns, Bhatwadi, Sinnar.',
+        nightRoute: 'Bandhan Lawns, Bhatwadi, Sinnar to Madhyamik Vidyalaya, Datli.',
+        distance: '32 km'
       },
       {
         dayNum: 7,
-        date: '29 December',
-        dayRoute: 'Shri Mhalasapati Sai Niwara, Vavi to Kawaddara Gram Panchayat Maruti Mandir',
-        nightRoute: 'Kawaddara to Shri Autade Vidyalaya, Pohegaon (Night Stay)',
-        distance: '27 km'
+        tabDate: '29 Dec',
+        date: 'Tuesday, 29 December 2026',
+        dayRoute: 'Madhyamik Vidyalaya, Datli to Sai Siddhi Complex, near Vavi Toll Naka.',
+        nightRoute: 'Sai Siddhi Complex, near Vavi Toll Naka to New English School, Derde Phata, Chandwad.'
       },
       {
         dayNum: 8,
-        date: '30 December',
-        dayRoute: 'Shri Autade Vidyalaya, Pohegaon - Grand Procession entry into Holy Shirdi Shrine',
-        nightRoute: 'Shirdi Holy Arrival, Dhwaj Pujan & Welcome by Shri Saibaba Sansthan Trust, Shirdi',
-        distance: '18 km'
-      },
-      {
-        dayNum: 9,
-        date: '31 Dec - 1 Jan',
-        dayRoute: 'Shri Sai Samadhi Mandir Darshan, Mahaprasad distribution, and New Year Sai Abhishek',
-        nightRoute: 'Blessings from Sadguru Sainath Maharaj and return journey to Mumbai',
-        distance: 'Devotional Conclusion'
+        tabDate: '30 Dec',
+        date: 'Wednesday, 30 December 2026',
+        dayRoute: 'New English School, Derde Phata, Chandwad to Shri Sai Ashram Niwara No. 2, Shirdi.',
+        nightRoute: 'Shri Sai Ashram Niwara No. 2, Shirdi to Shri Sai Mandir, Shirdi.'
       }
     ]
   },
   gratitude: {
     omSaiRam: 'Om Sai Ram',
     title: 'Our Sincere Gratitude',
-    desc: 'A journey of this scale is made possible not by one organization alone, but by the relentless devotion of Sai Sansthan Shirdi, Maharashtra Police, municipal authorities, village panchayats, doctors, voluntary donors, and millions of Sai devotees.',
+    desc: 'A journey of this scale is made possible not by one organization alone, but by the relentless devotion of Maharashtra Police, Brihanmumbai Municipal Corporation, Thane Municipal Corporation, Shree Saibaba Sansthan Trust, Shirdi, Maharashtra State Electricity Distribution Company Limited (MSEDCL), devotional trusts, social institutions, voluntary donors, medical teams, and millions of Sai devotees.',
     sahkaryaBtn: 'सहकार्य मंडळ (Sahkarya Mandal)',
-    helpingHandsBtn: 'मदतनीस हात (Helping Hands)',
     quote: '"माझा जो जाहला काया-वाचा-मनीं । तयाचा मी ऋणी सर्वकाळ ॥"',
-    author: '— Sant Dnyaneshwar / Shri Sai Baba'
+    author: '— Shri Sai Baba'
+  },
+  contacts: {
+    title: 'संपर्क (Official Contacts)',
+    rows: [
+      [
+        { name: 'Pradeep (Bhai) Surve', phone: '9869983860', phoneRaw: '+919869983860' },
+        { name: 'Sudhir (Bhau) Rane', phone: '9967439231', phoneRaw: '+919967439231' },
+        { name: 'Prasad Kokate', phone: '9892919069', phoneRaw: '+919892919069' }
+      ],
+      [
+        { name: 'Nitin Gaichor', phone: '8108844922', phoneRaw: '+918108844922' },
+        { name: 'Prashant Ghorpade', phone: '9820698203', phoneRaw: '+919820698203' },
+        { name: 'Sachin Dhumal', phone: '9833604163', phoneRaw: '+919833604163' }
+      ],
+      [
+        { name: 'Prafulla Khanvilkar', phone: '7506316166', phoneRaw: '+917506316166' },
+        { name: 'Sudhir Sawant', phone: '7666017901', phoneRaw: '+917666017901' },
+        { name: 'Atul Kamble', phone: '8433706772', phoneRaw: '+918433706772' }
+      ],
+      [
+        { name: 'Avinash Kokate', phone: '9819640501', phoneRaw: '+919819640501' },
+        { name: 'Santosh (Dada) Dahitule', phone: '8169793493', phoneRaw: '+918169793493' },
+        { name: 'Nitin Devrukar', phone: '9867111490', phoneRaw: '+919867111490' }
+      ]
+    ],
+    addressLabel: 'Registered Office Address',
+    address: '26 AADARSH CO OP HSG SOC, S ROAD, BHANDUP WEST, MUMBAI, MAHARASHTRA, 400078.'
   },
   cta: {
     badge: 'Registrations Open • 2026',

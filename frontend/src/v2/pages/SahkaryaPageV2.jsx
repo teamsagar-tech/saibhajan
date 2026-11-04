@@ -145,7 +145,7 @@ const SahkaryaPageV2 = () => {
               "सबका मालिक एक — संघटन, सेवा आणि सहकार्यानेच भक्तीचा मार्ग उजळतो."
             </p>
             <span className="text-xs font-bold text-[#e3000f] uppercase tracking-widest">
-              — श्री साई भजन सांस्कृतिक मंडळ, भांडुप
+              — श्री साईभजन सांस्कृतिक मंडळ, भांडुप
             </span>
           </div>
         </div>

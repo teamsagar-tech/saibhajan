@@ -249,7 +249,7 @@ export const audioTracksData = [
   {
     id: 18,
     titleEn: "Sai Bhajan Vishesh (Mandal Dhun)",
-    titleMr: "विशेष साई भजन / धून (मंडळ गायन)",
+    titleMr: "विशेष साईभजन / धून (मंडळ गायन)",
     subtitle: "श्री साईभजन सांस्कृतिक मंडळ परंपरा",
     duration: "01:57",
     src: "/audio/18_sai_bhajan_vishesh.mp3",

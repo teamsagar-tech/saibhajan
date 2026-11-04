@@ -42,7 +42,7 @@ const PrivacyPageV2 = () => {
           text: "Photographs taken during open public processions and Bhandara seva are used solely for Mandal archives, official websites, and religious commemoration."
         }
       ],
-      closing: "For any privacy concerns or request for data correction, please contact our administrative desk in Bhandup, Mumbai."
+      closing: "For any privacy concerns or official communication, please reach out to: SHRI SAIBHAJAN SANSKRITIK MANDAL, Registered Address: 26 AADARSH CO OP HSG SOC, S ROAD, BHANDUP WEST, MUMBAI, MAHARASHTRA, 400078. Mobile: +91 98699 83860 | Email: info@shreesaibhajan.org | PAN: AAGTS3159L."
     },
     mr: {
       title: "गोपनीयता धोरण (Privacy Policy)",
@@ -74,7 +74,7 @@ const PrivacyPageV2 = () => {
           text: "सार्वजनिक पदयात्रेत व धार्मिक कार्यक्रमांत काढलेले फोटो केवळ मंडळाच्या स्मरणिकेसाठी व संकेतस्थळावरील माहितीसाठी वापरले जातात."
         }
       ],
-      closing: "आपल्या माहितीबाबत काही दुरुस्ती अथवा विचारणा असल्यास मंडळाच्या भांडुप कार्यालयाशी संपर्क साधावा."
+      closing: "आपल्या माहितीबाबत किंवा गोपनीयतेबाबत काही विचारणा असल्यास संपर्क साधावा: श्री साईभजन सांस्कृतिक मंडळ (SHRI SAIBHAJAN SANSKRITIK MANDAL), २६, आदर्श सहकार सोसायटी, गणेश नगर, गणेश पथ, भांडुप (प.), मुंबई - ४०० ०७८, भारत. मोबाईल: +९१ ९८६९९ ८३८६० | ईमेल: info@shreesaibhajan.org | पॅन (PAN): AAGTS3159L."
     },
     hi: {
       title: "गोपनीयता नीति (Privacy Policy)",
@@ -106,7 +106,7 @@ const PrivacyPageV2 = () => {
           text: "सार्वजनिक यात्रा एवं भंडारे के छायाचित्र केवल आध्यात्मिक अभिलेख एवं मंडल के प्रकाशनों हेतु उपयोग किए जाते हैं।"
         }
       ],
-      closing: "किसी भी सुझाव अथवा विवरण सुधार हेतु कृपया भांडुप स्थित मंडल कार्यालय से संपर्क करें।"
+      closing: "किसी भी सुझाव, विवरण सुधार अथवा आधिकारिक संपर्क हेतु: श्री साईभजन सांस्कृतिक मंडल (SHRI SAIBHAJAN SANSKRITIK MANDAL), २६, आदर्श सहकार सोसायटी, गणेश नगर, गणेश पथ, भांडुप (प.), मुंबई - ४०० ०७८, भारत. मोबाइल: +91 98699 83860 | ईमेल: info@shreesaibhajan.org | पैन (PAN): AAGTS3159L."
     }
   };
 

@@ -302,14 +302,14 @@ const HomePageV2 = () => {
               <div className="space-y-4 text-stone-700 font-light leading-relaxed text-base md:text-lg">
                 <p>
                   {lang === 'mr'
-                    ? 'सच्चिदानंद सद्गुरू साईनाथ महाराजांच्या दिव्य आशीर्वादाने, श्री साई भजन सांस्कृतिक मंडळ, भांडुप, यांचा सेवाप्रवास १९९९ मध्ये साईभक्तांना श्रद्धा, भक्ती आणि निःस्वार्थ सेवेच्या माध्यमातून एकत्र आणण्याच्या ध्येयाने सुरू झाला. मोजक्या भक्तांपासून सुरू झालेला हा प्रवास आज साईबाबांच्या श्रद्धा, सबुरी आणि मानवतेच्या शिकवणीचा प्रसार करणाऱ्या एका भक्तिमय परिवारात विस्तारला आहे.'
+                    ? 'सच्चिदानंद सद्गुरू साईनाथ महाराजांच्या दिव्य आशीर्वादाने, श्री साईभजन सांस्कृतिक मंडळ, भांडुप, यांचा सेवाप्रवास १९९९ मध्ये साईभक्तांना श्रद्धा, भक्ती आणि निःस्वार्थ सेवेच्या माध्यमातून एकत्र आणण्याच्या ध्येयाने सुरू झाला. मोजक्या भक्तांपासून सुरू झालेला हा प्रवास आज साईबाबांच्या श्रद्धा, सबुरी आणि मानवतेच्या शिकवणीचा प्रसार करणाऱ्या एका भक्तिमय परिवारात विस्तारला आहे.'
                     : lang === 'hi'
                     ? 'सच्चिदानंद सद्गुरु साईनाथ महाराज के दिव्य आशीर्वाद से, श्री साईं भजन सांस्कृतिक मंडल, भांडुप की सेवा यात्रा १९९९ में साईं भक्तों को श्रद्धा, भक्ति और निःस्वार्थ सेवा के सूत्र में जोड़ने के उद्देश्य से शुरू हुई। कुछ भक्तों के छोटे से समूह से शुरू हुई यह यात्रा आज साईं बाबा की श्रद्धा, सबुरी और मानवता की शिक्षाओं को आगे बढ़ाने वाला एक समर्पित भक्त परिवार बन चुकी है।'
                     : 'With the divine blessings of Sachchidanand Sadguru Sainath Maharaj, Shree Sai Bhajan Sanskrutik Mandal, Bhandup, began its journey in 1999 with a vision to unite Sai devotees through faith, devotion and selfless service. What started as a humble gathering of devotees has grown into a vibrant community dedicated to spreading Sai Baba’s timeless message of Shraddha, Saburi and Humanity.'}
                 </p>
                 <p>
                   {lang === 'mr'
-                    ? 'वार्षिक श्री साई पालखी पदयात्रा, साई भंडारा, साई भजन, साई चरित्र पारायण आणि विविध सामाजिक उपक्रमांच्या माध्यमातून आम्ही समाजात एकता, बंधुभाव आणि सेवाभाव रुजवण्याचा प्रयत्न करतो.'
+                    ? 'वार्षिक श्री साई पालखी पदयात्रा, साई भंडारा, साईभजन, साई चरित्र पारायण आणि विविध सामाजिक उपक्रमांच्या माध्यमातून आम्ही समाजात एकता, बंधुभाव आणि सेवाभाव रुजवण्याचा प्रयत्न करतो.'
                     : lang === 'hi'
                     ? 'वार्षिक श्री साईं पालखी पदयात्रा, साईं भंडारा, साईं भजन, साईं चरित्र पारायण और विभिन्न सामाजिक सेवा गतिविधियों के माध्यम से हम समाज में एकता, भाईचारे और सेवा की भावना को मजबूत करने का प्रयास करते हैं।'
                     : 'Through our annual Shri Sai Palkhi Padyatra to Shirdi, Sai Bhandara, devotional bhajans, Sai Charitra Parayan and social welfare initiatives, we strive to bring people together beyond differences and serve society with compassion.'}
@@ -327,7 +327,7 @@ const HomePageV2 = () => {
                   <p className="text-[11px] text-stone-500">दीड लाख भाविक</p>
                 </div>
                 <div className="border-l-2 border-[#9A1C1F] pl-3 py-1">
-                  <p className="text-xs font-serif font-bold text-stone-900">नित्य साई भजन</p>
+                  <p className="text-xs font-serif font-bold text-stone-900">नित्य साईभजन</p>
                   <p className="text-[11px] text-stone-500">गुरुवार उपासना</p>
                 </div>
                 <div className="border-l-2 border-[#9A1C1F] pl-3 py-1">
@@ -409,7 +409,7 @@ const HomePageV2 = () => {
                 {lang === 'mr' ? 'यूट्यूब प्रेक्षकसंख्या' : 'YouTube Views'}
               </span>
               <p className="text-xs text-stone-600 font-light">
-                {lang === 'mr' ? 'आमच्या भक्तिमय साई भजनांचे श्रोते' : 'Devotional Sai Bhajan viewership'}
+                {lang === 'mr' ? 'आमच्या भक्तिमय साईभजनांचे श्रोते' : 'Devotional Sai Bhajan viewership'}
               </p>
             </div>
           </div>

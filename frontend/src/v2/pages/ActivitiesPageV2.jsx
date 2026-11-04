@@ -13,7 +13,7 @@ const ActivitiesPageV2 = () => {
 
   useSEO(
     lang === 'mr' ? 'मंडळाचे उपक्रम • श्री साईभजन सांस्कृतिक मंडळ' : 'Our Activities • Shree Sai Bhajan Sanskrutik Mandal',
-    lang === 'mr' ? 'साई चरित्र पारायण, साई शिधा, पालखी पदयात्रा, भव्य साई भंडारा आणि साई भजन - मंडळाचे मुख्य सेवा उपक्रम.' : 'Sai Charitra Parayan, Sai Sheedha, Palkhi Padyatra, Sai Bhandara, and Sai Bhajan activities of Shree Sai Bhajan Sanskrutik Mandal.'
+    lang === 'mr' ? 'साई चरित्र पारायण, साई शिधा, पालखी पदयात्रा, भव्य साई भंडारा आणि साईभजन - मंडळाचे मुख्य सेवा उपक्रम.' : 'Sai Charitra Parayan, Sai Sheedha, Palkhi Padyatra, Sai Bhandara, and Sai Bhajan activities of Shree Sai Bhajan Sanskrutik Mandal.'
   );
 
   return (

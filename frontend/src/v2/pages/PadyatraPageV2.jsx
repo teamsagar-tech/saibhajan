@@ -17,8 +17,7 @@ import {
   Sparkles,
   MapPin,
   HeartPulse,
-  HandHeart,
-  Download
+  HandHeart
 } from 'lucide-react';
 import { getPadyatraContent } from './padyatraData';
 
@@ -47,94 +46,94 @@ const PadyatraPageV2 = () => {
           <span className="text-orange-700 font-bold tracking-widest uppercase text-xs mb-3 block">
             {c.header.badge}
           </span>
-          <h1 className="text-4xl md:text-6xl font-serif text-orange-700 mb-6">
+          <h1 className="text-4xl md:text-6xl font-serif text-orange-700 mb-4">
             {c.header.title}
           </h1>
-          <h2 className="text-xl md:text-2xl font-serif text-stone-700 font-light leading-relaxed">
+          <h2 className="text-2xl md:text-3xl font-serif text-stone-800 font-medium leading-relaxed">
             {c.header.subtitle}
           </h2>
-
-          {/* Download Official PDF brochure in 3 languages */}
-          <div className="flex flex-wrap items-center justify-center gap-2.5 mt-6">
-            <span className="text-xs font-bold text-stone-500 uppercase tracking-wider flex items-center gap-1.5 mr-1">
-              <Download size={14} className="text-orange-700" />
-              {lang === 'mr' ? 'माहिती पत्रक PDF डाउनलोड करा:' : lang === 'hi' ? 'विवरण पत्र PDF डाउनलोड करें:' : 'Download Brochure PDF:'}
-            </span>
-            <a
-              href="/docs/shri_sai_palkhi_padyatra_info_marathi.pdf"
-              target="_blank"
-              rel="noopener noreferrer"
-              download="Shri_Sai_Palkhi_Padyatra_Info_Marathi.pdf"
-              className="px-3.5 py-1.5 rounded-full bg-white border border-stone-300 hover:border-orange-500 hover:text-orange-700 text-xs font-semibold shadow-xs transition"
-            >
-              📄 मराठी (PDF)
-            </a>
-            <a
-              href="/docs/shri_sai_palkhi_padyatra_info_hindi.pdf"
-              target="_blank"
-              rel="noopener noreferrer"
-              download="Shri_Sai_Palkhi_Padyatra_Info_Hindi.pdf"
-              className="px-3.5 py-1.5 rounded-full bg-white border border-stone-300 hover:border-orange-500 hover:text-orange-700 text-xs font-semibold shadow-xs transition"
-            >
-              📄 हिन्दी (PDF)
-            </a>
-            <a
-              href="/docs/shri_sai_palkhi_padyatra_info_english.pdf"
-              target="_blank"
-              rel="noopener noreferrer"
-              download="Shri_Sai_Palkhi_Padyatra_Info_English.pdf"
-              className="px-3.5 py-1.5 rounded-full bg-white border border-stone-300 hover:border-orange-500 hover:text-orange-700 text-xs font-semibold shadow-xs transition"
-            >
-              📄 English (PDF)
-            </a>
-          </div>
+          {c.header.tagline && (
+            <p className="text-base md:text-lg text-orange-800 font-medium tracking-wide mt-2">
+              {c.header.tagline}
+            </p>
+          )}
         </div>
 
-        {/* Overview Card */}
-        <div className="bg-white p-6 md:p-12 rounded-3xl shadow-sm border border-stone-100 space-y-6 text-stone-700 font-light text-base md:text-lg leading-relaxed">
-          <p>{c.overview.p1}</p>
-          <p>{c.overview.p2}</p>
-          <p>{c.overview.p3}</p>
-        </div>
-
-        {/* Purpose Section - Full Titles */}
-        <div className="space-y-6">
-          <div className="text-center">
-            <span className="text-orange-700 font-bold tracking-widest uppercase text-xs mb-2 block">
-              {c.purpose.badge}
-            </span>
-            <h3 className="text-3xl md:text-4xl font-serif text-stone-900">
-              {c.purpose.title}
-            </h3>
+        {/* Overview Card (First Card) */}
+        <div className="bg-white p-6 md:p-12 rounded-3xl shadow-sm border border-stone-100 space-y-8 text-stone-700 font-light text-base md:text-lg leading-relaxed">
+          {/* Core Descriptive Paragraphs */}
+          <div className="space-y-4">
+            {c.overview.p1 && <p className="leading-relaxed">{c.overview.p1}</p>}
+            {c.overview.p2 && <p className="leading-relaxed">{c.overview.p2}</p>}
+            {c.overview.p3 && <p className="leading-relaxed">{c.overview.p3}</p>}
           </div>
 
-          <div className="grid md:grid-cols-2 gap-8">
-            {/* Card 1: Sarva Dharma Sadbhavna Yatra */}
-            <div className="bg-white p-8 rounded-3xl border border-orange-100 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden">
-              <div className="w-12 h-12 rounded-2xl bg-orange-100 text-orange-600 flex items-center justify-center mb-5">
-                <Sparkles size={24} />
+          {/* Purpose Section within First Card */}
+          {c.overview.purposeTitle && (
+            <div className="pt-8 border-t border-stone-100 space-y-6">
+              <div>
+                <h3 className="text-2xl md:text-3xl font-serif text-stone-900 mb-2">
+                  {c.overview.purposeTitle}
+                </h3>
+                {c.overview.purposeDesc && (
+                  <p className="text-stone-600 font-light text-base md:text-lg">
+                    {c.overview.purposeDesc}
+                  </p>
+                )}
               </div>
-              <h4 className="text-2xl font-serif text-orange-800 mb-3">
-                {c.purpose.card1.title}
-              </h4>
-              <p className="text-stone-600 font-light leading-relaxed text-sm md:text-base">
-                {c.purpose.card1.desc}
-              </p>
-            </div>
 
-            {/* Card 2: Vyasan Mukti Abhiyan */}
-            <div className="bg-white p-8 rounded-3xl border border-amber-100 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden">
-              <div className="w-12 h-12 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center mb-5">
-                <HeartPulse size={24} />
+              <div className="grid md:grid-cols-2 gap-6">
+                {/* Pillar 1: सर्वधर्म सद्भाव */}
+                {c.overview.sadbhavTitle && (
+                  <div className="bg-[#FAF7F2] p-6 md:p-8 rounded-2xl border border-orange-100 shadow-sm relative overflow-hidden">
+                    <div className="w-12 h-12 rounded-xl bg-orange-100 text-orange-600 flex items-center justify-center mb-4">
+                      <Sparkles size={22} />
+                    </div>
+                    <h4 className="text-xl md:text-2xl font-serif text-orange-800 mb-2">
+                      {c.overview.sadbhavTitle}
+                    </h4>
+                    <p className="text-stone-600 font-light leading-relaxed text-sm md:text-base">
+                      {c.overview.sadbhavDesc}
+                    </p>
+                  </div>
+                )}
+
+                {/* Pillar 2: व्यसनमुक्ती */}
+                {c.overview.vyasanTitle && (
+                  <div className="bg-[#FAF7F2] p-6 md:p-8 rounded-2xl border border-amber-100 shadow-sm relative overflow-hidden">
+                    <div className="w-12 h-12 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center mb-4">
+                      <HeartPulse size={22} />
+                    </div>
+                    <h4 className="text-xl md:text-2xl font-serif text-amber-800 mb-2">
+                      {c.overview.vyasanTitle}
+                    </h4>
+                    <p className="text-stone-600 font-light leading-relaxed text-sm md:text-base">
+                      {c.overview.vyasanDesc}
+                    </p>
+                  </div>
+                )}
               </div>
-              <h4 className="text-2xl font-serif text-amber-800 mb-3">
-                {c.purpose.card2.title}
-              </h4>
-              <p className="text-stone-600 font-light leading-relaxed text-sm md:text-base">
-                {c.purpose.card2.desc}
-              </p>
             </div>
-          </div>
+          )}
+
+          {/* Unifying Journey Section within First Card */}
+          {c.overview.journeyTitle && (
+            <div className="pt-8 border-t border-stone-100 space-y-4">
+              <h3 className="text-2xl md:text-3xl font-serif text-stone-900">
+                {c.overview.journeyTitle}
+              </h3>
+              {c.overview.journeyDesc && (
+                <p className="text-stone-600 font-light leading-relaxed text-base md:text-lg">
+                  {c.overview.journeyDesc}
+                </p>
+              )}
+              {c.overview.journeyQuote && (
+                <div className="p-4 rounded-xl bg-orange-50 border border-orange-100 text-orange-800 font-serif font-semibold text-lg md:text-xl">
+                  {c.overview.journeyQuote}
+                </div>
+              )}
+            </div>
+          )}
         </div>
 
         {/* Section: How our day goes in the Palkhi */}
@@ -179,6 +178,14 @@ const PadyatraPageV2 = () => {
               );
             })}
           </div>
+
+          {c.routine.tagline && (
+            <div className="mt-8 text-center border-t border-orange-200/60 pt-6">
+              <p className="text-base md:text-lg font-serif font-bold text-orange-800 tracking-wide">
+                {c.routine.tagline}
+              </p>
+            </div>
+          )}
         </div>
 
         {/* Padyatra Schedule: Interactive Horizontal Slider Carousel */}
@@ -231,7 +238,7 @@ const PadyatraPageV2 = () => {
                     : 'bg-stone-100 text-stone-600 hover:bg-stone-200'
                 }`}
               >
-                {c.schedule.dayLabel} {item.dayNum}: {item.date}
+                {c.schedule.dayLabel} {item.dayNum}: {item.tabDate || item.date}
               </button>
             ))}
           </div>
@@ -248,9 +255,11 @@ const PadyatraPageV2 = () => {
                     {currentSchedule.date}
                   </h4>
                 </div>
-                <div className="px-4 py-1.5 rounded-full bg-white/20 backdrop-blur-sm text-xs font-bold uppercase tracking-wider">
-                  {c.schedule.distanceLabel}: {currentSchedule.distance}
-                </div>
+                {currentSchedule.distance && (
+                  <div className="px-4 py-1.5 rounded-full bg-white/20 backdrop-blur-sm text-xs font-bold uppercase tracking-wider">
+                    {c.schedule.distanceLabel}: {currentSchedule.distance}
+                  </div>
+                )}
               </div>
 
               <div className="grid md:grid-cols-2 gap-6">
@@ -293,19 +302,13 @@ const PadyatraPageV2 = () => {
             {c.gratitude.desc}
           </p>
 
-          {/* Quick links to Sahkarya Mandal & Helping Hands */}
+          {/* Quick link to Sahkarya Mandal */}
           <div className="flex flex-wrap justify-center gap-4 mb-10">
             <Link
               to="/v2/sahkarya"
               className="px-6 py-2.5 rounded-full bg-white text-orange-800 border border-orange-300 font-semibold text-sm hover:bg-orange-100 transition shadow-sm"
             >
               {c.gratitude.sahkaryaBtn}
-            </Link>
-            <Link
-              to="/v2/activities"
-              className="px-6 py-2.5 rounded-full bg-white text-orange-800 border border-orange-300 font-semibold text-sm hover:bg-orange-100 transition shadow-sm"
-            >
-              {c.gratitude.helpingHandsBtn}
             </Link>
           </div>
 
@@ -319,6 +322,42 @@ const PadyatraPageV2 = () => {
             </span>
           </div>
         </div>
+
+        {/* Official Sampark (Contacts) Section from Official Brochure */}
+        {c.contacts && (
+          <div className="my-10 max-w-4xl mx-auto px-4">
+            <div className="bg-white border-2 border-stone-800 rounded-2xl p-5 md:p-8 shadow-md">
+              <h3 className="text-xl md:text-2xl font-serif font-black text-center text-stone-900 mb-5 tracking-wider">
+                {c.contacts.title}
+              </h3>
+              
+              <div className="border border-stone-800 rounded-lg overflow-hidden bg-white divide-y divide-stone-800">
+                {c.contacts.rows.map((row, rIdx) => (
+                  <div key={rIdx} className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-stone-800 py-2.5 md:py-3 px-3 md:px-4 text-xs md:text-sm">
+                    {row.map((item, cIdx) => (
+                      <div key={cIdx} className="py-1.5 md:py-0 px-2 flex items-center justify-between md:justify-center gap-2 text-stone-900">
+                        <span className="font-semibold">{item.name}</span>
+                        <span className="text-stone-400 font-bold">-</span>
+                        <a 
+                          href={`tel:${item.phoneRaw}`} 
+                          className="font-bold text-red-700 hover:text-red-900 hover:underline tracking-wide tabular-nums"
+                        >
+                          {item.phone}
+                        </a>
+                      </div>
+                    ))}
+                  </div>
+                ))}
+              </div>
+
+              {/* Registered Office Address */}
+              <div className="mt-4 pt-3 border-t border-stone-200 text-center text-stone-700 text-xs md:text-sm font-medium">
+                <span className="font-bold text-stone-900">{c.contacts.addressLabel}: </span>
+                <span>{c.contacts.address}</span>
+              </div>
+            </div>
+          </div>
+        )}
 
         {/* Big Padyatra Registration CTA Button */}
         <div className="text-center py-6">

@@ -5,36 +5,36 @@ const { execSync } = require('child_process');
 const CHROME_BIN = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 
 const contacts = [
-  { nameMr: 'प्रदीप सुर्वे', nameHi: 'प्रदीप सुर्वे', nameEn: 'Pradeep Surve', phone: '9869 183 860' },
-  { nameMr: 'सुधीर राणे', nameHi: 'सुधीर राणे', nameEn: 'Sudhir Rane', phone: '9967 439 231' },
-  { nameMr: 'प्रसाद कोकाटे', nameHi: 'प्रसाद कोकाटे', nameEn: 'Prasad Kokate', phone: '9892 919 069' },
-  { nameMr: 'नितीन गायचोर', nameHi: 'नितिन गायचोर', nameEn: 'Nitin Gaichor', phone: '8108 844 922' },
-  { nameMr: 'प्रशांत घोरपडे', nameHi: 'प्रशांत घोरपडे', nameEn: 'Prashant Ghorpade', phone: '9820 698 203' },
-  { nameMr: 'सचिन धुमाळ', nameHi: 'सचिन धुमाल', nameEn: 'Sachin Dhumal', phone: '9833 604 163' },
-  { nameMr: 'प्रफुल्ल खानविलकर', nameHi: 'प्रफुल्ल खानविलकर', nameEn: 'Prafulla Khanvilkar', phone: '7506 316 166' },
-  { nameMr: 'सुधीर सावंत', nameHi: 'सुधीर सावंत', nameEn: 'Sudhir Sawant', phone: '7666 017 901' },
-  { nameMr: 'अतुल कांबळे', nameHi: 'अतुल कांबले', nameEn: 'Atul Kamble', phone: '8433 706 772' },
-  { nameMr: 'अविनाश कोकाटे', nameHi: 'अविनाश कोकाटे', nameEn: 'Avinash Kokate', phone: '9819 640 501' },
-  { nameMr: 'दादा दहीतुले', nameHi: 'दादा दहीतुले', nameEn: 'Dada Dahitule', phone: '8169 793 493' },
-  { nameMr: 'नितीन देवरुखकर', nameHi: 'नितिन देवरुखकर', nameEn: 'Nitin Devrukhkar', phone: '9867 111 490' }
+  { nameMr: 'श्री प्रदिप (भाई) सुर्वे', nameHi: 'श्री प्रदीप (भाई) सुर्वे', nameEn: 'Pradeep (Bhai) Surve', phone: '9869 983 860' },
+  { nameMr: 'श्री सुधीर (भाऊ) राणे', nameHi: 'श्री सुधीर (भाऊ) राणे', nameEn: 'Sudhir (Bhau) Rane', phone: '9967 439 231' },
+  { nameMr: 'श्री प्रसाद कोकाटे', nameHi: 'श्री प्रसाद कोकाटे', nameEn: 'Prasad Kokate', phone: '9892 919 069' },
+  { nameMr: 'श्री नितीन गायचोर', nameHi: 'श्री नितिन गायचोर', nameEn: 'Nitin Gaichor', phone: '8108 844 922' },
+  { nameMr: 'श्री प्रशांत घोरपडे', nameHi: 'श्री प्रशांत घोरपडे', nameEn: 'Prashant Ghorpade', phone: '9820 698 203' },
+  { nameMr: 'श्री सचिन धुमाळ', nameHi: 'श्री सचिन धुमाल', nameEn: 'Sachin Dhumal', phone: '9833 604 163' },
+  { nameMr: 'श्री प्रफुल्ल खानविलकर', nameHi: 'श्री प्रफुल्ल खानविलकर', nameEn: 'Prafulla Khanvilkar', phone: '7506 316 166' },
+  { nameMr: 'श्री सुधीर सावंत', nameHi: 'श्री सुधीर सावंत', nameEn: 'Sudhir Sawant', phone: '7666 017 901' },
+  { nameMr: 'श्री अतुल कांबळे', nameHi: 'श्री अतुल कांबले', nameEn: 'Atul Kamble', phone: '8433 706 772' },
+  { nameMr: 'श्री अविनाश कोकाटे', nameHi: 'श्री अविनाश कोकाटे', nameEn: 'Avinash Kokate', phone: '9819 640 501' },
+  { nameMr: 'श्री संतोष (दादा) दहितुले', nameHi: 'श्री संतोष (दादा) दहितुले', nameEn: 'Santosh (Dada) Dahitule', phone: '8169 793 493' },
+  { nameMr: 'श्री नितीन देवरुकर', nameHi: 'श्री नितिन देवरुकर', nameEn: 'Nitin Devrukar', phone: '9867 111 490' }
 ];
 
 const data = {
   mr: {
     langName: 'मराठी (Marathi)',
-    mandalName: 'श्री साई भजन सांस्कृतिक मंडळ (रजि.)',
+    mandalName: 'श्री साईभजन सांस्कृतिक मंडळ (रजि.)',
     regNo: '(रजि.क्रं. ९६०/१९९९ जी.बी.बी.एस.डी. महाराष्ट्र राज्य मुंबई. • धर्मदाय विश्वस्त क्र. एफ २२६७०.)',
-    address: 'कार्यालय: द्वारकामाई, आदर्श को-ऑप. हौ. सोसा. समोर, उत्कर्ष नगरजवळ, गणेश नगर, भांडुप (प.), मुंबई - ४०००७८',
+    address: 'कार्यालय: २६, आदर्श सहकार सोसायटी, गणेश नगर, गणेश पथ, भांडुप (प.), मुंबई - ४०० ०७८',
     badge: 'वार्षिक पदयात्रा सोहळा • २३ डिसेंबर ते ३१ डिसेंबर २०२६ (वर्ष २८ वे)',
     title: 'श्री साई पालखी पदयात्रा माहिती पत्रक',
     subtitle: 'भांडुप ते शिर्डी — श्रद्धा, एकता व सामाजिक सलोख्याची पावन वाटचाल',
     invitationBadge: 'अतिशय महत्त्वपूर्ण अधिकृत सूचना',
     invitationText: 'श्री सद्गुरु साईनाथांच्या कृपाशिर्वादासह बुधवार दि. २३ डिसेंबर २०२६ रोजी सकाळी ठिक ७.०० वाजता श्री साईबाबा मंदिर, खिराडे कंपाऊंड, गणेश नगर, भांडुप (प.), मुंबई येथून श्री साईंच्या पालखीसह पदयात्रेचा शुभारंभ होणार आहे. तरी समस्त साईभक्तांनी अथांग भक्तीच्या या दिंडीरुपी भवसागरात सामील होऊन आपली सेवा श्री साईचरणी अर्पण करावी व कृतार्थ व्हावे.',
     overviewP1: 'दरवर्षी २३ डिसेंबरला, हजारो साईभक्त श्री साई पालखी पदयात्रेसाठी एकत्र येतात, हा श्री साईबाबा मंदिर, भांडुप, मुंबई ते समाधी मंदिर, शिर्डी असा एक पवित्र प्रवास आहे.',
-    overviewP2: 'हा प्रवास पहाटे ४:०० वाजता काकड आरतीने सुरू होतो, त्यानंतर पालखी सोहळ्याची तयारी होते. सकाळी ८:०० वाजेपर्यंत, पालखीचा प्रवास सुरू होतो, ज्यामध्ये ५,००० हून अधिक भाविक भक्तीने एकत्र येतात, श्रद्धेने चालतात आणि साईबाबांच्या नावाचा जप करतात.',
+    overviewP2: 'हा प्रवास पहाटे ४:०० वाजता काकड आरतीने सुरू होतो, त्यानंतर पालखी सोहळ्याची तयारी होते. सकाळी ८:०० वाजेपर्यंत, पालखीचा प्रवास सुरू होतो, ज्यामध्ये १५,००० हून अधिक भाविक भक्तीने एकत्र येतात, श्रद्धेने चालतात आणि साईबाबांच्या नावाचा जप करतात.',
     overviewP3: 'तीर्थयात्रेपेक्षा अधिक, साई पालखी पदयात्रा ही श्रद्धा, एकता आणि सामाजिक जबाबदारीची सामूहिक अभिव्यक्ती आहे.',
     pillarsTitle: 'पदयात्रेचे दोन मुख्य उद्देश व संदेश',
-    pillar1Title: '१. सर्वधर्म सद्भावना यात्रा',
+    pillar1Title: '१. सर्वधर्म समभाव सद्भावना यात्रा',
     pillar1Desc: 'श्री साईबाबांच्या "सबका मालिक एक" या शिकवणीचा प्रसार करणे, जात-धर्म-पंथाच्या भिंती ओलांडून सर्व समाजाला एका प्रेमाच्या धाग्यात बांधणे आणि राष्ट्रीय एकात्मता दृढ करणे हा या यात्रेचा मुख्य गाभा आहे.',
     pillar2Title: '२. व्यसनमुक्ती अभियान',
     pillar2Desc: 'पदयात्रेदरम्यान दारू, तंबाखू, गुटखा यांसारख्या घातक व्यसनांपासून मुक्त होऊन निरोगी, चारित्र्यसंपन्न आणि संस्कारक्षम जीवन जगण्याचा संदेश दिला जातो. हजारो तरुणांना व्यसनमुक्तीची शपथ दिली जाते.',
@@ -65,9 +65,9 @@ const data = {
       { day: 'टप्पा ९', date: '३१ डिसें - १ जाने', morning: 'श्री साई समाधी मंदिर दर्शन, महाप्रसाद वाटप व नववर्ष साई महाअभिषेक', night: 'सद्गुरु साईनाथांचे कृपाशीर्वाद घेऊन मुंबई परतीचा प्रवास', dist: 'भक्तिमय सांगता' }
     ],
     gratitudeTitle: 'कृतज्ञतापूर्वक आभार व संपर्क व्यवस्था',
-    gratitudeText: 'श्री साई पालखी पदयात्रेचे हे २५+ वर्षांचे यशस्वी आयोजन महाराष्ट्र पोलीस, बृहन्मुंबई महानगरपालिका, ठाणे महानगरपालिका, विविध देवस्थान ट्रस्ट, सामाजिक संस्था, अन्नदाते, वैद्यकीय स्वयंसेवक आणि लाखो साईभक्तांच्या अविरत सहकार्यामुळेच शक्य होते.',
+    gratitudeText: 'श्री साई पालखी पदयात्रेचे हे २५+ वर्षांचे यशस्वी आयोजन महाराष्ट्र पोलीस, बृहन्मुंबई महानगरपालिका, ठाणे महानगरपालिका, श्री साईबाबा संस्थान ट्रस्ट, शिर्डी, महाराष्ट्र राज्य विद्युत वितरण कंपनी मर्यादित, विविध देवस्थान ट्रस्ट, सामाजिक संस्था, अन्नदाते, वैद्यकीय स्वयंसेवक आणि लाखो साईभक्तांच्या अविरत सहकार्यामुळेच शक्य होते.',
     quote: '"माझा जो जाहला काया-वाचा-मनीं । तयाचा मी ऋणी सर्वकाळ ॥"',
-    author: '— संत ज्ञानेश्वर / श्री साईबाबा',
+    author: '— श्री साईबाबा',
     contactsTitle: 'मंडळ संपर्क प्रतिनिधी'
   },
 
@@ -75,17 +75,17 @@ const data = {
     langName: 'हिन्दी (Hindi)',
     mandalName: 'श्री साईं भजन सांस्कृतिक मंडल (रजि.)',
     regNo: '(रजि.क्रं. ९६०/१९९९ जी.बी.बी.एस.डी. महाराष्ट्र राज्य मुंबई. • धर्मदाय ट्रस्ट क्र. एफ २२६७०.)',
-    address: 'कार्यालय: द्वारकामाई, आदर्श को-ऑप. हाउसिंग सोसा. के सामने, उत्कर्ष नगर के पास, गणेश नगर, भांडुप (प.), मुंबई - ४०००७८',
+    address: 'कार्यालय: २६, आदर्श सहकार सोसायटी, गणेश नगर, गणेश पथ, भांडुप (प.), मुंबई - ४०० ०७८',
     badge: 'वार्षिक पदयात्रा महोत्सव • २३ दिसंबर से ३१ दिसंबर २०२६ (वर्ष २८ वां)',
     title: 'श्री साई पालखी पदयात्रा विवरण पत्र',
     subtitle: 'भांडुप से शिर्डी — श्रद्धा, एकता और सामाजिक सद्भाव की पावन पदयात्रा',
     invitationBadge: 'अति महत्वपूर्ण आधिकारिक सूचना',
     invitationText: 'श्री सद्गुरु साईनाथ के कृपाशीर्वाद से बुधवार दि. २३ दिसंबर २०२६ को प्रातः ठीक ७.०० बजे श्री साईबाबा मंदिर, खिराडे कंपाउंड, गणेश नगर, भांडुप (प.), मुंबई से श्री साईं की पालखी के साथ पदयात्रा का शुभारंभ होगा। अतः समस्त साईं भक्त अथाह भक्ति के इस डिंडीरूपी भवसागर में सम्मिलित होकर अपनी सेवा श्री साईं चरणों में अर्पित कर कृतार्थ हों।',
     overviewP1: 'हर साल २३ दिसंबर को, हजारों साईं भक्त श्री साई पालखी पदयात्रा के लिए एकत्रित होते हैं, यह श्री साईबाबा मंदिर, भांडुप, मुंबई से समाधि मंदिर, शिर्डी तक की एक पावन पदयात्रा है।',
-    overviewP2: 'यह यात्रा प्रातः ४:०० बजे काकड़ आरती से शुरू होती है, जिसके बाद पालखी की तैयारियां होती हैं। सुबह ८:०० बजे तक ५,००० से अधिक भक्त साईं नाम का जयघोष करते हुए श्रद्धापूर्वक कदम बढ़ाते हैं।',
+    overviewP2: 'यह यात्रा प्रातः ४:०० बजे काकड़ आरती से शुरू होती है, जिसके बाद पालखी की तैयारियां होती हैं। सुबह ८:०० बजे तक १५,००० से अधिक भक्त साईं नाम का जयघोष करते हुए श्रद्धापूर्वक कदम बढ़ाते हैं।',
     overviewP3: 'केवल एक तीर्थयात्रा ही नहीं, बल्कि श्री साई पालखी पदयात्रा श्रद्धा, सामाजिक एकता और निःस्वार्थ सेवा की एक जीवंत सामूहिक अभिव्यक्ति है।',
     pillarsTitle: 'पदयात्रा के दो मुख्य उद्देश्य व संदेश',
-    pillar1Title: '१. सर्वधर्म सद्भावना यात्रा',
+    pillar1Title: '१. सर्वधर्म समभाव सद्भावना यात्रा',
     pillar1Desc: 'श्री साईबाबा की "सबका मालिक एक" की शिक्षा का प्रचार, जाति-धर्म-संप्रदाय से परे सभी को प्रेम के सूत्र में बांधना और राष्ट्रीय अखंडता को मजबूत करना इस यात्रा का मुख्य संदेश है।',
     pillar2Title: '२. व्यसनमुक्ति अभियान',
     pillar2Desc: 'पदयात्रा के दौरान शराब, तंबाकू और अन्य नशों से मुक्त होकर स्वस्थ, अनुशासित और संस्कारित जीवन जीने का संदेश दिया जाता है। हजारों युवाओं को व्यसनमुक्ति का संकल्प दिलाया जाता है।',
@@ -118,7 +118,7 @@ const data = {
     gratitudeTitle: 'कृतज्ञतापूर्वक आभार व संपर्क व्यवस्था',
     gratitudeText: 'श्री साई पालखी पदयात्रा का यह २५+ वर्षों का सफल आयोजन महाराष्ट्र पुलिस, मनपा, विभिन्न देवस्थान ट्रस्ट, सामाजिक संस्थाएं, अन्नदाता, चिकित्सा दल और लाखों साईभक्तों के निस्वार्थ सहयोग से ही संभव होता है।',
     quote: '"माझा जो जाहला काया-वाचा-मनीं । तयाचा मी ऋणी सर्वकाळ ॥"',
-    author: '— संत ज्ञानेश्वर / श्री साईबाबा',
+    author: '— श्री साईबाबा',
     contactsTitle: 'मंडल संपर्क प्रतिनिधि'
   },
 
@@ -126,14 +126,14 @@ const data = {
     langName: 'English',
     mandalName: 'Shree Sai Bhajan Sanskrutik Mandal (Regd.)',
     regNo: '(Reg. No. 960/1999 G.B.B.S.D. Maharashtra State Mumbai • Charity Trust No. F-22670)',
-    address: 'Office: Dwarkamai, Opp. Adarsh Co-op Hsg Soc, Near Utkarsh Nagar, Ganesh Nagar, Bhandup (W), Mumbai - 400078',
+    address: 'Registered Address: 26 AADARSH CO OP HSG SOC, S ROAD, BHANDUP WEST, MUMBAI, MAHARASHTRA, 400078.',
     badge: 'Annual Pilgrimage Festival • 23rd December to 31st December 2026 (28th Year)',
     title: 'Shri Sai Palkhi Padyatra Information Brochure',
     subtitle: 'Bhandup to Shirdi — A Sacred Pilgrimage of Faith, Unity & Social Harmony',
     invitationBadge: 'Official Sacred Commencement Announcement',
     invitationText: 'With the divine blessings of Shri Sadguru Sainath Maharaj, the 28th Annual Shri Sai Palkhi Padyatra will commence on Wednesday, 23rd December 2026 at sharp 7:00 AM from Shri Saibaba Mandir, Khirade Compound, Ganesh Nagar, Bhandup (West), Mumbai. All Sai devotees are cordially invited to participate in this grand ocean of devotion and offer their sacred seva at the lotus feet of Sadguru Sainath.',
     overviewP1: 'Every year on 23rd December, thousands of Sai devotees come together for the Shri Sai Palkhi Padyatra, a sacred journey on foot from Shree Saibaba Mandir, Bhandup, Mumbai, to the Holy Samadhi Mandir in Shirdi.',
-    overviewP2: 'The sacred journey begins in the early hours of the morning with Kakad Aarti at 4:00 AM, followed by divine preparations for the Palkhi procession. By 8:00 AM, the Palkhi begins its march, with 5,000+ devotees joining together in devotion, walking with faith and chanting the holy name of Sai Baba.',
+    overviewP2: 'The sacred journey begins in the early hours of the morning with Kakad Aarti at 4:00 AM, followed by divine preparations for the Palkhi procession. By 8:00 AM, the Palkhi begins its march, with 15,000+ devotees joining together in devotion, walking with faith and chanting the holy name of Sai Baba.',
     overviewP3: 'Far beyond a pilgrimage, the Sai Palkhi Padyatra is a living collective expression of faith, social harmony, universal brotherhood, and selfless seva.',
     pillarsTitle: 'Our Two Core Missions & Sacred Pillars',
     pillar1Title: '1. Sarva Dharma Sadbhavna Yatra',
@@ -167,9 +167,9 @@ const data = {
       { day: 'Day 9', date: '31 Dec - 1 Jan', morning: 'Shri Sai Samadhi Mandir Darshan, Mahaprasad distribution, and New Year Sai Abhishek', night: 'Blessings from Sadguru Sainath Maharaj and return journey to Mumbai', dist: 'Devotional Conclusion' }
     ],
     gratitudeTitle: 'Gratitude, Support & Committee Contacts',
-    gratitudeText: 'A journey of this scale is made possible not by one organization alone, but by the relentless devotion of Sai Sansthan Shirdi, Maharashtra Police, municipal authorities, village panchayats, doctors, voluntary donors, and millions of Sai devotees.',
+    gratitudeText: 'A journey of this scale is made possible not by one organization alone, but by the relentless devotion of Maharashtra Police, Brihanmumbai Municipal Corporation, Thane Municipal Corporation, Shree Saibaba Sansthan Trust, Shirdi, Maharashtra State Electricity Distribution Company Limited (MSEDCL), temple trusts, village panchayats, doctors, voluntary donors, and millions of Sai devotees.',
     quote: '"माझा जो जाहला काया-वाचा-मनीं । तयाचा मी ऋणी सर्वकाळ ॥"',
-    author: '— Sant Dnyaneshwar / Shri Sai Baba',
+    author: '— Shri Sai Baba',
     contactsTitle: 'Committee Contact Representatives'
   }
 };
@@ -622,3 +622,4 @@ for (const lang of langs) {
 }
 
 console.log('All 3 PDFs generated successfully!');
+

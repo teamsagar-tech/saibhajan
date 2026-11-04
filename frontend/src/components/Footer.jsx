@@ -101,22 +101,31 @@ const Footer = () => {
             <address className="not-italic text-sm space-y-4 flex flex-col items-center md:items-start">
               <div className="flex items-start gap-3">
                  <MapPin className="w-5 h-5 shrink-0 text-orange-500" />
-                 <p className="text-left">
-                   Adarsh Sahakari Society, Ganesh Nagar,<br/>
-                   Ganesh Path, Bhandup (West),<br/>
-                   Mumbai 400 078
-                 </p>
+                 <div className="text-left text-xs leading-relaxed text-stone-300">
+                   <p className="font-semibold text-white mb-0.5">Shri Saibhajan Sanskrutik Mandal</p>
+                   <p className="text-[11px] text-orange-300 font-semibold mb-0.5">Registered Address:</p>
+                   <p>
+                     26 AADARSH CO OP HSG SOC, S ROAD,<br/>
+                     BHANDUP WEST, MUMBAI,<br/>
+                     MAHARASHTRA, 400078.
+                   </p>
+                 </div>
               </div>
               <div className="flex items-center gap-3">
                  <PhoneCall className="w-5 h-5 shrink-0 text-orange-500" />
-                 <p>+91 (022) 1234 5678</p>
+                 <p><a href="tel:+919869983860" className="hover:text-amber-300 transition-colors font-medium text-white">+91 98699 83860</a></p>
               </div>
             </address>
           </div>
         </div>
         
         <div className="container mx-auto px-4 mt-8 pt-8 border-t border-orange-800 text-sm text-center md:flex md:justify-between items-center flex-col md:flex-row gap-4">
-          <p>&copy; {new Date().getFullYear()} Shri Sai Bhajan Sanskrutik Mandal, Bhandup. All rights reserved.</p>
+          <div className="text-center md:text-left">
+            <p>&copy; {new Date().getFullYear()} Shri Sai Bhajan Sanskrutik Mandal, Bhandup. All rights reserved.</p>
+            <p className="text-xs text-orange-300 mt-1">
+              PAN: <span className="font-mono font-bold text-white">AAGTS3159L</span> • Date of Formation: 07/08/1999
+            </p>
+          </div>
           <div className="flex items-center gap-1.5 text-xs text-orange-200">
             <span>Designed & Developed by</span>
             <a 

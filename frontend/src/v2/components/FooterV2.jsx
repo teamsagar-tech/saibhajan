@@ -135,12 +135,18 @@ const FooterV2 = () => {
               <li className="flex items-start justify-center md:justify-start gap-3">
                 <MapPin size={18} className="text-[#e3000f] shrink-0 mt-1" />
                 <div>
-                  <p>{t('footer.address', 'Adarsh Sahakari Society, Ganesh Nagar, Ganesh Path, Bhandup (West), Mumbai 400 078')}</p>
+                  <p className="font-semibold text-white">Shri Saibhajan Sanskrutik Mandal</p>
+                  <p className="text-[11px] text-orange-400 font-semibold mt-0.5">Registered Address:</p>
+                  <p className="text-stone-300 leading-relaxed text-xs">
+                    26 AADARSH CO OP HSG SOC, S ROAD,<br />
+                    BHANDUP WEST, MUMBAI,<br />
+                    MAHARASHTRA, 400078.
+                  </p>
                 </div>
               </li>
               <li className="flex items-center justify-center md:justify-start gap-3 hover:text-orange-400 transition-colors">
                 <Phone size={18} className="text-[#e3000f] shrink-0" />
-                <a href="tel:+9102212345678">+91 (022) 1234 5678</a>
+                <a href="tel:+919869983860" className="text-white hover:text-amber-400 font-medium">+91 98699 83860</a>
               </li>
               <li className="flex items-center justify-center md:justify-start gap-3 hover:text-orange-400 transition-colors mt-2">
                 <ExternalLink size={16} className="text-orange-400 shrink-0" />
@@ -158,7 +164,12 @@ const FooterV2 = () => {
         </div>
 
         <div className="mt-12 pt-8 border-t border-stone-800 text-center text-sm text-stone-500 flex flex-col md:flex-row justify-between items-center gap-4">
-          <p>{t('footer.rights', '© 2026 Shri Sai Bhajan Sanskrutik Mandal. All rights reserved.')}</p>
+          <div className="text-center md:text-left">
+            <p className="text-stone-400">{t('footer.rights', '© 2026 Shri Sai Bhajan Sanskrutik Mandal. All rights reserved.')}</p>
+            <p className="text-xs text-stone-400 mt-1">
+              PAN: <span className="text-stone-300 font-mono font-semibold">AAGTS3159L</span> • Date of Formation: <span className="text-stone-300">07/08/1999</span>
+            </p>
+          </div>
           
           <div className="flex items-center gap-1.5 text-xs text-stone-400">
             <span>{t('footer.designedBy', 'Designed & Developed by')}</span>
