@@ -310,7 +310,7 @@ const html = `<!DOCTYPE html>
       <div class="routine-item">
         <div class="routine-header">
           <span class="routine-time">संध्याकाळी ७:०० वाजता</span>
-          <span class="routine-title">चहा आणि अल्पोपहार</span>
+          <span class="routine-title">धूप आरती आणि अल्पोपहार</span>
         </div>
         <div class="routine-desc">सांज आरती (धूप आरती) करून पुढील प्रवासापूर्वी चहा, चकली, बिस्किटे आणि चिवडा अशा अल्पोपहाराची व्यवस्था केली जाते.</div>
       </div>

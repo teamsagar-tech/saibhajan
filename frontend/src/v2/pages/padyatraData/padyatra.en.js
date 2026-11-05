@@ -52,8 +52,8 @@ export const padyatraEn = {
       },
       {
         time: '7:00 PM',
-        title: 'Tea and Snacks',
-        desc: 'A refreshing halt brings tea and light snacks such as chakli, biscuits and chivda before the journey resumes.'
+        title: 'Dhoop Aarti and Snacks',
+        desc: 'A refreshing halt brings Dhoop Aarti, tea and light snacks such as chakli, biscuits and chivda before the journey resumes.'
       },
       {
         time: '8:00 PM',

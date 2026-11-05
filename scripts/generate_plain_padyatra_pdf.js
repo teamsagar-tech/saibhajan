@@ -53,7 +53,7 @@ const data = {
       { time: 'पहाटे ५:३०', name: 'पदयात्रेचा शुभारंभ', desc: 'सर्वप्रथम पहिले निशाण मार्गस्थ होते. त्यानंतर श्री साई पालखी, साईरथ आणि पदयात्री भक्तिभावाने यात्रेत सहभागी होतात.' },
       { time: 'सकाळी ८:००–९:००', name: 'नाश्ता सेवा', desc: 'पहिल्या विश्रांतीच्या ठिकाणी पावभाजी, उपमा, इडली-सांबार, मिसळपाव अशा विविध पदार्थांसह चहाची व्यवस्था केली जाते, ज्यामुळे पदयात्रींना पुढील प्रवासासाठी ऊर्जा मिळते.' },
       { time: 'दुपारी १२:३०', name: 'महाप्रसादाचे भोजन', desc: 'दुपारच्या मुक्कामात सुमारे १,८०० पदयात्रींसाठी ताजे आणि रुचकर भोजन तयार केले जाते. भाजी, भात, डाळ, चपाती, भाकरी आणि गोड पदार्थ असा संपूर्ण बेत असतो. दुपारच्या माध्यान्ह आरतीच्या वेळी साईंना नैवेद्य समर्पण केला जातो आणि त्यानंतर तो पवित्र नैवेद्य भक्तांना दिल्या जाणाऱ्या भोजनात मिसळला जातो.' },
-      { time: 'संध्याकाळ', name: 'चहा आणि अल्पोपहार', desc: 'पुढील प्रवासापूर्वी चहा, चकली, बिस्किटे आणि चिवडा अशा अल्पोपहाराची व्यवस्था केली जाते.' },
+      { time: 'संध्याकाळ', name: 'धूप आरती आणि अल्पोपहार', desc: 'सांज आरती (धूप आरती) करून पुढील प्रवासापूर्वी चहा, चकली, बिस्किटे आणि चिवडा अशा अल्पोपहाराची व्यवस्था केली जाते.' },
       { time: 'रात्रीचा मुक्काम', name: 'भोजन आणि विश्रांती', desc: 'दिवसभराचा प्रवास संपत असताना सेवा समिती पदयात्रींच्या सामानाची व्यवस्था करते आणि विश्रांतीसाठी तंबू उभारते. रात्रीच्या भोजनात ताजे शिजवलेले भाजी, डाळ, भात, चपाती किंवा भाकरी असे पदार्थ प्रेमाने वाढले जातात. प्रथम भोजन श्री साई पालखीला समर्पण केले जाते.' },
       { time: 'अखंड सेवा', name: 'शेवटच्या पदयात्रीपर्यंत सेवा', desc: 'प्रत्येक पदयात्रीला महाप्रसाद मिळावा, हेच आमचे ध्येय आहे. त्यामुळे शेवटचे निशाण मुक्कामस्थळी पोहोचेपर्यंत भोजन काउंटर सुरू ठेवले जातात. स्वयंसेवक प्रत्येक मुक्कामाला आधी भेट देऊन व्यवस्था करतात आणि पदयात्रींना मार्गदर्शन करतात.' }
     ],
@@ -114,7 +114,7 @@ const data = {
       { time: 'सुबह ५:३० बजे', name: 'पदयात्रा का शुभारंभ', desc: 'सबसे पहले पहला निशान आगे बढ़ता है। इसके बाद श्री साईं पालखी और पदयात्री भक्तिभाव के साथ यात्रा में शामिल होते हैं।' },
       { time: 'सुबह ९:००–९:३० बजे', name: 'नाश्ता सेवा', desc: 'पहले पड़ाव पर पाव भाजी, उपमा, इडली-सांभर, मिसल पाव जैसे विभिन्न नाश्ते और चाय परोसी जाती है, ताकि पदयात्रियों को आगे की यात्रा के लिए ऊर्जा मिले।' },
       { time: 'दोपहर १:३० बजे', name: 'महाप्रसाद का भोजन', desc: 'दोपहर के पड़ाव पर लगभग १,५०० पदयात्रियों के लिए ताज़ा और स्वादिष्ट भोजन तैयार किया जाता है। इसमें सब्ज़ी, चावल, दाल, चपाती, भाकरी और मिठाई शामिल होती है। सबसे पहले भोजन श्री साईं पालखी को समर्पित किया जाता है, जिसके बाद पवित्र नैवेद्य भक्तों को परोसे जाने वाले भोजन में मिलाया जाता है।' },
-      { time: 'शाम', name: 'चाय और हल्का नाश्ता', desc: 'आगे की यात्रा शुरू करने से पहले चाय के साथ चकली, बिस्कुट और चिवड़ा जैसे हल्के नाश्ते की व्यवस्था की जाती है।' },
+      { time: 'शाम', name: 'धूप आरती और अल्पाहार', desc: 'सांध्य आरती (धूप आरती) करके आगे की यात्रा शुरू करने से पहले चाय के साथ चकली, बिस्कुट और चिवड़ा जैसे हल्के नाश्ते की व्यवस्था की जाती है।' },
       { time: 'रात्रि पड़ाव', name: 'भोजन और विश्राम', desc: 'दिनभर की यात्रा के बाद सेवा समिति पदयात्रियों के सामान की व्यवस्था करती है और विश्राम के लिए तंबू लगाती है। रात के भोजन में ताज़ा बनी सब्ज़ी, दाल, चावल, चपाती या भाकरी प्रेमपूर्वक परोसी जाती है। सबसे पहले भोजन श्री साईं पालखी को समर्पित किया जाता है।' },
       { time: 'अखंड सेवा', name: 'अंतिम पदयात्री तक निरंतर सेवा', desc: 'हमारा संकल्प है कि हर पदयात्री को महाप्रसाद मिले। इसलिए अंतिम पदयात्री के पड़ाव पर पहुँचने तक भोजन काउंटर खुले रहते हैं। स्वयंसेवक प्रत्येक पड़ाव का पहले से निरीक्षण करते हैं, व्यवस्थाएँ सुनिश्चित करते हैं और पदयात्रियों को मार्गदर्शन देते हैं।' }
     ],
@@ -175,7 +175,7 @@ const data = {
       { time: '5:30 AM', name: 'The Journey Begins', desc: 'The Pahile Nishan leads the way, followed by Shri Sai Palkhi and the Padyatris, beginning another day of faith and devotion.' },
       { time: '9:00–9:30 AM', name: 'Breakfast Seva', desc: 'The first halt brings a freshly prepared breakfast of Pav Bhaji, Upma, Idli-Sambhar, Misal Pav and other varieties, along with tea, to energise the Padyatris for the journey ahead.' },
       { time: '1:30 PM', name: 'Lunch as Maha Prasad', desc: 'At noon, volunteers serve a wholesome meal of vegetables, rice, dal, chapati, bhakri and sweets to approximately 1,500 Padyatris. The first serving is offered to Shri Sai Palkhi, and the sacred offering is mixed into the food served to the devotees.' },
-      { time: 'Evening', name: 'Tea and Snacks', desc: 'A refreshing halt brings tea and light snacks such as chakli, biscuits and chivda before the journey resumes.' },
+      { time: 'Evening', name: 'Dhoop Aarti and Snacks', desc: 'A refreshing halt brings Dhoop Aarti, tea and light snacks such as chakli, biscuits and chivda before the journey resumes.' },
       { time: 'Night Halt', name: 'Dinner and Rest', desc: 'At the night halt, the Seva Samiti arranges the Padyatris’ luggage, sets up sleeping tents and prepares dinner for everyone. Food is also lovingly offered to Shri Sai Palkhi, continuing the spirit of devotion and seva.' },
       { time: 'Continuous Seva', name: 'Seva Until the Last Padyatri', desc: 'Our vision is that every Padyatri receives Maha Prasad. Therefore, food counters remain open until the last Padyatri reaches the halt. Volunteers visit every halt in advance, organise arrangements and guide Padyatris along the route for a smoother journey.' }
     ],
