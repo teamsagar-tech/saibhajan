@@ -5,18 +5,18 @@ const { execSync } = require('child_process');
 const CHROME_BIN = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 
 const contacts = [
-  { nameMr: 'प्रदीप सुर्वे', nameHi: 'प्रदीप सुर्वे', nameEn: 'Pradeep Surve', phone: '9869 183 860' },
-  { nameMr: 'सुधीर राणे', nameHi: 'सुधीर राणे', nameEn: 'Sudhir Rane', phone: '9967 439 231' },
-  { nameMr: 'प्रसाद कोकाटे', nameHi: 'प्रसाद कोकाटे', nameEn: 'Prasad Kokate', phone: '9892 919 069' },
-  { nameMr: 'नितीन गायचोर', nameHi: 'नितिन गायचोर', nameEn: 'Nitin Gaichor', phone: '8108 844 922' },
-  { nameMr: 'प्रशांत घोरपडे', nameHi: 'प्रशांत घोरपडे', nameEn: 'Prashant Ghorpade', phone: '9820 698 203' },
-  { nameMr: 'सचिन धुमाळ', nameHi: 'सचिन धुमाल', nameEn: 'Sachin Dhumal', phone: '9833 604 163' },
-  { nameMr: 'प्रफुल्ल खानविलकर', nameHi: 'प्रफुल्ल खानविलकर', nameEn: 'Prafulla Khanvilkar', phone: '7506 316 166' },
-  { nameMr: 'सुधीर सावंत', nameHi: 'सुधीर सावंत', nameEn: 'Sudhir Sawant', phone: '7666 017 901' },
-  { nameMr: 'अतुल कांबळे', nameHi: 'अतुल कांबले', nameEn: 'Atul Kamble', phone: '8433 706 772' },
-  { nameMr: 'अविनाश कोकाटे', nameHi: 'अविनाश कोकाटे', nameEn: 'Avinash Kokate', phone: '9819 640 501' },
-  { nameMr: 'दादा दहीतुले', nameHi: 'दादा दहीतुले', nameEn: 'Dada Dahitule', phone: '8169 793 493' },
-  { nameMr: 'नितीन देवरुखकर', nameHi: 'नितिन देवरुखकर', nameEn: 'Nitin Devrukhkar', phone: '9867 111 490' }
+  { nameMr: 'श्री प्रदिप (भाई) सुर्वे', nameHi: 'श्री प्रदीप (भाई) सुर्वे', nameEn: 'Pradeep (Bhai) Surve', phone: '9869 983 860' },
+  { nameMr: 'श्री सुधीर (भाऊ) राणे', nameHi: 'श्री सुधीर (भाऊ) राणे', nameEn: 'Sudhir (Bhau) Rane', phone: '9967 439 231' },
+  { nameMr: 'श्री प्रसाद कोकाटे', nameHi: 'श्री प्रसाद कोकाटे', nameEn: 'Prasad Kokate', phone: '9892 919 069' },
+  { nameMr: 'श्री नितीन गायचोर', nameHi: 'श्री नितिन गायचोर', nameEn: 'Nitin Gaichor', phone: '8108 844 922' },
+  { nameMr: 'श्री प्रशांत घोरपडे', nameHi: 'श्री प्रशांत घोरपडे', nameEn: 'Prashant Ghorpade', phone: '9820 698 203' },
+  { nameMr: 'श्री सचिन धुमाळ', nameHi: 'श्री सचिन धुमाल', nameEn: 'Sachin Dhumal', phone: '9833 604 163' },
+  { nameMr: 'श्री प्रफुल्ल खानविलकर', nameHi: 'श्री प्रफुल्ल खानविलकर', nameEn: 'Prafulla Khanvilkar', phone: '7506 316 166' },
+  { nameMr: 'श्री सुधीर सावंत', nameHi: 'श्री सुधीर सावंत', nameEn: 'Sudhir Sawant', phone: '7666 017 901' },
+  { nameMr: 'श्री अतुल कांबळे', nameHi: 'श्री अतुल कांबले', nameEn: 'Atul Kamble', phone: '8433 706 772' },
+  { nameMr: 'श्री अविनाश कोकाटे', nameHi: 'श्री अविनाश कोकाटे', nameEn: 'Avinash Kokate', phone: '9819 640 501' },
+  { nameMr: 'श्री संतोष (दादा) दहितुले', nameHi: 'श्री संतोष (दादा) दहितुले', nameEn: 'Santosh (Dada) Dahitule', phone: '8169 793 493' },
+  { nameMr: 'श्री नितीन देवरुकर', nameHi: 'श्री नितिन देवरुकर', nameEn: 'Nitin Devrukar', phone: '9867 111 490' }
 ];
 
 const data = {

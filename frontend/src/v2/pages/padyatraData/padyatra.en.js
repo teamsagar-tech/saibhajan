@@ -12,7 +12,7 @@ export const padyatraEn = {
   },
   overview: {
     p1: 'Every year on 23rd December, thousands of Sai devotees unite for the sacred Shri Sai Palkhi Padyatra, journeying from Shri Sai Baba Temple in Bhandup, Mumbai to the Holy Samadhi Temple in Shirdi.',
-    p2: 'The sacred journey begins at 4:00 AM with Kakad Aarti, followed by ceremonial preparations. By 8:00 AM, the Palkhi commences its holy procession, as over 15,000 devotees walk with unwavering devotion, chanting Sai Baba’s holy name.',
+    p2: 'The sacred journey begins at 4:00 AM with Kakad Aarti, followed by ceremonial preparations. By 8:00 AM, the Palkhi commences its holy procession. Over 15,000 devotees join in devotion to give a grand farewell to the walking pilgrims (padyatris), walking with faith and chanting Sai Baba’s holy name up to Vartak Nagar, Thane (Prati Shirdi). Complete Mahaprasad arrangements are made for all these devotees.',
     p3: 'More than a pilgrimage, the Sai Palkhi Padyatra is a collective expression of faith, social unity, and community service.',
     purposeTitle: 'Our Sacred Mission',
     purposeDesc: 'This holy pilgrimage is anchored around two noble social pillars:',
@@ -118,14 +118,14 @@ export const padyatraEn = {
         tabDate: '27 Dec',
         date: 'Sunday, 27 December 2026',
         dayRoute: 'Anusaya Lounge, Belgaon Tarale, beyond Pimpalgaon Mor to New English School, Kadwadra, Shri Hanuman Mandir.',
-        nightRoute: 'New English School, Kadwadra, Shri Hanuman Mandir to Shubhankar Lawns, Pandurli (Shri Dalvi Saheb).',
+        nightRoute: 'New English School, Kadwadra, Shri Hanuman Mandir to Shubhankar Lawns, Pandhurli (Shri Dalvi Saheb).',
         distance: '32 km'
       },
       {
         dayNum: 6,
         tabDate: '28 Dec',
         date: 'Monday, 28 December 2026',
-        dayRoute: 'Shubhankar Lawns, Pandurli (Shri Dalvi Saheb) to Bandhan Lawns, Bhatwadi, Sinnar.',
+        dayRoute: 'Shubhankar Lawns, Pandhurli (Shri Dalvi Saheb) to Bandhan Lawns, Bhatwadi, Sinnar.',
         nightRoute: 'Bandhan Lawns, Bhatwadi, Sinnar to Madhyamik Vidyalaya, Datli.',
         distance: '32 km'
       },

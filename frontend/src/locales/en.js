@@ -93,7 +93,7 @@ const en = {
     title: "Padyatra Information",
     subtitle: "Bhandup to Shirdi — A Journey of Faith, Unity & Social Harmony",
     p1: "Every year on 23rd December, thousands of Sai devotees come together for the Shri Sai Palkhi Padyatra, a sacred journey from Shri Saibaba Mandir, Bhandup, Mumbai, to the Samadhi Mandir, Shirdi.",
-    p2: "The journey begins in the early hours of the morning with Kakad Aarti at 4:00 AM, followed by preparations for the Palkhi procession. By 8:00 AM, the Palkhi begins its journey, with 15,000+ devotees joining together in devotion, walking with faith and chanting the name of Sai Baba.",
+    p2: "The journey begins in the early hours of the morning with Kakad Aarti at 4:00 AM, followed by preparations for the Palkhi procession. By 8:00 AM, the Palkhi commences its holy procession. Over 15,000 devotees join in devotion to give a grand farewell to the walking pilgrims (padyatris), walking with faith and chanting Sai Baba’s holy name up to Vartak Nagar, Thane (Prati Shirdi). Complete Mahaprasad arrangements are made for all these devotees.",
     p3: "More than a pilgrimage, the Sai Palkhi Padyatra is a collective expression of faith, unity and social responsibility.",
     purposeTitle: "Our Purpose",
     purposeDesc: "The Padyatra is built around two important messages:",
