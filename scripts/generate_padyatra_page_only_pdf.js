@@ -352,7 +352,7 @@ const html = `<!DOCTYPE html>
   <div class="header" style="margin-bottom: 10px;">
     <div class="om-sainath">॥ ॐ श्री साईनाथाय नमः ॥</div>
     <div class="mandal-title" style="font-size: 15pt;">श्री साई पालखी पदयात्रा २०२६ — अधिकृत वेळापत्रक</div>
-    <div class="mandal-reg">भांडुप (मुंबई) ते श्रीक्षेत्र शिर्डी • २३ डिसेंबर ते ३० डिसेंबर २०२६ (८ दिवसांचे टप्पे)</div>
+    <div class="mandal-reg">भांडुप (मुंबई) ते श्रीक्षेत्र शिर्डी • २३ डिसेंबर ते ३१ डिसेंबर २०२६ (८ दिवसांचे टप्पे)</div>
   </div>
 
   <div class="section-card">

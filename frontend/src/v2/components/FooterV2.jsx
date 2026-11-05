@@ -20,7 +20,7 @@ const FooterV2 = () => {
           </div>
           <div className="text-center md:text-right">
             <span className="text-xs font-bold text-amber-400 uppercase tracking-widest block">भांडुप ते शिर्डी पालखीसह पदयात्रा सोहळा</span>
-            <span className="text-[11px] text-stone-400">❖ दि. २३ डिसेंबर ते ३० डिसेंबर ❖ व्यसनमुक्ती अभियान ❖</span>
+            <span className="text-[11px] text-stone-400">❖ दि. २३ डिसेंबर ते ३१ डिसेंबर ❖ व्यसनमुक्ती अभियान ❖</span>
           </div>
         </div>
 
