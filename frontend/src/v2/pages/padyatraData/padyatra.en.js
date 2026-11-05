@@ -101,16 +101,16 @@ export const padyatraEn = {
         dayNum: 3,
         tabDate: '25 Dec',
         date: 'Friday, 25 December 2026',
-        dayRoute: 'Jondhale College, Asangaon, Shahapur to Shri Swami Samarth Seva Kendra, Khardi.',
-        nightRoute: 'Shri Swami Samarth Seva Kendra, Khardi to Shri Sai Palkhi Niwara, Kasara (Shri Mahesh Agarwal).',
+        dayRoute: 'Jondhale College, Asangaon, Shahapur to Shri Swami Samarth Seva Kendra (Near Shri Bhairavnath Hall), Khardi.',
+        nightRoute: 'Shri Swami Samarth Seva Kendra (Near Shri Bhairavnath Hall), Khardi to Shri Sai Palkhi Niwara, Kasara (Shri Mahesh Agarwal).',
         distance: '32 km'
       },
       {
         dayNum: 4,
         tabDate: '26 Dec',
         date: 'Saturday, 26 December 2026',
-        dayRoute: 'Shri Sai Palkhi Niwara, Kasara (Shri Mahesh Agarwal) to Shri Mahadev Mandir, Igatpuri.',
-        nightRoute: 'Shri Mahadev Mandir, Igatpuri to Anusaya Lounge, Belgaon Tarale, beyond Pimpalgaon Mor.',
+        dayRoute: 'Shri Sai Palkhi Niwara, Kasara (Shri Mahesh Agarwal) to Shri Omkareshwar Mahadev Mandir, Igatpuri.',
+        nightRoute: 'Shri Omkareshwar Mahadev Mandir, Igatpuri to Anusaya Lounge, Belgaon Tarale, beyond Pimpalgaon Mor.',
         distance: '42 km'
       },
       {
@@ -134,14 +134,16 @@ export const padyatraEn = {
         tabDate: '29 Dec',
         date: 'Tuesday, 29 December 2026',
         dayRoute: 'Madhyamik Vidyalaya, Datli to Sai Siddhi Complex, near Vavi Toll Naka.',
-        nightRoute: 'Sai Siddhi Complex, near Vavi Toll Naka to New English School, Derde Phata, Chandwad.'
+        nightRoute: 'Sai Siddhi Complex, near Vavi Toll Naka to New English School, Derde Phata, Chandwad.',
+        distance: '36 km'
       },
       {
         dayNum: 8,
         tabDate: '30 Dec',
         date: 'Wednesday, 30 December 2026',
         dayRoute: 'New English School, Derde Phata, Chandwad to Shri Sai Ashram Niwara No. 2, Shirdi.',
-        nightRoute: 'Shri Sai Ashram Niwara No. 2, Shirdi to Shri Sai Mandir, Shirdi.'
+        nightRoute: 'Shri Sai Ashram Niwara No. 2, Shirdi to Shri Sai Mandir, Shirdi.',
+        distance: '14 km'
       }
     ]
   },
