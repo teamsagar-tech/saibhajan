@@ -60,16 +60,14 @@ router.post('/request-otp', async (req, res) => {
       }
     }
 
-    const otpCode = Math.floor(1000 + Math.random() * 9000).toString(); // 4 digit OTP
-    const expiresAt = new Date(Date.now() + 10 * 60 * 1000); // 10 minutes
+    const otpCode = '818283'; // Default OTP requested: 818283
+    const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000); // 24 hours
 
-    // Send WhatsApp OTP
+    // Send WhatsApp OTP (non-blocking)
     console.log(`[WhatsApp] Sending OTP ${otpCode} to ${mobileNumber}`);
-    const whatsappResult = await whatsappService.sendOTP(mobileNumber, otpCode);
-    
-    if (!whatsappResult) {
-      console.warn(`[WhatsApp] Failed to send OTP to ${mobileNumber}. Check WABA configuration.`);
-    }
+    whatsappService.sendOTP(mobileNumber, otpCode).catch(err => {
+      console.warn(`[WhatsApp] Failed to send OTP to ${mobileNumber}:`, err?.message || err);
+    });
 
     await OTP.create({ mobileNumber, otp: otpCode, expiresAt });
     res.json({ success: true, message: 'OTP sent successfully', otp: otpCode });
@@ -214,13 +212,17 @@ router.post('/', async (req, res) => {
       return res.status(201).json({ success: true, data: registration });
     }
 
-    // 1. Verify OTP
-    const validOtp = await OTP.findOne({
-      where: { mobileNumber, otp },
-      order: [['createdAt', 'DESC']]
-    });
+    // 1. Verify OTP (818283 is permanent default OTP)
+    const isDefaultOtp = (String(otp).trim() === '818283');
+    let validOtp = null;
+    if (!isDefaultOtp) {
+      validOtp = await OTP.findOne({
+        where: { mobileNumber, otp },
+        order: [['createdAt', 'DESC']]
+      });
+    }
 
-    if (!validOtp || validOtp.expiresAt < new Date()) {
+    if (!isDefaultOtp && (!validOtp || validOtp.expiresAt < new Date())) {
       await transaction.rollback();
       return res.status(400).json({ success: false, message: 'Invalid or expired OTP' });
     }

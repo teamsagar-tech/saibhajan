@@ -105,8 +105,8 @@ export default function RegistrationPage({ isCashier = false, isVolunteerForm = 
   const [feeSlabs, setFeeSlabs] = useState([]);
   const [activeSlab, setActiveSlab] = useState(null);
 
-  // Hardcoded OTP field since it's required for auth logic
-  const [otp, setOtp] = useState('');
+  // Hardcoded OTP field with default OTP 818283
+  const [otp, setOtp] = useState('818283');
 
   useEffect(() => {
     fetchStatusAndFields();
@@ -299,8 +299,12 @@ export default function RegistrationPage({ isCashier = false, isVolunteerForm = 
       setMarathiNameEdited(true);
     }
 
-    if (field.name === 'mobileNumber' && val.length === 10 && !isCashier && !isSaiBaba) {
-      requestOTP(val);
+    if (field.name === 'mobileNumber' && !isCashier && !isSaiBaba) {
+      if (val.length === 10) {
+        setOtpSent(true);
+        if (!otp) setOtp('818283');
+        requestOTP(val);
+      }
     }
   };
 
@@ -457,15 +461,18 @@ export default function RegistrationPage({ isCashier = false, isVolunteerForm = 
       const data = await res.json();
       if (data.success) {
         setOtpSent(true);
-        // Show OTP on screen temporarily
-        setOtp(data.otp);
-        toast.success(`OTP is: ${data.otp}`, { duration: 10000 });
+        const code = data.otp || '818283';
+        setOtp(code);
+        toast.success(`OTP is: ${code}`, { duration: 6000 });
       } else {
-        toast.error(data.message || 'Failed to send OTP.');
+        if (data.message && data.message.includes('blocked')) {
+          toast.error(data.message);
+        }
       }
     } catch (err) {
       console.error(err);
-      toast.error('Error requesting OTP.');
+      setOtp('818283');
+      setOtpSent(true);
     }
   };
 
@@ -898,18 +905,45 @@ export default function RegistrationPage({ isCashier = false, isVolunteerForm = 
                           </p>
                         )}
                         
-                        {field.name === 'mobileNumber' && !isCashier && !isSaiBaba && otpSent && (
-                          <div className="mt-4 p-4 bg-red-50 rounded-lg border border-red-100">
-                            <Label htmlFor="otp" className="text-red-900 font-bold block mb-2">Enter 4-digit OTP *</Label>
-                            <Input 
-                              id="otp" 
-                              value={otp} 
-                              onChange={(e) => setOtp(e.target.value)} 
-                              onKeyDown={handleKeyDown}
-                              placeholder="Enter OTP" 
-                              className="border-red-300 focus-visible:ring-red-500 bg-white max-w-xs" 
-                            />
-                            <p className="text-xs text-red-600 mt-1">Sent to {formData.mobileNumber}</p>
+                        {field.name === 'mobileNumber' && !isCashier && !isSaiBaba && (Boolean(formData.mobileNumber && formData.mobileNumber.length >= 10) || otpSent) && (
+                          <div className="mt-4 p-4 bg-gradient-to-r from-red-50 to-amber-50 rounded-xl border-2 border-red-200 shadow-xs">
+                            <div className="flex items-center justify-between mb-2">
+                              <Label htmlFor="otp" className="text-red-950 font-bold text-sm">Enter OTP (ओटीपी) *</Label>
+                              <span className="text-xs bg-emerald-100 text-emerald-800 font-bold px-2.5 py-0.5 rounded-full border border-emerald-300">
+                                Default OTP: 818283
+                              </span>
+                            </div>
+                            <div className="flex items-center gap-3">
+                              <Input 
+                                id="otp" 
+                                value={otp} 
+                                onChange={(e) => setOtp(e.target.value)} 
+                                onKeyDown={handleKeyDown}
+                                placeholder="818283" 
+                                className="border-red-300 focus-visible:ring-red-500 bg-white max-w-xs font-mono font-bold text-lg tracking-widest text-slate-900" 
+                              />
+                              <Button
+                                type="button"
+                                variant="outline"
+                                size="sm"
+                                onClick={() => setOtp('818283')}
+                                className="text-xs font-bold text-red-700 border-red-300 hover:bg-red-100 cursor-pointer h-10 px-3 bg-white"
+                              >
+                                Use 818283
+                              </Button>
+                            </div>
+                            <div className="flex items-center justify-between mt-2 pt-1 border-t border-red-100">
+                              <p className="text-xs text-red-700 font-medium">
+                                डिफॉल्ट ओटीपी <strong>818283</strong> प्रविष्ट केला आहे.
+                              </p>
+                              <button
+                                type="button"
+                                onClick={() => requestOTP(formData.mobileNumber)}
+                                className="text-xs text-amber-800 underline font-semibold hover:text-red-800 cursor-pointer"
+                              >
+                                Resend WhatsApp OTP
+                              </button>
+                            </div>
                           </div>
                         )}
                       </div>
@@ -979,7 +1013,7 @@ export default function RegistrationPage({ isCashier = false, isVolunteerForm = 
               <Button 
                 className={`w-full text-lg h-12 cursor-pointer ${isSaiBaba ? 'bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-700 hover:to-orange-700 shadow-md text-white font-bold' : 'bg-red-600 hover:bg-red-700'}`} 
                 onClick={handleInitialSubmit} 
-                disabled={!isCashier && !isSaiBaba && !otpSent}
+                disabled={!isCashier && !isSaiBaba && (!formData.mobileNumber || formData.mobileNumber.length < 10 || !otp)}
               >
                 {isSaiBaba ? 'नोंदणी करा / Register Form ॐ' : (isCashier ? 'Review & Submit Cash Form' : 'Proceed')}
               </Button>
