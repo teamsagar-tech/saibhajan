@@ -71,3 +71,4 @@ const Donation = sequelize.define('Donation', {
 });
 
 export default Donation;
+

@@ -9,6 +9,7 @@ import PadyatraPageV2 from './v2/pages/PadyatraPageV2';
 import EventsPageV2 from './v2/pages/EventsPageV2';
 import TermsPageV2 from './v2/pages/TermsPageV2';
 import PrivacyPageV2 from './v2/pages/PrivacyPageV2';
+import CancellationPageV2 from './v2/pages/CancellationPageV2';
 import SahkaryaPageV2 from './v2/pages/SahkaryaPageV2';
 import ContactPageV2 from './v2/pages/ContactPageV2';
 import GalleryPageV2 from './v2/pages/GalleryPageV2';
@@ -30,6 +31,8 @@ const AppV2 = () => {
       <Route path="/articles/:slug" element={<ArticlesPageV2 />} />
       <Route path="/terms" element={<TermsPageV2 />} />
       <Route path="/privacy" element={<PrivacyPageV2 />} />
+      <Route path="/cancellation" element={<CancellationPageV2 />} />
+      <Route path="/refund" element={<CancellationPageV2 />} />
       <Route path="/sahkarya" element={<SahkaryaPageV2 />} />
       <Route path="/sahkarya-mandal" element={<SahkaryaPageV2 />} />
       <Route path="/karyakari" element={<Navigate to="/v2/sahkarya" replace />} />

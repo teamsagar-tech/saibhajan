@@ -137,9 +137,10 @@ const Footer = () => {
               Technfest
             </a>
           </div>
-          <div className="space-x-4 text-orange-400 text-xs">
-             <a href="#" className="hover:text-white transition-colors">Terms & Conditions</a>
-             <a href="#" className="hover:text-white transition-colors">Privacy Policy</a>
+          <div className="flex flex-wrap gap-4 text-orange-400 text-xs justify-center md:justify-end">
+             <Link to="/terms" className="hover:text-white transition-colors">Terms & Conditions</Link>
+             <Link to="/privacy" className="hover:text-white transition-colors">Privacy Policy</Link>
+             <Link to="/cancellation" className="hover:text-white transition-colors">Cancellation & Refund</Link>
           </div>
         </div>
       </footer>

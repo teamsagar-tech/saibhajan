@@ -183,9 +183,10 @@ const FooterV2 = () => {
             </a>
           </div>
 
-          <div className="flex gap-4 text-xs">
-             <Link to="/v2/terms" className="hover:text-stone-300">{t('footer.terms')}</Link>
-             <Link to="/v2/privacy" className="hover:text-stone-300">{t('footer.privacy')}</Link>
+          <div className="flex flex-wrap gap-4 text-xs">
+             <Link to="/terms" className="hover:text-stone-300">Terms & Conditions</Link>
+             <Link to="/privacy" className="hover:text-stone-300">Privacy Policy</Link>
+             <Link to="/cancellation" className="hover:text-stone-300">Cancellation & Refund Policy</Link>
           </div>
         </div>
       </div>
