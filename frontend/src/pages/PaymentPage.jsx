@@ -113,6 +113,32 @@ export default function PaymentPage() {
     });
   };
 
+  const handleIciciPayment = async () => {
+    setLoading(true);
+    try {
+      const res = await fetch('/api/payment/icici/initiate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          registrationId,
+          couponCode: couponApplied ? couponCode : undefined
+        })
+      });
+      const data = await res.json();
+      if (data.success && data.paymentURL) {
+        toast.success('Redirecting to ICICI Bank Payment Gateway...');
+        window.location.href = data.paymentURL;
+        return;
+      } else {
+        toast.error(data.message || 'Failed to initiate ICICI payment');
+      }
+    } catch (err) {
+      console.error(err);
+      toast.error('Network error connecting to ICICI gateway');
+    }
+    setLoading(false);
+  };
+
   const handlePayment = async () => {
     setLoading(true);
     const res = await loadRazorpay();
@@ -432,9 +458,24 @@ export default function PaymentPage() {
             </div>
           </CardContent>
           <CardFooter className="flex flex-col gap-3">
-            <Button className="w-full text-base h-12 bg-orange-600 hover:bg-orange-700 text-white font-bold" onClick={handlePayment} disabled={loading}>
-              {loading ? 'Connecting Gateway...' : 'Pay Registration Fee (ICICI / Gateway)'}
+            <Button 
+              className="w-full text-base h-12 bg-gradient-to-r from-orange-600 via-amber-600 to-orange-600 hover:from-orange-700 hover:to-amber-700 text-white font-bold shadow-md" 
+              onClick={handleIciciPayment} 
+              disabled={loading}
+            >
+              {loading ? 'Connecting ICICI Gateway...' : 'Pay Registration Fee (ICICI Bank Gateway)'}
             </Button>
+
+            {/* ICICI Bank UAT Test Mode Info Banner */}
+            <div className="w-full bg-amber-50 border border-amber-200 rounded-xl p-3 text-[11px] text-amber-950 space-y-1 text-left">
+              <div className="font-bold flex items-center gap-1.5 text-amber-800">
+                <ShieldCheck size={14} />
+                <span>ICICI Bank UAT Testing Credentials</span>
+              </div>
+              <p><strong>Card:</strong> 4111 1111 1111 1111 | <strong>Exp:</strong> 02/28 | <strong>CVV:</strong> 123 | <strong>OTP:</strong> 123456</p>
+              <p><strong>Net Banking:</strong> Test Bank (OTP: 123456) | <strong>UPI:</strong> test@ybl (Click Pay Now)</p>
+            </div>
+
             <p className="text-[11px] text-center text-stone-500">
               Secured with 256-bit SSL encryption. All major UPI, Debit/Credit Cards & Net Banking accepted.
             </p>

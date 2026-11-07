@@ -1,0 +1,29 @@
+
+MID – 100000000007164
+Agg ID - A100000000007164
+ 
+Key - db06cca0-838b-4e01-8b20-6ac446ffb6bd
+
+
+ Sale 
+https://pgpayuat.icicibank.com/tsp/pg/api/v2/initiateSale 
+ 
+Refund/StatusCheck  
+https://pgpayuat.icicibank.com/tsp/pg/api/command 
+ 
+Settlement Details 
+https://pgpayuat.icicibank.com/tsp/pg/api/settlementDetails  
+
+
+Testing credentials :
+
+Card Number - 4111 1111 1111 1111
+Exp - 02/28
+CVV 123
+OTP : 123456
+
+Net Banking:
+Test Bank
+OTP - 123456
+
+UPI: test@ybl (don't verify the vpa in uat direct click on paynow)

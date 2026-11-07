@@ -113,29 +113,27 @@ const DonatePageV2 = () => {
 
     setSubmitting(true);
     try {
-      const res = await fetch('/api/payment/donation', {
+      const res = await fetch('/api/payment/icici/initiate', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          donorName,
-          mobileNumber,
-          email,
-          panNumber,
-          address,
-          sevaType,
-          amount: finalAmount,
-          paymentMode: 'ICICI Payment Gateway'
+          donationData: {
+            donorName,
+            mobileNumber,
+            email,
+            panNumber,
+            address,
+            sevaType,
+            amount: finalAmount
+          }
         })
       });
 
       const data = await res.json();
-      if (data.success) {
-        toast.success('देणगी नोंदणी यशस्वी! पेमेंट गेटवे रिटर्न पृष्ठावर पुनर्निर्देशित करत आहे...');
-        // Redirect to official return URL
-        const redirectUrl = `/payment?status=success&type=donation&receipt=${data.receiptNumber}&amount=${finalAmount}&txnId=${data.data.transactionId || 'TXN-ICICI'}`;
-        setTimeout(() => {
-          navigate(redirectUrl);
-        }, 800);
+      if (data.success && data.paymentURL) {
+        toast.success('Connecting to ICICI Bank Payment Gateway...');
+        window.location.href = data.paymentURL;
+        return;
       } else {
         toast.error(data.message || 'देणगी प्रक्रियेत त्रुटी आली.');
       }
@@ -376,6 +374,20 @@ const DonatePageV2 = () => {
                   सहमत आहे. माझे योगदान स्वेच्छेने आणि धर्मार्थ व सामाजिक सेवेसाठी आहे.
                 </span>
               </label>
+            </div>
+
+            {/* ICICI Bank UAT Test Mode Info Banner */}
+            <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4 text-xs text-amber-950 space-y-1">
+              <div className="font-bold flex items-center gap-1.5 text-amber-800">
+                <ShieldCheck size={16} />
+                <span>ICICI Bank Payment Gateway (UAT Testing Mode Active)</span>
+              </div>
+              <p>
+                <strong>Test Card:</strong> 4111 1111 1111 1111 | <strong>Exp:</strong> 02/28 | <strong>CVV:</strong> 123 | <strong>OTP:</strong> 123456
+              </p>
+              <p>
+                <strong>Net Banking:</strong> Test Bank (OTP: 123456) | <strong>UPI:</strong> test@ybl (Click Pay Now)
+              </p>
             </div>
 
             {/* Submit Button */}

@@ -6,6 +6,7 @@ import Registration from '../models/Registration.js';
 import Setting from '../models/Setting.js';
 import Coupon from '../models/Coupon.js';
 import Donation from '../models/Donation.js';
+import iciciPaymentService from '../services/iciciPaymentService.js';
 import { syncToGoogleSheets } from '../services/sheets.js';
 import { generateIDCardAndReceipt } from '../services/pdf.js';
 import { sendNotifications } from '../services/notifications.js';
@@ -297,6 +298,133 @@ router.get('/donation/:idOrReceipt', async (req, res) => {
 });
 
 // ============================================================================
+// ICICI Bank Payment Gateway (Orange PG / TSP) Initiation
+// ============================================================================
+router.post('/icici/initiate', async (req, res) => {
+  try {
+    const { registrationId, couponCode, donationData } = req.body;
+
+    const protocol = req.headers['x-forwarded-proto'] || req.protocol || 'https';
+    const host = req.headers['x-forwarded-host'] || req.get('host');
+    const returnURL = `${protocol}://${host}/api/payment/callback`;
+
+    // ------------------------------------------------------------------------
+    // CASE 1: DONATION PAYMENT VIA ICICI PG
+    // ------------------------------------------------------------------------
+    if (donationData) {
+      const { donorName, mobileNumber, email, panNumber, sevaType, amount, address } = donationData;
+      if (!donorName || !mobileNumber || !amount || Number(amount) <= 0) {
+        return res.status(400).json({ success: false, message: 'Invalid donation details' });
+      }
+
+      const receiptNumber = `DON-${new Date().getFullYear()}-${Math.floor(100000 + Math.random() * 900000)}`;
+      const merchantTxnNo = `DON${Date.now().toString().slice(-8)}${Math.floor(100 + Math.random() * 900)}`;
+
+      await Donation.create({
+        receiptNumber,
+        donorName,
+        donorMarathiName: donorName,
+        mobileNumber,
+        email: email || '',
+        panNumber: panNumber ? panNumber.toUpperCase().trim() : '',
+        sevaType: sevaType || 'Padyatra Annadaan',
+        amount: Number(amount),
+        address: address || '',
+        paymentMode: 'ICICI PG (Test)',
+        gatewayReference: merchantTxnNo,
+        paymentStatus: 'Pending',
+        year: new Date().getFullYear()
+      });
+
+      const saleResult = await iciciPaymentService.initiateSale({
+        merchantTxnNo,
+        amount: Number(amount),
+        customerName: donorName,
+        customerMobile: mobileNumber,
+        customerEmail: email || 'info@shreesaibhajan.org',
+        returnURL,
+        addlParam1: 'Donation',
+        addlParam2: receiptNumber
+      });
+
+      if (!saleResult.success) {
+        return res.status(500).json({ success: false, message: saleResult.message || 'ICICI Bank Gateway initiation failed' });
+      }
+
+      return res.json({
+        success: true,
+        paymentURL: saleResult.paymentURL,
+        merchantTxnNo,
+        receiptNumber
+      });
+    }
+
+    // ------------------------------------------------------------------------
+    // CASE 2: REGISTRATION PAYMENT VIA ICICI PG
+    // ------------------------------------------------------------------------
+    if (!registrationId) {
+      return res.status(400).json({ success: false, message: 'registrationId is required' });
+    }
+
+    const registration = await Registration.findByPk(registrationId);
+    if (!registration) {
+      return res.status(404).json({ success: false, message: 'Registration not found' });
+    }
+
+    // Get dynamic fee slab
+    const feeInfo = await getCurrentRegistrationFee();
+    let amount = feeInfo.amount;
+
+    if (couponCode) {
+      const appliedCoupon = await Coupon.findOne({ where: { code: couponCode, isActive: true } });
+      if (appliedCoupon && appliedCoupon.currentUses < appliedCoupon.maxUses) {
+        amount = Math.max(0, amount - appliedCoupon.discountAmount);
+      }
+    }
+
+    const currentYearSetting = await Setting.findByPk('CURRENT_EVENT_YEAR');
+    const currentYear = currentYearSetting ? parseInt(currentYearSetting.value, 10) : new Date().getFullYear();
+
+    const merchantTxnNo = `REG${registration.id}${Date.now().toString().slice(-6)}`;
+
+    // Create pending payment record
+    await Payment.create({
+      registrationId: registration.id,
+      amount,
+      year: currentYear,
+      paymentMode: 'ICICI PG (Test)',
+      razorpayOrderId: merchantTxnNo,
+      status: 'created'
+    });
+
+    const saleResult = await iciciPaymentService.initiateSale({
+      merchantTxnNo,
+      amount,
+      customerName: registration.fullName,
+      customerMobile: registration.mobileNumber,
+      customerEmail: registration.email || 'info@shreesaibhajan.org',
+      returnURL,
+      addlParam1: 'Registration',
+      addlParam2: String(registration.id)
+    });
+
+    if (!saleResult.success) {
+      return res.status(500).json({ success: false, message: saleResult.message || 'ICICI Bank Gateway initiation failed' });
+    }
+
+    return res.json({
+      success: true,
+      paymentURL: saleResult.paymentURL,
+      merchantTxnNo
+    });
+
+  } catch (err) {
+    console.error('[ICICI PG initiate error]:', err);
+    res.status(500).json({ success: false, message: err.message || 'Server error initiating ICICI payment' });
+  }
+});
+
+// ============================================================================
 // ICICI Bank & Universal Payment Gateway Return / Callback Endpoints
 // Used by ICICI Bank Payment Gateway for Browser Redirection & Webhooks
 // ============================================================================
@@ -323,19 +451,92 @@ const handleGatewayCallback = async (req, res) => {
       });
     }
 
-    // If browser POST / GET redirection from bank back to website:
-    const registrationId = data.registrationId || data.mandatory_fields || data.udf1 || data.ReferenceNo || data.order_id || '';
-    const receiptNumber = data.receiptNumber || data.udf2 || '';
-    const txnStatus = data.status || data.Response_Code || data.status_description || 'success';
-    const txnId = data.txnid || data.txn_id || data.Payment_ID || data.Unique_Ref_Number || '';
-    const type = data.type || (receiptNumber ? 'donation' : (registrationId ? 'registration' : ''));
+    // Extract return parameters from ICICI / Universal Gateway
+    const respCode = data.responseCode || data.Response_Code || data.status || '';
+    const respDesc = data.respdescription || data.status_description || '';
+    const isSuccess = 
+      respCode === '0000/000' || 
+      respCode === '0000' || 
+      respCode === '000' || 
+      respCode === 'R1000' || 
+      respCode === 'SUCCESS' || 
+      respCode === 'success' ||
+      (typeof respDesc === 'string' && respDesc.toLowerCase().includes('success'));
+
+    const txnId = data.txnID || data.txnid || data.paymentID || data.Payment_ID || data.Unique_Ref_Number || '';
+    const merchantTxnNo = data.merchantTxnNo || data.ReferenceNo || data.order_id || '';
+    const addlParam1 = data.addlParam1 || '';
+    const addlParam2 = data.addlParam2 || data.registrationId || data.receiptNumber || '';
+    const paidAmount = data.amount || '';
+    const paymentMode = data.paymentMode || 'ICICI Gateway';
+
+    // Handle Registration Success
+    if (isSuccess && (addlParam1 === 'Registration' || (!addlParam1 && addlParam2 && !isNaN(addlParam2)))) {
+      const regId = parseInt(addlParam2, 10);
+      try {
+        const registration = await Registration.findByPk(regId);
+        if (registration) {
+          registration.paymentStatus = 'Completed';
+          await registration.save();
+
+          await Payment.update(
+            { 
+              status: 'paid', 
+              razorpayPaymentId: txnId || `ICICI-${Date.now()}`,
+              paymentMode: `ICICI (${paymentMode})`
+            },
+            { where: { razorpayOrderId: merchantTxnNo } }
+          );
+
+          // Trigger Post-Payment Hooks asynchronously
+          (async () => {
+            try {
+              const payment = await Payment.findOne({ where: { razorpayOrderId: merchantTxnNo } });
+              await syncToGoogleSheets(registration, payment);
+              const pdfUrl = await generateIDCardAndReceipt(registration, payment);
+              if (pdfUrl) {
+                registration.otherUrl = pdfUrl;
+                await registration.save();
+              }
+              await sendNotifications(registration, payment);
+            } catch (postErr) {
+              console.error('Error in post-payment tasks for ICICI:', postErr);
+            }
+          })();
+        }
+      } catch (dbErr) {
+        console.error('Error updating registration payment status:', dbErr);
+      }
+    }
+
+    // Handle Donation Success
+    if (isSuccess && (addlParam1 === 'Donation' || (typeof addlParam2 === 'string' && addlParam2.startsWith('DON')))) {
+      try {
+        await Donation.update(
+          { 
+            paymentStatus: 'Completed', 
+            transactionId: txnId || `ICICI-${Date.now()}`,
+            paymentMode: `ICICI (${paymentMode})`
+          },
+          { where: { receiptNumber: addlParam2 } }
+        );
+      } catch (donErr) {
+        console.error('Error updating donation status:', donErr);
+      }
+    }
 
     const redirectParams = new URLSearchParams();
-    if (txnStatus) redirectParams.set('status', txnStatus);
-    if (registrationId) redirectParams.set('id', registrationId);
-    if (receiptNumber) redirectParams.set('receipt', receiptNumber);
-    if (type) redirectParams.set('type', type);
+    redirectParams.set('status', isSuccess ? 'success' : 'failed');
+    if (addlParam1 === 'Registration' || (!addlParam1 && addlParam2 && !isNaN(addlParam2))) {
+      redirectParams.set('id', addlParam2);
+      redirectParams.set('type', 'registration');
+    } else if (addlParam1 === 'Donation' || (typeof addlParam2 === 'string' && addlParam2.startsWith('DON'))) {
+      redirectParams.set('receipt', addlParam2);
+      redirectParams.set('type', 'donation');
+    }
+    if (paidAmount) redirectParams.set('amount', paidAmount);
     if (txnId) redirectParams.set('txnId', txnId);
+    if (!isSuccess && respDesc) redirectParams.set('reason', respDesc);
 
     return res.redirect(303, `/payment?${redirectParams.toString()}`);
   } catch (error) {
