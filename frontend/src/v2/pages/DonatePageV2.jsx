@@ -208,8 +208,10 @@ const DonatePageV2 = () => {
               </h2>
               <p className="text-orange-100 text-xs md:text-sm mt-1">
                 {lang === 'mr' 
-                  ? 'सर्व दात्यांना अधिकृत पावती व कर सवलत प्रमाणपत्र दिले जाईल.' 
-                  : 'Official instant receipt and 80G tax benefit eligible.'}
+                  ? 'सर्व दात्यांना अधिकृत पावती त्वरित दिली जाईल.' 
+                  : lang === 'hi'
+                  ? 'सभी दानदाताओं को आधिकारिक रसीद तुरंत प्रदान की जाएगी।'
+                  : 'Official instant donation receipt will be issued to all donors.'}
               </p>
             </div>
             <div className="flex items-center gap-2 bg-emerald-900/40 backdrop-blur-sm px-4 py-2 rounded-full text-xs font-semibold border border-emerald-300/30 text-emerald-100">
@@ -331,7 +333,7 @@ const DonatePageV2 = () => {
 
                 <div>
                   <label className="block text-xs font-semibold text-stone-600 mb-1">
-                    पॅन कार्ड क्रमांक / PAN Card (80G कर सवलतीसाठी)
+                    पॅन कार्ड क्रमांक / PAN Card (पावतीसाठी / For Receipt)
                   </label>
                   <input
                     type="text"
@@ -527,8 +529,7 @@ const DonatePageV2 = () => {
           <div className="absolute top-0 right-0 w-48 h-48 bg-orange-500/10 rounded-full blur-3xl pointer-events-none"></div>
           <Sparkles className="mx-auto text-amber-400 mb-4" size={32} />
           <h3 className="text-2xl md:text-3xl font-serif text-amber-200 mb-4">
-            "जे का रंजले गांजले । त्यांसी म्हणे जो आपुले ।<br />
-            तोचि साधु ओळखावा । देव तेथेचि जाणावा ॥"
+            ॥ श्री सद्गुरु साईनाथाय नमः ॥
           </h3>
           <p className="text-stone-300 font-light max-w-2xl mx-auto text-sm md:text-base leading-relaxed">
             Thank you for supporting the noble seva of Shri Sai Baba. May Sadguru Sainath Maharaj bless you and your family with peace, health, and prosperity.

@@ -296,15 +296,15 @@ export default function PaymentPage() {
               />
               <div className="text-[#e3000f] text-[9px] md:text-[10px] font-bold leading-tight mt-1">
                 <div>(रजि.क्रं. ९६०/१९९९ जी.बी.बी.एस.डी. महाराष्ट्र राज्य मुंबई.) • (धर्मदाय विश्वस्त क्र. एफ २२६७०.)</div>
-                <div>विश्वस्त संस्था पॅन (PAN): <span className="font-mono font-black text-black">AAGTS3159L</span></div>
+                <div>पॅन (PAN): <span className="font-mono font-black text-black">AAGTS3159L</span></div>
                 <div className="text-stone-700 font-normal">२६, आदर्श सहकार सोसायटी, गणेश नगर, गणेश पथ, भांडुप (प.), मुंबई - ४०० ०७८.</div>
               </div>
             </div>
 
             <div className="text-right shrink-0">
-              <div className="border border-emerald-600 bg-emerald-50 text-emerald-800 px-2 py-1 rounded-lg text-[10px] font-bold text-center leading-tight">
-                <span>८० जी कर सवलत पात्र</span><br/>
-                <span className="text-[9px] font-mono">80G Eligible</span>
+              <div className="border border-red-200 bg-red-50/50 text-[#e3000f] px-2.5 py-1.5 rounded-xl text-[10px] font-bold text-center leading-tight">
+                <span>नोंदणीकृत विश्वस्त संस्था</span><br/>
+                <span className="text-[9px] font-mono text-stone-600">Regd. Public Trust</span>
               </div>
             </div>
           </div>
@@ -391,9 +391,6 @@ export default function PaymentPage() {
           {/* Footer & Blessing */}
           <div className="pt-3 border-t border-stone-200 flex flex-col md:flex-row justify-between items-end gap-4 text-xs">
             <div className="space-y-1 text-stone-600 max-w-md">
-              <p className="font-serif italic text-stone-700 text-[11px]">
-                "जे का रंजले गांजले । त्यांसी म्हणे जो आपुले । तोचि साधु ओळखावा । देव तेथेचि जाणावा ॥"
-              </p>
               <p className="text-[10px] text-stone-500">
                 * ही संगणकीकृत पावती असून श्री साईभजन सांस्कृतिक मंडळाच्या खात्यात जमा रकमेची अधिकृत पोच आहे.
               </p>
