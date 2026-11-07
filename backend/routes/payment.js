@@ -304,9 +304,9 @@ router.post('/icici/initiate', async (req, res) => {
   try {
     const { registrationId, couponCode, donationData } = req.body;
 
-    const protocol = req.headers['x-forwarded-proto'] || req.protocol || 'https';
-    const host = req.headers['x-forwarded-host'] || req.get('host');
-    const returnURL = `${protocol}://${host}/api/payment/callback`;
+    // Ensure Return URL is ALWAYS strictly HTTPS to avoid Chrome "Form is not secure" warning
+    const host = req.headers['x-forwarded-host'] || req.get('host') || 'shrisaibhajansanskrutikmandal.com';
+    const returnURL = `https://${host}/api/payment/callback`;
 
     // ------------------------------------------------------------------------
     // CASE 1: DONATION PAYMENT VIA ICICI PG

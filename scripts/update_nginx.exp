@@ -1,0 +1,29 @@
+#!/usr/bin/expect -f
+set timeout 30
+set password "H-ABvSGw93024Lrs"
+set host "95.135.166.109"
+set port "22"
+set user "root"
+
+spawn ssh -o StrictHostKeyChecking=no -p $port $user@$host {python3 -c "
+with open('/etc/nginx/sites-enabled/shrisaibhajansanskrutikmandal.com', 'r') as f:
+    content = f.read()
+
+target = 'proxy_set_header Host \$host;'
+replacement = 'proxy_set_header Host \$host;\n        proxy_set_header X-Forwarded-Proto https;\n        proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;'
+
+if 'proxy_set_header X-Forwarded-Proto https;' not in content:
+    content = content.replace(target, replacement, 1)
+    with open('/etc/nginx/sites-enabled/shrisaibhajansanskrutikmandal.com', 'w') as f:
+        f.write(content)
+    print('Updated Nginx config successfully')
+else:
+    print('Already configured')
+" && nginx -t && systemctl reload nginx}
+expect {
+  "*?assword:*" {
+    send "$password\r"
+    exp_continue
+  }
+  eof
+}

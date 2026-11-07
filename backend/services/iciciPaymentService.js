@@ -67,6 +67,12 @@ export const initiateSale = async ({
   const txnDate = formatTxnDate();
   const formattedAmount = Number(amount).toFixed(2);
 
+  // Always guarantee HTTPS on returnURL to prevent Chrome "Form is not secure" warning
+  let finalReturnURL = returnURL || 'https://shrisaibhajansanskrutikmandal.com/api/payment/callback';
+  if (finalReturnURL.startsWith('http://')) {
+    finalReturnURL = finalReturnURL.replace('http://', 'https://');
+  }
+
   const payload = {
     merchantId: config.merchantId,
     aggregatorID: config.aggregatorID,
@@ -76,7 +82,7 @@ export const initiateSale = async ({
     payType: '0',
     customerEmailID: customerEmail || 'info@shreesaibhajan.org',
     transactionType: 'SALE',
-    returnURL: returnURL || 'https://shrisaibhajansanskrutikmandal.com/api/payment/callback',
+    returnURL: finalReturnURL,
     txnDate: txnDate,
     customerMobileNo: mobile,
     customerName: customerName || 'Shri Sai Devotee',
@@ -155,3 +161,4 @@ export default {
   calculateSecureHash,
   formatTxnDate
 };
+

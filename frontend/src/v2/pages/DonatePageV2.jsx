@@ -376,20 +376,6 @@ const DonatePageV2 = () => {
               </label>
             </div>
 
-            {/* ICICI Bank UAT Test Mode Info Banner */}
-            <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4 text-xs text-amber-950 space-y-1">
-              <div className="font-bold flex items-center gap-1.5 text-amber-800">
-                <ShieldCheck size={16} />
-                <span>ICICI Bank Payment Gateway (UAT Testing Mode Active)</span>
-              </div>
-              <p>
-                <strong>Test Card:</strong> 4111 1111 1111 1111 | <strong>Exp:</strong> 02/28 | <strong>CVV:</strong> 123 | <strong>OTP:</strong> 123456
-              </p>
-              <p>
-                <strong>Net Banking:</strong> Test Bank (OTP: 123456) | <strong>UPI:</strong> test@ybl (Click Pay Now)
-              </p>
-            </div>
-
             {/* Submit Button */}
             <div className="space-y-3">
               <button

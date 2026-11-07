@@ -466,16 +466,6 @@ export default function PaymentPage() {
               {loading ? 'Connecting ICICI Gateway...' : 'Pay Registration Fee (ICICI Bank Gateway)'}
             </Button>
 
-            {/* ICICI Bank UAT Test Mode Info Banner */}
-            <div className="w-full bg-amber-50 border border-amber-200 rounded-xl p-3 text-[11px] text-amber-950 space-y-1 text-left">
-              <div className="font-bold flex items-center gap-1.5 text-amber-800">
-                <ShieldCheck size={14} />
-                <span>ICICI Bank UAT Testing Credentials</span>
-              </div>
-              <p><strong>Card:</strong> 4111 1111 1111 1111 | <strong>Exp:</strong> 02/28 | <strong>CVV:</strong> 123 | <strong>OTP:</strong> 123456</p>
-              <p><strong>Net Banking:</strong> Test Bank (OTP: 123456) | <strong>UPI:</strong> test@ybl (Click Pay Now)</p>
-            </div>
-
             <p className="text-[11px] text-center text-stone-500">
               Secured with 256-bit SSL encryption. All major UPI, Debit/Credit Cards & Net Banking accepted.
             </p>
