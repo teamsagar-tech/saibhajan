@@ -538,10 +538,13 @@ const handleGatewayCallback = async (req, res) => {
     if (txnId) redirectParams.set('txnId', txnId);
     if (!isSuccess && respDesc) redirectParams.set('reason', respDesc);
 
-    return res.redirect(303, `/payment?${redirectParams.toString()}`);
+    const host = req.headers['x-forwarded-host'] || req.get('host') || 'shrisaibhajansanskrutikmandal.com';
+    const redirectUrl = `https://${host}/payment?${redirectParams.toString()}`;
+    return res.redirect(303, redirectUrl);
   } catch (error) {
     console.error('Error handling payment gateway return/callback:', error);
-    return res.redirect(303, '/payment?status=completed');
+    const host = req.headers['x-forwarded-host'] || req.get('host') || 'shrisaibhajansanskrutikmandal.com';
+    return res.redirect(303, `https://${host}/payment?status=completed`);
   }
 };
 

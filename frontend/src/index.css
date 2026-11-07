@@ -1085,6 +1085,10 @@ body {
   .form-a4-page *,
   .padyatri-print-area,
   .padyatri-print-area *,
+  .donation-receipt-print-area,
+  .donation-receipt-print-area *,
+  #donation-receipt-print,
+  #donation-receipt-print *,
   .print\:block,
   .print\:block * {
     visibility: visible !important;
@@ -1110,6 +1114,10 @@ body {
     margin: 0 !important;
     padding: 0 !important;
     background: white !important;
+  }
+
+  .no-print {
+    display: none !important;
   }
 
   .box-print-container {
