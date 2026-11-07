@@ -14,6 +14,9 @@ import PadyatriFormView from './pages/PadyatriFormView';
 import AttendanceScannerPage from './pages/AttendanceScannerPage';
 import KitScannerPage from './pages/KitScannerPage';
 import IDCardStudioPage from './pages/IDCardStudioPage';
+import DonatePageV2 from './v2/pages/DonatePageV2';
+import TermsPageV2 from './v2/pages/TermsPageV2';
+import PrivacyPageV2 from './v2/pages/PrivacyPageV2';
 import AppV2 from './AppV2';
 
 import { Toaster } from 'react-hot-toast';
@@ -33,6 +36,11 @@ function App() {
         <Route path="/om" element={<RegistrationPage isSaiBaba={true} />} />
         <Route path="/register/om" element={<RegistrationPage isSaiBaba={true} />} />
         <Route path="/saibaba-registration" element={<RegistrationPage isSaiBaba={true} />} />
+        <Route path="/donate" element={<DonatePageV2 />} />
+        <Route path="/terms" element={<TermsPageV2 />} />
+        <Route path="/privacy" element={<PrivacyPageV2 />} />
+        <Route path="/cancellation" element={<TermsPageV2 />} />
+        <Route path="/refund" element={<TermsPageV2 />} />
         <Route path="/payment" element={<PaymentPage />} />
         <Route path="/admin/login" element={<AdminLogin />} />
         <Route path="/admin/dashboard" element={<Navigate to="/admin/dashboard/overview" replace />} />

@@ -13,6 +13,7 @@ app.set('trust proxy', true);
 
 app.use(cors());
 app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
 
 // Sequelize Connection & Sync
 // Disable alter: true to prevent ER_TOO_MANY_KEYS loop on startup

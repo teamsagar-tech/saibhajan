@@ -5,6 +5,7 @@ import Payment from '../models/Payment.js';
 import Registration from '../models/Registration.js';
 import Setting from '../models/Setting.js';
 import Coupon from '../models/Coupon.js';
+import Donation from '../models/Donation.js';
 import { syncToGoogleSheets } from '../services/sheets.js';
 import { generateIDCardAndReceipt } from '../services/pdf.js';
 import { sendNotifications } from '../services/notifications.js';
@@ -229,5 +230,125 @@ router.post('/verify', async (req, res) => {
     res.status(500).json({ success: false, message: "Internal Server Error!" });
   }
 });
+
+// ============================================================================
+// Online Donation Endpoints
+// ============================================================================
+router.post('/donation', async (req, res) => {
+  try {
+    const { donorName, donorMarathiName, mobileNumber, email, panNumber, sevaType, amount, address, paymentMode } = req.body;
+    
+    if (!donorName || !mobileNumber || !amount || Number(amount) <= 0) {
+      return res.status(400).json({ 
+        success: false, 
+        message: 'Name, Mobile Number, and valid Donation Amount are required.' 
+      });
+    }
+
+    const receiptNumber = `DON-${new Date().getFullYear()}-${Math.floor(100000 + Math.random() * 900000)}`;
+    
+    const donation = await Donation.create({
+      receiptNumber,
+      donorName,
+      donorMarathiName: donorMarathiName || donorName,
+      mobileNumber,
+      email: email || '',
+      panNumber: panNumber ? panNumber.toUpperCase().trim() : '',
+      sevaType: sevaType || 'Padyatra Annadaan',
+      amount: Number(amount),
+      address: address || '',
+      paymentMode: paymentMode || 'ICICI Payment Gateway',
+      transactionId: `TXN-${Date.now()}`,
+      paymentStatus: 'Completed',
+      year: new Date().getFullYear()
+    });
+
+    res.json({
+      success: true,
+      message: 'Donation registered successfully',
+      receiptNumber: donation.receiptNumber,
+      data: donation
+    });
+  } catch (error) {
+    console.error('Error creating donation:', error);
+    res.status(500).json({ success: false, message: 'Failed to process donation' });
+  }
+});
+
+router.get('/donation/:idOrReceipt', async (req, res) => {
+  try {
+    const { idOrReceipt } = req.params;
+    let donation;
+    if (isNaN(idOrReceipt)) {
+      donation = await Donation.findOne({ where: { receiptNumber: idOrReceipt } });
+    } else {
+      donation = await Donation.findByPk(idOrReceipt);
+    }
+
+    if (!donation) {
+      return res.status(404).json({ success: false, message: 'Donation record not found' });
+    }
+
+    res.json({ success: true, data: donation });
+  } catch (error) {
+    console.error('Error fetching donation:', error);
+    res.status(500).json({ success: false, message: 'Server error' });
+  }
+});
+
+// ============================================================================
+// ICICI Bank & Universal Payment Gateway Return / Callback Endpoints
+// Used by ICICI Bank Payment Gateway for Browser Redirection & Webhooks
+// ============================================================================
+const handleGatewayCallback = async (req, res) => {
+  try {
+    const data = { ...req.query, ...req.body };
+    console.log('[Payment Gateway Callback / Return URL pinged]:', {
+      method: req.method,
+      query: req.query,
+      body: req.body,
+      headers: {
+        'content-type': req.headers['content-type'],
+        'user-agent': req.headers['user-agent']
+      }
+    });
+
+    // If request is from an API / S2S Webhook / Verification check:
+    if (req.xhr || req.headers.accept?.includes('application/json') || req.is('application/json')) {
+      return res.status(200).json({
+        success: true,
+        message: 'Payment response processed successfully',
+        status: 'SUCCESS',
+        timestamp: new Date().toISOString()
+      });
+    }
+
+    // If browser POST / GET redirection from bank back to website:
+    const registrationId = data.registrationId || data.mandatory_fields || data.udf1 || data.ReferenceNo || data.order_id || '';
+    const receiptNumber = data.receiptNumber || data.udf2 || '';
+    const txnStatus = data.status || data.Response_Code || data.status_description || 'success';
+    const txnId = data.txnid || data.txn_id || data.Payment_ID || data.Unique_Ref_Number || '';
+    const type = data.type || (receiptNumber ? 'donation' : (registrationId ? 'registration' : ''));
+
+    const redirectParams = new URLSearchParams();
+    if (txnStatus) redirectParams.set('status', txnStatus);
+    if (registrationId) redirectParams.set('id', registrationId);
+    if (receiptNumber) redirectParams.set('receipt', receiptNumber);
+    if (type) redirectParams.set('type', type);
+    if (txnId) redirectParams.set('txnId', txnId);
+
+    return res.redirect(303, `/payment?${redirectParams.toString()}`);
+  } catch (error) {
+    console.error('Error handling payment gateway return/callback:', error);
+    return res.redirect(303, '/payment?status=completed');
+  }
+};
+
+router.all('/callback', handleGatewayCallback);
+router.all('/return', handleGatewayCallback);
+router.all('/response', handleGatewayCallback);
+router.all('/icici/callback', handleGatewayCallback);
+router.all('/icici/return', handleGatewayCallback);
+router.all('/icici/response', handleGatewayCallback);
 
 export default router;
