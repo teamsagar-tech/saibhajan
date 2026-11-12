@@ -26,7 +26,7 @@ export const chronologyData = [
     }
   },
   {
-    year: "2006",
+    year: "2002",
     title: {
       en: "Establishing Dwarkamai Office",
       mr: "द्वारकामाई कार्यालयासाठी जागा",
@@ -39,7 +39,7 @@ export const chronologyData = [
     }
   },
   {
-    year: "2008",
+    year: "2002",
     title: {
       en: "Growing Together",
       mr: "भक्तांच्या सहभागात वाढ",

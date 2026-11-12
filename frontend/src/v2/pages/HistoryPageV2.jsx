@@ -181,8 +181,8 @@ const HistoryPageV2 = () => {
 
               <p className="text-stone-600 font-light leading-relaxed text-sm md:text-base">
                 {lang === 'mr'
-                  ? 'श्री. प्रदीप दामोदर सुर्वे (भाई सुर्वे) यांच्या प्रेरणेतून १९९९ साली २५–३० भाविकांच्या सहभागाने सुरू झालेली ही पदयात्रा आज लाखो भाविकांच्या श्रद्धेचा केंद्रबिंदू ठरली आहे. २००६ मध्ये गणेश नगर, भांडुप येथे द्वारकामाई कार्यालयाची स्थापना झाली आणि २०१० मध्ये श्री. लीलाधर डाके यांच्या सहकार्याने मंडळाला कायमस्वरूपी वास्तू मिळाली.'
-                  : 'Under the visionary leadership of Pradeep Damodar Surve (Bhai Surve), the pilgrimage began in 1999. In 2006, the Mandal established its Dwarkamai Office in Ganesh Nagar, Bhandup, and in 2010 gained a permanent sanctum through the support of Shri Liladhar Daake, providing an unbroken foundation for social and spiritual seva.'}
+                  ? 'श्री. प्रदीप दामोदर सुर्वे (भाई सुर्वे) यांच्या प्रेरणेतून १९९९ साली २५–३० भाविकांच्या सहभागाने सुरू झालेली ही पदयात्रा आज लाखो भाविकांच्या श्रद्धेचा केंद्रबिंदू ठरली आहे. २००२ मध्ये गणेश नगर, भांडुप येथे द्वारकामाई कार्यालयाची स्थापना झाली आणि २०१० मध्ये श्री. लीलाधर डाके यांच्या सहकार्याने मंडळाला कायमस्वरूपी वास्तू मिळाली.'
+                  : 'Under the visionary leadership of Pradeep Damodar Surve (Bhai Surve), the pilgrimage began in 1999. In 2002, the Mandal established its Dwarkamai Office in Ganesh Nagar, Bhandup, and in 2010 gained a permanent sanctum through the support of Shri Liladhar Daake, providing an unbroken foundation for social and spiritual seva.'}
               </p>
 
               <div className="pt-2">
