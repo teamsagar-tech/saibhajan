@@ -2,9 +2,9 @@ export const activitiesData = [
   {
     id: "sai-charitra-parayan",
     title: {
-      en: "Sai Charitra Parayan",
-      mr: "श्री साई चरित्र पारायण",
-      hi: "श्री साईं चरित्र पारायण"
+      en: "Shri Sai Satcharitra Parayan : Samaj Prabodhan",
+      mr: "श्री साई सच्चरित्र पारायण : समाज प्रबोधन",
+      hi: "श्री साईं सच्चरित्र पारायण : समाज प्रबोधन"
     },
     subtitle: {
       en: "Beginning the Year with Sai Baba’s Blessings",
