@@ -34,7 +34,7 @@ const ImageSlider = () => {
       shloka: "॥ ॐ साई श्री साई जय जय साई ॥",
       titleMr: "श्री साईभजन सांस्कृतिक मंडळ, भांडुप (प.)",
       titleEn: "Shree Sai Bhajan Sanskrutik Mandal, Bhandup",
-      subtitleMr: "श्रद्धा आणि सबुरीच्या अमर प्रेरणेतून सुरू झालेला २८ वर्षांचा अखंड saiसेवा प्रवास",
+      subtitleMr: "श्रद्धा आणि सबुरीच्या अमर प्रेरणेतून सुरू झालेला २८ वर्षांचा अखंड साईसेवा प्रवास",
       subtitleEn: "A 28-Year Sacred Legacy of Faith, Devotion and Selfless Seva (Since 1999)"
     },
     {
