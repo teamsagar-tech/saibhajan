@@ -77,11 +77,11 @@ const EventsPageV2 = () => {
       fullDate: 'January 9, 2027',
       titleEn: 'GRAND SAI BHANDARA (MAHAPRASAD)',
       titleMr: 'भव्य साई भंडारा (महाप्रसाद वाटप)',
-      time: '12:00 PM to 10:00 PM',
+      time: '12:00 PM to 12:00 AM',
       location: 'Ganesh Nagar Grounds, Bhandup (W), Mumbai',
       category: 'Maha Annadaan',
-      descEn: 'Culmination of the pilgrimage with a massive community feast. Over 25,000+ citizens, devotees, and underprivileged families receive freshly prepared divine Mahaprasad.',
-      descMr: 'पदयात्रेच्या सांगतेनंतर आयोजित केलेला मुंबईतील भव्य महाप्रसाद भंडारा. २५,००० पेक्षा जास्त नागरिक आणि भाविकांना अन्नदान केले जाते.'
+      descEn: 'Culmination of the pilgrimage with a massive community feast. Over 1,50,000+ citizens, devotees, and underprivileged families receive freshly prepared divine Mahaprasad.',
+      descMr: 'पदयात्रेच्या सांगतेनंतर आयोजित केलेला मुंबईतील भव्य महाप्रसाद भंडारा. १,५०,००० पेक्षा जास्त नागरिक आणि भाविकांना अन्नदान केले जाते.'
     }
   ];
 
