@@ -152,50 +152,7 @@ const HistoryPageV2 = () => {
           </div>
         </section>
 
-        {/* Historic Founder & Foundation Spotlight */}
-        <section className="py-14 container mx-auto px-6 max-w-5xl">
-          <div className="bg-white rounded-3xl border border-orange-200 p-8 md:p-12 shadow-md flex flex-col md:flex-row items-center gap-8 md:gap-12">
-            <div className="w-full md:w-5/12">
-              <div className="rounded-2xl overflow-hidden shadow-lg border-2 border-orange-200 aspect-[4/3] bg-stone-100 relative group">
-                <img 
-                  src="/history_temple.png" 
-                  alt="Historic Sai Palkhi • Bhandup to Shirdi" 
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-stone-950/80 via-transparent to-transparent flex items-end p-4">
-                  <p className="text-amber-300 text-xs font-serif italic">
-                    {lang === 'mr' ? 'भांडुप ते शिर्डी पालखी पदयात्रा • ऐतिहासिक संस्मरण' : 'Bhandup to Shirdi Historic Padyatra'}
-                  </p>
-                </div>
-              </div>
-            </div>
 
-            <div className="w-full md:w-7/12 space-y-4">
-              <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#E3000F] bg-red-50 px-3 py-1 rounded-full">
-                <span>{lang === 'mr' ? 'संकल्प व दूरदृष्टी' : 'Vision & Leadership'}</span>
-              </div>
-
-              <h2 className="text-2xl md:text-3xl font-serif font-bold text-stone-900 leading-tight">
-                {lang === 'mr' ? 'भाई सुर्वे यांची दूरदृष्टी आणि द्वारकामाई कार्यालयाची स्थापना' : 'Bhai Surve’s Vision & The Sacred Foundation'}
-              </h2>
-
-              <p className="text-stone-600 font-light leading-relaxed text-sm md:text-base">
-                {lang === 'mr'
-                  ? 'श्री. प्रदीप दामोदर सुर्वे (भाई सुर्वे) यांच्या प्रेरणेतून १९९९ साली २५–३० भाविकांच्या सहभागाने सुरू झालेली ही पदयात्रा आज लाखो भाविकांच्या श्रद्धेचा केंद्रबिंदू ठरली आहे. २००२ मध्ये गणेश नगर, भांडुप येथे द्वारकामाई कार्यालयाची स्थापना झाली आणि २०१० मध्ये श्री. लीलाधर डाके यांच्या सहकार्याने मंडळाला कायमस्वरूपी वास्तू मिळाली.'
-                  : 'Under the visionary leadership of Pradeep Damodar Surve (Bhai Surve), the pilgrimage began in 1999. In 2002, the Mandal established its Dwarkamai Office in Ganesh Nagar, Bhandup, and in 2010 gained a permanent sanctum through the support of Shri Liladhar Daake, providing an unbroken foundation for social and spiritual seva.'}
-              </p>
-
-              <div className="pt-2">
-                <Link
-                  to="/v2/sahkarya"
-                  className="inline-flex items-center gap-2 text-xs md:text-sm font-bold text-[#E3000F] hover:text-red-700 transition-colors"
-                >
-                  <span>{lang === 'mr' ? 'सहकार्य मंडळ (सक्रिय सहभाग) पहा' : 'View Sahkarya Mandal (Active Collaboration)'} →</span>
-                </Link>
-              </div>
-            </div>
-          </div>
-        </section>
 
         {/* Full Interactive Sacred Chronology Timeline */}
         <section className="py-12 pb-24 container mx-auto px-6 max-w-4xl">

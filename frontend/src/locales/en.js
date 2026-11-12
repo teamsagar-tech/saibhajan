@@ -63,7 +63,7 @@ const en = {
     religiousTitle: "Religious",
     religiousDesc: "Annual Padayatra from Bhandup to Shirdi (23 Dec - 30 Dec) promoting Sarva Dharma Samabhav and Vyasanmukti (addiction-free life), Shri Sai Satcharitra Parayan for social awakening (Samaj Prabodhan), along with Sai Bhandara (Maha Prasad) and Annadaan.",
     educationalTitle: "Educational",
-    educationalDesc: "Under the 'Vidyarthi Dattak Yojana' (Student Adoption Scheme), we support around 175 needy and meritorious students (1st to 10th std) annually. This includes providing uniforms, school bags, umbrellas, notebooks, textbooks, compass boxes, school fees, building funds, computer fees, and tuition fees. We also run a Study Center and Book Bank, and offer Career Guidance & Counseling for 10th and 12th standard students.",
+    educationalDesc: "Vidyarthi Dattak Yojana: Under this scheme, educational expenses for the entire academic year (uniforms, school bags, notebooks, textbooks, computer fees, building funds, annual school fees, umbrellas, pens, pencils, compass boxes, and other educational materials) are provided to economically underprivileged yet meritorious students across various schools in Bhandup, Kanjurmarg, Powai, and Vikhroli. For the academic year 2025–26, 171 students have been adopted by the Mandal.",
     healthTitle: "Health",
     healthDesc: "Blood donation camps as well as health checkup camps organized in tribal hamlets.",
     environmentTitle: "Environment",
