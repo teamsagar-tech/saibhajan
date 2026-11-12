@@ -41,7 +41,7 @@ const AnimatedTimelineItem = ({ item, index, getLocalized }) => {
           <h3 className="text-xl md:text-2xl font-serif text-stone-900 font-semibold leading-snug group-hover:text-[#E3000F] transition-colors">
             {getLocalized(item.title)}
           </h3>
-          <p className="text-stone-600 font-light leading-relaxed text-sm md:text-base">
+          <p className="text-stone-600 font-light leading-relaxed text-sm md:text-base whitespace-pre-line">
             {getLocalized(item.desc)}
           </p>
         </div>
@@ -79,15 +79,15 @@ const HistoryPageV2 = () => {
             {/* Breadcrumb Pill */}
             <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-orange-100 text-orange-800 text-xs font-bold uppercase tracking-widest">
               <Sparkles size={14} className="text-orange-600" />
-              <span>{lang === 'mr' ? 'पवित्र सेवाप्रवास (१९९९ पासून)' : lang === 'hi' ? 'पवित्र सेवा यात्रा (1999 से)' : 'Sacred Journey Since 1999'}</span>
+              <span>{lang === 'mr' ? 'आमचा प्रवास | १९९९–२०२६' : lang === 'hi' ? 'हमारी यात्रा | १९९९–२०२६' : 'Our Journey | 1999–2026'}</span>
             </div>
 
             <h1 className="text-4xl md:text-6xl lg:text-7xl font-serif text-stone-900 font-bold leading-tight">
               {lang === 'mr' 
-                ? 'आमचा इतिहास : श्रद्धा, एकता आणि सेवेचा अखंड वारसा' 
+                ? 'श्रद्धा, एकता आणि सेवेचा अखंड वारसा' 
                 : lang === 'hi' 
-                ? 'हमारा इतिहास : श्रद्धा, एकता और सेवा की अविरत विरासत' 
-                : 'Our History: A Legacy of Faith, Unity & Seva'}
+                ? 'श्रद्धा, एकता और सेवा की अखंड विरासत' 
+                : 'A Sacred Legacy of Faith, Unity & Seva'}
             </h1>
 
             <p className="text-lg md:text-xl text-stone-600 font-light leading-relaxed max-w-3xl mx-auto">
