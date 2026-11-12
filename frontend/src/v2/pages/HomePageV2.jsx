@@ -280,7 +280,7 @@ const HomePageV2 = () => {
                   
                   {/* Bottom Seal */}
                   <div className="absolute bottom-3 inset-x-3 text-center text-white">
-                    <p className="text-xs font-serif font-bold text-amber-300">॥ सच्चिदानंद सद्गुरु साईनाथ ॥</p>
+                    <p className="text-xs font-serif font-bold text-amber-300">॥ सच्चिदानंद सदगुरु साईनाथ ॥</p>
                     <p className="text-[11px] text-stone-300 font-light">स्थापना १९९९ • २८ वर्षांची सेवा</p>
                   </div>
                 </div>
@@ -301,9 +301,9 @@ const HomePageV2 = () => {
               <div className="space-y-4 text-stone-700 font-light leading-relaxed text-base md:text-lg">
                 <p>
                   {lang === 'mr'
-                    ? 'सच्चिदानंद सद्गुरू साईनाथ महाराजांच्या दिव्य आशीर्वादाने, श्री साईभजन सांस्कृतिक मंडळ, भांडुप, यांचा सेवाप्रवास १९९९ मध्ये साईभक्तांना श्रद्धा, भक्ती आणि निःस्वार्थ सेवेच्या माध्यमातून एकत्र आणण्याच्या ध्येयाने सुरू झाला. मोजक्या भक्तांपासून सुरू झालेला हा प्रवास आज साईबाबांच्या श्रद्धा, सबुरी आणि मानवतेच्या शिकवणीचा प्रसार आणि प्रचार करणाऱ्या एका भक्तिमय परिवारात विस्तारला आहे.'
+                    ? 'सच्चिदानंद सदगुरु साईनाथ महाराजांच्या दिव्य आशीर्वादाने, श्री साईभजन सांस्कृतिक मंडळ, भांडुप, यांचा सेवाप्रवास १९९९ मध्ये साईभक्तांना श्रद्धा, भक्ती आणि निःस्वार्थ सेवेच्या माध्यमातून एकत्र आणण्याच्या ध्येयाने सुरू झाला. मोजक्या भक्तांपासून सुरू झालेला हा प्रवास आज साईबाबांच्या श्रद्धा, सबुरी आणि मानवतेच्या शिकवणीचा प्रसार आणि प्रचार करणाऱ्या एका भक्तिमय परिवारात विस्तारला आहे.'
                     : lang === 'hi'
-                    ? 'सच्चिदानंद सद्गुरु साईनाथ महाराज के दिव्य आशीर्वाद से, श्री साईं भजन सांस्कृतिक मंडल, भांडुप की सेवा यात्रा १९९९ में साईं भक्तों को श्रद्धा, भक्ति और निःस्वार्थ सेवा के सूत्र में जोड़ने के उद्देश्य से शुरू हुई। कुछ भक्तों के छोटे से समूह से शुरू हुई यह यात्रा आज साईं बाबा की श्रद्धा, सबुरी और मानवता की शिक्षाओं का प्रसार और प्रचार करने वाला एक समर्पित भक्त परिवार बन चुकी है।'
+                    ? 'सच्चिदानंद सदगुरु साईनाथ महाराज के दिव्य आशीर्वाद से, श्री साईं भजन सांस्कृतिक मंडल, भांडुप की सेवा यात्रा १९९९ में साईं भक्तों को श्रद्धा, भक्ति और निःस्वार्थ सेवा के सूत्र में जोड़ने के उद्देश्य से शुरू हुई। कुछ भक्तों के छोटे से समूह से शुरू हुई यह यात्रा आज साईं बाबा की श्रद्धा, सबुरी और मानवता की शिक्षाओं का प्रसार और प्रचार करने वाला एक समर्पित भक्त परिवार बन चुकी है।'
                     : 'With the divine blessings of Sachchidanand Sadguru Sainath Maharaj, Shree Sai Bhajan Sanskrutik Mandal, Bhandup, began its journey in 1999 with a vision to unite Sai devotees through faith, devotion and selfless service. What started as a humble gathering of devotees has grown into a vibrant community dedicated to spreading and propagating Sai Baba’s timeless message of Shraddha, Saburi and Humanity.'}
                 </p>
                 <p>
@@ -823,7 +823,7 @@ const HomePageV2 = () => {
               </h2>
               <p className="text-stone-600 text-sm md:text-base font-light max-w-2xl">
                 {lang === 'mr' 
-                  ? 'सद्गुरू साईबाबांची शिकवण, पदयात्रेचे अलौकिक अनुभव आणि निःस्वार्थ सेवेचे पैलू मांडणारे विशेष संस्मरण.'
+                  ? 'सदगुरु साईबाबांची शिकवण, पदयात्रेचे अलौकिक अनुभव आणि निःस्वार्थ सेवेचे पैलू मांडणारे विशेष संस्मरण.'
                   : 'Sacred teachings of Sadguru Sainath Maharaj, inspiring chronicles of our annual Palkhi Padyatra, and stories of selfless seva.'}
               </p>
             </div>

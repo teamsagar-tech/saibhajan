@@ -279,7 +279,7 @@ export default function PaymentPage() {
 
           {/* Devotional Top Invocation */}
           <div className="text-center text-xs md:text-sm font-bold text-[#e3000f] mb-3 tracking-widest">
-            ॥ श्री सद्गुरु साईनाथाय नमः ॥
+            ॥ श्री सदगुरु साईनाथाय नमः ॥
           </div>
 
           {/* Trust Banner Header */}

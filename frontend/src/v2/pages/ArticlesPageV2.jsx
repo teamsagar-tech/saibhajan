@@ -199,7 +199,7 @@ export default function ArticlesPageV2() {
 
                 <p className="text-stone-600 text-base md:text-lg font-light">
                   {lang === 'mr' 
-                    ? 'सद्गुरु साईबाबांची शिकवण, पदयात्रेचे अलौकिक अनुभव आणि भक्तीचे विविध पैलू मांडणारे विशेष लेख.'
+                    ? 'सदगुरु साईबाबांची शिकवण, पदयात्रेचे अलौकिक अनुभव आणि भक्तीचे विविध पैलू मांडणारे विशेष लेख.'
                     : 'Reflections on the teachings of Sadguru Sai Baba, divine experiences of the Padyatra, and the spirit of selfless service.'}
                 </p>
                 <div className="w-24 h-1.5 bg-orange-600 mx-auto rounded-full"></div>
