@@ -87,7 +87,7 @@ router.put('/pages/:pageName', authenticateWebsiteAdmin, async (req, res) => {
 // GET GALLERY IMAGES
 router.get('/gallery', async (req, res) => {
   try {
-    const images = await GalleryImage.findAll({ order: [['createdAt', 'DESC']] });
+    const images = await GalleryImage.findAll({ order: [['order', 'ASC'], ['createdAt', 'ASC']] });
     res.json({ success: true, data: images });
   } catch (err) {
     res.status(500).json({ success: false, message: 'Server Error' });

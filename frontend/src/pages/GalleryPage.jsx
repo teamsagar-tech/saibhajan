@@ -2,9 +2,28 @@ import React, { useState, useEffect } from 'react';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 
+const DEFAULT_GALLERY_IMAGES = [
+  { id: 'dharmik-1', imageUrl: '/gallery/dharmik-1.jpg', title: 'श्री साई पालखी दर्शन व महाआरती', groupName: 'धार्मिक उपक्रम (Religious)' },
+  { id: 'dharmik-2', imageUrl: '/gallery/dharmik-2.jpg', title: 'श्री साई सच्चरित्र अखंड पारायण सोहळा', groupName: 'धार्मिक उपक्रम (Religious)' },
+  { id: 'shaikshanik-1', imageUrl: '/gallery/shaikshanik-1.jpg', title: 'विद्यार्थी दत्तक योजना - मोफत शालेय साहित्य व गणवेश वाटप', groupName: 'शैक्षणिक उपक्रम (Educational)' },
+  { id: 'shaikshanik-2', imageUrl: '/gallery/shaikshanik-2.jpg', title: 'अभ्यास केंद्र व गुणवंत विद्यार्थी सत्कार सोहळा', groupName: 'शैक्षणिक उपक्रम (Educational)' },
+  { id: 'aarogya-1', imageUrl: '/gallery/aarogya-1.jpg', title: 'भव्य रक्तदान शिबिर - जीवनदान सेवा', groupName: 'आरोग्य सेवा (Healthcare)' },
+  { id: 'aarogya-2', imageUrl: '/gallery/aarogya-2.jpg', title: 'आदिवासी पाड्यांमध्ये मोफत आरोग्य तपासणी व औषधोपचार शिबिर', groupName: 'आरोग्य सेवा (Healthcare)' },
+  { id: 'paryavaran-1', imageUrl: '/gallery/paryavaran-1.jpg', title: "'झाडे लावा झाडे जगवा' - भव्य वृक्षारोपण मोहीम", groupName: 'पर्यावरण संवर्धन (Environment)' },
+  { id: 'paryavaran-2', imageUrl: '/gallery/paryavaran-2.jpg', title: 'स्वच्छ भारत अभियान - पदयात्रा मार्गावर स्वच्छता मोहीम', groupName: 'पर्यावरण संवर्धन (Environment)' },
+  { id: 'samajik-1', imageUrl: '/gallery/samajik-1.jpg', title: 'धान्य व किराणा शिधा वाटप सेवा', groupName: 'सामाजिक सेवा (Social Welfare)' },
+  { id: 'samajik-2', imageUrl: '/gallery/samajik-2.jpg', title: 'अन्नछत्र व गरजू कुटुंब सहाय्य उपक्रम', groupName: 'सामाजिक सेवा (Social Welfare)' },
+  { id: 'sanskrutik-1', imageUrl: '/gallery/sanskrutik-1.jpg', title: 'अखंड हरिनाम सप्ताह व भक्तिमय भजन संध्या', groupName: 'सांस्कृतिक उपक्रम (Cultural)' },
+  { id: 'sanskrutik-2', imageUrl: '/gallery/sanskrutik-2.jpg', title: 'पारंपारिक लेझीम व ढोल-ताशा पथक सांस्कृतिक सोहळा', groupName: 'सांस्कृतिक उपक्रम (Cultural)' },
+  { id: 'padyatra-1', imageUrl: '/gallery/padyatra-1.jpg', title: 'भांडुप ते शिर्डी भव्य पालखी पदयात्रा प्रस्थान सोहळा (२३ ते ३१ डिसेंबर)', groupName: 'वार्षिक शिर्डी पदयात्रा (Shirdi Padyatra)' },
+  { id: 'padyatra-2', imageUrl: '/gallery/padyatra-2.jpg', title: 'हजारो साईभक्तांचा भक्तीमय पायी प्रवास (अखंड वारी)', groupName: 'वार्षिक शिर्डी पदयात्रा (Shirdi Padyatra)' },
+  { id: 'bhandara-1', imageUrl: '/gallery/bhandara-1.jpg', title: 'भव्य साई भंडारा - महाप्रसाद तयारी सोहळा', groupName: 'भव्य साई भंडारा (Grand Sai Bhandara)' },
+  { id: 'bhandara-2', imageUrl: '/gallery/bhandara-2.jpg', title: 'दीड लाखाहून अधिक भाविकांना महाप्रसाद वाटप व सहभोजन', groupName: 'भव्य साई भंडारा (Grand Sai Bhandara)' }
+];
+
 export default function GalleryPage() {
-  const [images, setImages] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [images, setImages] = useState(DEFAULT_GALLERY_IMAGES);
+  const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     document.title = "Gallery - Padyatra 2026";
@@ -13,13 +32,17 @@ export default function GalleryPage() {
 
   const fetchGallery = async () => {
     try {
+      setLoading(true);
       const res = await fetch('/api/website/gallery');
       const data = await res.json();
-      if (data.success) {
+      if (data.success && Array.isArray(data.data) && data.data.length > 0) {
         setImages(data.data);
+      } else {
+        setImages(DEFAULT_GALLERY_IMAGES);
       }
     } catch (err) {
       console.error('Failed to load gallery');
+      setImages(DEFAULT_GALLERY_IMAGES);
     } finally {
       setLoading(false);
     }

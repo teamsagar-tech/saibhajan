@@ -46,6 +46,16 @@ expect {
   eof
 }
 
+puts "Deploying Frontend gallery images..."
+spawn rsync -avz --size-only --inplace -e "ssh -o StrictHostKeyChecking=no -p $port" frontend/dist/gallery/ $user@$host:$remotePath/html/gallery/
+expect {
+  "*?assword:*" {
+    send "$password\r"
+    exp_continue
+  }
+  eof
+}
+
 puts "Deploying Frontend index.html and root verification files..."
 spawn rsync -avz -e "ssh -o StrictHostKeyChecking=no -p $port" frontend/dist/index.html frontend/dist/uucr8luhkizo2lvp4ecad541j82ozi.html $user@$host:$remotePath/html/
 expect {
