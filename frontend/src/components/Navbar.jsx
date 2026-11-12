@@ -1,13 +1,11 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { Link } from 'react-router-dom';
-import { Phone, Mail, FileText, ChevronDown, UserCheck } from 'lucide-react';
+import { Phone, Mail, UserCheck } from 'lucide-react';
 
 const Navbar = () => {
-  const [policiesOpen, setPoliciesOpen] = useState(false);
-
   return (
     <header className="sticky top-0 z-50 shadow-md">
-      {/* Top Announcement & Institutional Compliance Bar */}
+      {/* Top Announcement & Institutional Contact Bar */}
       <div className="bg-[#FFF7ED] border-b border-orange-200 text-xs py-1.5 px-4 text-stone-700">
         <div className="container mx-auto flex flex-wrap justify-between items-center gap-2">
           <div className="flex items-center gap-3">
@@ -34,12 +32,6 @@ const Navbar = () => {
               <Mail size={12} className="text-orange-600" />
               <span>info@shreesaibhajan.org</span>
             </a>
-            <Link 
-              to="/terms" 
-              className="text-orange-800 underline font-bold hover:text-orange-950"
-            >
-              Policies / नियमावली
-            </Link>
           </div>
         </div>
       </div>
@@ -104,52 +96,6 @@ const Navbar = () => {
                 Padayatra Registration (नोंदणी)
               </Link>
             </li>
-            
-            {/* Policies Dropdown / Direct Link */}
-            <li className="relative group">
-              <button
-                type="button"
-                onClick={() => setPoliciesOpen(!policiesOpen)}
-                className="px-3 py-1.5 rounded-lg hover:bg-red-800 transition-colors flex items-center gap-1 cursor-pointer"
-              >
-                <FileText size={13} />
-                <span>Mandatory Policies</span>
-                <ChevronDown size={12} />
-              </button>
-
-              {/* Dropdown Menu */}
-              <div className="absolute top-full left-0 mt-1 w-64 bg-white text-stone-800 rounded-xl shadow-2xl border border-stone-200 py-2 hidden group-hover:block hover:block z-50">
-                <Link 
-                  to="/terms" 
-                  className="block px-4 py-2 hover:bg-orange-50 text-xs font-bold text-stone-800 hover:text-orange-700 border-b border-stone-100"
-                >
-                  <div>Terms & Conditions</div>
-                  <div className="text-[10px] text-stone-500 font-normal">नियम आणि अटी</div>
-                </Link>
-                <Link 
-                  to="/privacy" 
-                  className="block px-4 py-2 hover:bg-orange-50 text-xs font-bold text-stone-800 hover:text-orange-700 border-b border-stone-100"
-                >
-                  <div>Privacy Policy</div>
-                  <div className="text-[10px] text-stone-500 font-normal">गोपनीयता धोरण</div>
-                </Link>
-                <Link 
-                  to="/cancellation" 
-                  className="block px-4 py-2 hover:bg-orange-50 text-xs font-bold text-stone-800 hover:text-orange-700 border-b border-stone-100"
-                >
-                  <div>Cancellation & Refund</div>
-                  <div className="text-[10px] text-stone-500 font-normal">रद्दीकरण व परतावा धोरण</div>
-                </Link>
-                <Link 
-                  to="/shipping" 
-                  className="block px-4 py-2 hover:bg-orange-50 text-xs font-bold text-stone-800 hover:text-orange-700"
-                >
-                  <div>Shipping & Fulfillment</div>
-                  <div className="text-[10px] text-stone-500 font-normal">सेवा वितरण व पूर्तता धोरण</div>
-                </Link>
-              </div>
-            </li>
-
             <li>
               <Link to="/gallery" className="px-3 py-1.5 rounded-lg hover:bg-red-800 transition-colors">
                 Gallery

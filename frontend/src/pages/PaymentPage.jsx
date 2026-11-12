@@ -242,7 +242,7 @@ export default function PaymentPage() {
       : new Date().toLocaleDateString('en-GB');
 
     return (
-      <div className="min-h-screen bg-[#FDFBF7] py-8 px-4 flex flex-col items-center justify-center text-stone-900">
+      <div className="min-h-screen bg-[#FDFBF7] py-8 px-4 flex flex-col items-center justify-center text-stone-900 payment-receipt-page-wrapper">
         {/* Top Control Bar (Hidden in Print) */}
         <div className="w-full max-w-3xl mb-4 flex flex-wrap items-center justify-between gap-3 no-print">
           <div className="flex items-center gap-2 text-xs font-bold text-emerald-800 bg-emerald-100 px-3.5 py-1.5 rounded-full">
@@ -444,30 +444,38 @@ export default function PaymentPage() {
         <style dangerouslySetInnerHTML={{ __html: `
           @page {
             size: A4 portrait;
-            margin: 8mm;
+            margin: 6mm;
           }
           @media print {
-            html, body {
+            html, body, #root {
               margin: 0 !important;
               padding: 0 !important;
               background: #ffffff !important;
+              visibility: visible !important;
               -webkit-print-color-adjust: exact !important;
               print-color-adjust: exact !important;
             }
-            body * {
-              visibility: hidden !important;
+            .payment-receipt-page-wrapper {
+              margin: 0 !important;
+              padding: 0 !important;
+              min-height: auto !important;
+              height: auto !important;
+              display: block !important;
+              background: #ffffff !important;
+              visibility: visible !important;
             }
             #donation-receipt-print,
             #donation-receipt-print * {
               visibility: visible !important;
             }
             #donation-receipt-print {
-              position: absolute !important;
-              left: 0 !important;
-              top: 0 !important;
+              display: block !important;
+              position: relative !important;
+              left: auto !important;
+              top: auto !important;
               width: 100% !important;
               max-width: 100% !important;
-              margin: 0 !important;
+              margin: 0 auto !important;
               padding: 6mm 8mm !important;
               border: 3px double #e3000f !important;
               border-radius: 16px !important;
@@ -714,7 +722,7 @@ export default function PaymentPage() {
               Check Payment & Registration Status
             </CardTitle>
             <CardDescription className="text-orange-100">
-              Enter your Registration ID or Donation Receipt Number to verify confirmation status.
+              Enter your Registration ID to verify your Padayatra confirmation pass status.
             </CardDescription>
           </CardHeader>
 
