@@ -4,7 +4,7 @@ import useSEO from '../../hooks/useSEO';
 import NavbarV2 from '../components/NavbarV2';
 import FooterV2 from '../components/FooterV2';
 import { useTranslation, Trans } from 'react-i18next';
-import { CheckCircle2, Heart, BookOpen, Activity, Leaf, Users, Music } from 'lucide-react';
+import { CheckCircle2, Heart, BookOpen, Activity, Leaf, Utensils, Users, Music } from 'lucide-react';
 
 const AboutPageV2 = () => {
   const { t, i18n } = useTranslation();
@@ -128,6 +128,19 @@ const AboutPageV2 = () => {
                   <span className="text-xs text-emerald-600 font-sans font-normal opacity-0 group-hover:opacity-100 transition-opacity">View Gallery →</span>
                 </h3>
                 <p className="text-stone-600 font-light text-sm md:text-base leading-relaxed">{t('about.environmentDesc')}</p>
+              </div>
+            </Link>
+
+            <Link to="/v2/gallery?group=अन्नदान" className="bg-white p-8 rounded-3xl shadow-sm border border-stone-100 flex gap-6 items-start hover:shadow-md hover:border-orange-200 transition-all group">
+              <div className="w-12 h-12 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
+                <Utensils size={24} />
+              </div>
+              <div>
+                <h3 className="text-2xl font-serif text-stone-900 mb-3 group-hover:text-amber-700 transition-colors flex items-center justify-between">
+                  <span>{t('about.annadanTitle')}</span>
+                  <span className="text-xs text-amber-600 font-sans font-normal opacity-0 group-hover:opacity-100 transition-opacity">View Gallery →</span>
+                </h3>
+                <p className="text-stone-600 font-light text-sm md:text-base leading-relaxed">{t('about.annadanDesc')}</p>
               </div>
             </Link>
 

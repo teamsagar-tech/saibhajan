@@ -68,6 +68,8 @@ const en = {
     healthDesc: "Blood donation camps as well as health checkup camps organized in tribal hamlets.",
     environmentTitle: "Environment",
     environmentDesc: "Inspired by Sai Baba, who used to plant and water saplings in Shirdi, we actively undertake Tree Plantation Drives ('Plant Trees, Save Trees') and participate in the Swachh Bharat Abhiyan by organizing cleanliness drives during our Padayatra.",
+    annadanTitle: "Annadaan (Food Seva)",
+    annadanDesc: "During the Covid-19 crisis, the Mandal distributed food ration kits (rice, pulses, onions, potatoes, cooking oil, soap, etc.) to 3,340 underprivileged and needy families. During the annual Palkhi Padayatra, free meals, foodgrains, and clothes are distributed to tribal hamlets and brick-kiln workers along the route. Furthermore, the Mandal operates the 'Bayajamai Poli Bhaji Kendra', empowering women with employment while providing daily complimentary meal tiffins to destitute senior citizens.",
     socialTitle: "Social",
     socialDesc: "Under the 'Gram Sudhar Abhiyan' (Village Improvement Campaign), we distribute food, clothes, grains, and essential items in tribal hamlets like Varaskol Pada (Khardi, Tal. Kasara) and Datli (Sinnar). We also organize health checkup camps in Pimpalgaon Mor.",
     culturalTitle: "Cultural",

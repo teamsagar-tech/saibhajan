@@ -161,7 +161,7 @@ const CATEGORY_TABS = [
   { id: 'सामाजिक', match: ['सामाजिक', 'social'], labelMr: 'सामाजिक', labelEn: 'Social', icon: Users, badgeColor: 'bg-purple-100 text-purple-700' },
   { id: 'सांस्कृतिक', match: ['सांस्कृतिक', 'cultural'], labelMr: 'सांस्कृतिक', labelEn: 'Cultural', icon: Music, badgeColor: 'bg-pink-100 text-pink-700' },
   { id: 'पदयात्रा', match: ['पदयात्रा', 'padyatra'], labelMr: 'शिर्डी पदयात्रा', labelEn: 'Padyatra', icon: MapPin, badgeColor: 'bg-amber-100 text-amber-700' },
-  { id: 'भंडारा', match: ['भंडारा', 'bhandara'], labelMr: 'साई भंडारा', labelEn: 'Sai Bhandara', icon: Utensils, badgeColor: 'bg-red-100 text-red-700' },
+  { id: 'अन्नदान', match: ['अन्नदान', 'annadaan', 'annadan', 'भंडारा', 'bhandara'], labelMr: 'अन्नदान व साई भंडारा', labelEn: 'Annadaan & Sai Bhandara', icon: Utensils, badgeColor: 'bg-amber-100 text-amber-700' },
 ];
 
 export default function GalleryPageV2() {

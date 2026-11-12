@@ -52,8 +52,8 @@ const EventsPageV2 = () => {
       time: '09:00 AM - 08:00 PM',
       location: 'Mandal Central Office, Bhandup & Multiple Collection Centers',
       category: 'Community Seva',
-      descEn: 'Collection of foodgrains, wheat flour, rice, pulses, cooking oil, spices, and groceries voluntarily donated by households for feeding 5,000+ padyatris.',
-      descMr: 'पदयात्रेदरम्यान ५०००+ पदयात्रींच्या ९ दिवसांच्या अन्नाची आणि चहा-नाश्त्याची सोय करण्यासाठी घरोघरी जाऊन धान्याची शिधा गोळा करणे.'
+      descEn: 'Collection of foodgrains, wheat flour, rice, pulses, cooking oil, spices, and groceries voluntarily donated by households for feeding 15,000+ padyatris.',
+      descMr: 'पदयात्रेदरम्यान १५,०००+ पदयात्रींच्या ९ दिवसांच्या अन्नाची आणि चहा-नाश्त्याची सोय करण्यासाठी घरोघरी जाऊन धान्याची शिधा गोळा करणे.'
     },
     {
       id: 3,
@@ -66,8 +66,8 @@ const EventsPageV2 = () => {
       time: '04:00 AM (Kakad Aarti) • 08:00 AM (Departure)',
       location: 'Bhandup (Mumbai) to Shirdi Samadhi Mandir',
       category: 'Annual Pilgrimage',
-      descEn: 'The flag-off of Mumbai’s grandest foot pilgrimage to Shirdi. 5,000+ devotees traverse 240+ km across Kasara Ghat with dhol, tasha, lezim, and devotional singing.',
-      descMr: 'भांडुप येथून शिर्डीकडे निघणारी महाकाय पदयात्रा. ५००० हून अधिक भाविक, ढोल-ताशा, लेझीम आणि "साई राम" च्या जयघोषात २४० किमीचे अंतर पायी पार करतात.'
+      descEn: 'The flag-off of Mumbai’s grandest foot pilgrimage to Shirdi. 15,000+ devotees traverse 240+ km across Kasara Ghat with dhol, tasha, lezim, and devotional singing.',
+      descMr: 'भांडुप येथून शिर्डीकडे निघणारी महाकाय पदयात्रा. 15000 हून अधिक भाविक, ढोल-ताशा, लेझीम आणि "साई राम" च्या जयघोषात २४० किमीचे अंतर पायी पार करतात.'
     },
     {
       id: 4,
