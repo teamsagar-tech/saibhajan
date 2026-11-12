@@ -293,16 +293,7 @@ const AboutPageV2 = () => {
            </p>
            <div className="inline-flex flex-col items-center border-t border-stone-200 pt-8 mt-4">
              <p className="text-stone-500 italic mb-2">{t('about.signoff', 'आपले स्नेहांकित')}</p>
-             <p className="text-2xl md:text-3xl font-serif text-stone-900 font-bold mb-3">Shri Saibhajan</p>
-             
-             {/* Sacred Emblem Logo */}
-             <div className="w-14 h-14 rounded-full bg-orange-100 border-2 border-orange-500 text-orange-600 flex items-center justify-center shadow-sm my-2">
-               <span className="font-bold text-2xl font-serif">ॐ</span>
-             </div>
-             
-             <p className="text-sm md:text-base font-bold tracking-wider text-stone-800 mt-1 mb-4">
-               श्री साईभजन सांस्कृतिक मंडळ, भांडुप (प.)
-             </p>
+             <p className="text-2xl md:text-3xl font-serif text-stone-900 font-bold mb-4">Shri Saibhajan</p>
 
              {/* Latest Official Mandal Logo Banner */}
              <div className="mt-2 flex items-center justify-center">

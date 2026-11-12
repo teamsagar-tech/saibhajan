@@ -63,7 +63,7 @@ const DonatePageV2 = () => {
     {
       id: 'Student Adoption',
       title: lang === 'mr' ? 'विद्यार्थी दत्तक योजना' : lang === 'hi' ? 'विद्यार्थी दत्तक योजना' : 'Student Adoption Scheme',
-      desc: lang === 'mr' ? '१५०+ गरजू विद्यार्थ्यांना गणवेश, पुस्तके, दप्तर आणि शैक्षणिक शुल्क सहाय्य.' : lang === 'hi' ? '१५०+ जरूरतमंद छात्रों को यूनिफॉर्म, किताबें, बैग और स्कूल फीस सहायता।' : 'Educational sponsorship covering uniforms, books, stationery, and tuition fees for 150+ underprivileged children.',
+      desc: lang === 'mr' ? '१७५+ गरजू विद्यार्थ्यांना गणवेश, पुस्तके, दप्तर आणि शैक्षणिक शुल्क सहाय्य.' : lang === 'hi' ? '१७५+ जरूरतमंद छात्रों को यूनिफॉर्म, किताबें, बैग और स्कूल फीस सहायता।' : 'Educational sponsorship covering uniforms, books, stationery, and tuition fees for 175+ underprivileged children.',
       icon: GraduationCap,
       iconColor: 'bg-blue-100 text-blue-600'
     },
