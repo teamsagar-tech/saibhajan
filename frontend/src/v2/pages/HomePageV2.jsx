@@ -251,7 +251,7 @@ const HomePageV2 = () => {
               "{getLocalized(missionStatement)}"
             </h2>
             <p className="text-xs uppercase tracking-widest text-amber-800 font-bold">
-              {lang === 'mr' ? 'श्री साईभजन सांस्कृतिक मंडळ, भांडुप (प.) • ब्रीदवाक्य' : 'Shree Sai Bhajan Sanskrutik Mandal • Guiding Motto'}
+              {lang === 'mr' ? 'श्री साईभजन सांस्कृतिक मंडळ, भांडुप (प.)' : 'Shree Sai Bhajan Sanskrutik Mandal'}
             </p>
 
             <div className="flex items-center justify-center gap-4 pt-3">
