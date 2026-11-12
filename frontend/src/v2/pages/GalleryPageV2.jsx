@@ -333,7 +333,7 @@ export default function GalleryPageV2() {
           <div className="w-24 h-1.5 bg-orange-600 mx-auto mt-4 rounded-full"></div>
           <p className="mt-4 text-sm sm:text-base md:text-lg text-stone-600 max-w-3xl mx-auto leading-relaxed">
             {activeTab === 'audio' 
-              ? 'सच्चिदानंद सदगुरु साईनाथ महाराजांची आरती, अकरा वचने आणि प्रासादिक भजनांचा भक्तिमय संग्रह.'
+              ? 'सच्चिदानंद श्री सदगुरु साईनाथ महाराजांची आरती, अकरा वचने आणि प्रासादिक भजनांचा भक्तिमय संग्रह.'
               : 'श्री साईभजन सांस्कृतिक मंडळ, भांडुप यांच्या सर्व धार्मिक, शैक्षणिक, आरोग्य, पर्यावरण, सामाजिक आणि पदयात्रा उपक्रमांची अधिकृत छायाचित्रे.'
             }
           </p>

@@ -5,50 +5,6 @@ import NavbarV2 from '../components/NavbarV2';
 import FooterV2 from '../components/FooterV2';
 import { useTranslation, Trans } from 'react-i18next';
 import { CheckCircle2, Heart, BookOpen, Activity, Leaf, Users, Music } from 'lucide-react';
-import { chronologyData } from './chronologyData';
-
-const AnimatedTimelineItem = ({ item, index, getLocalized }) => {
-  const [isVisible, setIsVisible] = useState(false);
-  const domRef = useRef();
-
-  useEffect(() => {
-    const observer = new IntersectionObserver(entries => {
-      if (entries[0].isIntersecting) {
-        setIsVisible(true);
-        observer.unobserve(domRef.current);
-      }
-    }, { threshold: 0.15 });
-    
-    if (domRef.current) observer.observe(domRef.current);
-    
-    return () => observer.disconnect();
-  }, []);
-
-  return (
-    <div 
-      ref={domRef}
-      className={`relative flex items-start gap-4 sm:gap-6 md:gap-8 group transition-all duration-700 ease-out transform ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-12'}`}
-      style={{ transitionDelay: `${index * 80}ms` }}
-    >
-      {/* Left-side Year Badge */}
-      <div className="flex items-center justify-center w-14 h-14 md:w-16 md:h-16 rounded-full border-4 border-[#FDFBF7] bg-gradient-to-br from-orange-500 to-amber-600 shadow-md shrink-0 z-10 transition-transform duration-500 group-hover:scale-110 mt-1">
-        <span className="text-white text-xs md:text-sm font-bold tracking-wider whitespace-nowrap">{item.year}</span>
-      </div>
-      
-      {/* Content Card on Right */}
-      <div className="flex-1 p-6 md:p-8 rounded-3xl border border-orange-100 bg-white shadow-sm hover:shadow-xl transition-all duration-500 hover:-translate-y-1">
-        <div className="flex flex-col gap-2.5">
-          <h3 className="text-xl md:text-2xl font-serif text-stone-900 font-semibold leading-snug">
-            {getLocalized(item.title)}
-          </h3>
-          <p className="text-stone-600 font-light leading-relaxed text-sm md:text-base">
-            {getLocalized(item.desc)}
-          </p>
-        </div>
-      </div>
-    </div>
-  );
-};
 
 const AboutPageV2 = () => {
   const { t, i18n } = useTranslation();
@@ -113,34 +69,6 @@ const AboutPageV2 = () => {
             <p>
               {t('about.intro2')}
             </p>
-        </section>
-
-        {/* Our History Section with Full Sacred Journey Timeline */}
-        <section id="history" className="space-y-12 scroll-mt-28 border-t border-stone-200/80 pt-16">
-          <div className="text-center mb-12">
-            <span className="text-orange-600 font-bold tracking-widest uppercase text-xs mb-3 block">
-              {lang === 'mr' ? 'पवित्र सेवाप्रवास' : lang === 'hi' ? 'पवित्र सेवा यात्रा' : 'The Sacred Journey'}
-            </span>
-            <h2 className="text-3xl md:text-5xl font-serif text-stone-900 leading-tight">
-              {lang === 'mr' ? 'आमचा इतिहास : श्रद्धा, एकता आणि सेवेचा अखंड वारसा' : lang === 'hi' ? 'हमारा इतिहास : श्रद्धा, एकता और सेवा की अविरत विरासत' : 'Our History: A Legacy of Faith, Unity & Seva'}
-            </h2>
-            <p className="text-stone-500 font-light mt-3 text-base max-w-2xl mx-auto">
-              {lang === 'mr'
-                ? '१९९९ च्या मोजक्या २५–३० भक्तांच्या संकल्पापासून आज २८+ वर्षांच्या अखंड सेवेपर्यंतचा प्रेरणादायी इतिहास.'
-                : lang === 'hi'
-                ? '1999 के 25–30 भक्तों के संकल्प से लेकर आज २८+ वर्षों की निरंतर सेवा तक का प्रेरणादायी इतिहास।'
-                : 'From humble beginnings in 1999 with 25–30 devotees to over 28+ glorious years of devotion, pilgrimage, and public service.'}
-            </p>
-          </div>
-
-          <div className="space-y-8 md:space-y-12 relative py-4 max-w-4xl mx-auto">
-            {/* Continuous vertical timeline connector line on the left side */}
-            <div className="absolute top-8 bottom-8 left-7 md:left-8 -translate-x-1/2 w-0.5 bg-gradient-to-b from-orange-200 via-orange-400 to-orange-200" />
-
-            {chronologyData.map((item, index) => (
-              <AnimatedTimelineItem key={index} item={item} index={index} getLocalized={getLocalized} />
-            ))}
-          </div>
         </section>
 
         {/* Initiatives */}
