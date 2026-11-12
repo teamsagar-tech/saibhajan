@@ -14,7 +14,7 @@ const hi = {
     contact: "संपर्क करें",
     sahkarya: "सहकार्य मंडल",
     karyakari: "कार्यकारी मंडल",
-    donate: "दान करें",
+    donate: "पदयात्रा पंजीकरण",
     language: "भाषा"
   },
   home: {

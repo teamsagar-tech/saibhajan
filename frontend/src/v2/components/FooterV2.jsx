@@ -38,13 +38,7 @@ const FooterV2 = () => {
               <li><Link to="/v2/events" className="hover:text-orange-400 transition-colors">Events</Link></li>
               <li><Link to="/v2/gallery" className="hover:text-orange-400 transition-colors">Gallery</Link></li>
               <li><Link to="/v2/sahkarya" className="hover:text-orange-400 transition-colors font-semibold text-amber-200">सहकार्य मंडळ (Sahkarya)</Link></li>
-              <li><Link to="/register" className="hover:text-orange-400 transition-colors">Registration</Link></li>
-              <li>
-                <Link to="/v2/donate" className="hover:text-orange-400 transition-colors font-semibold text-amber-300 inline-flex items-center gap-1">
-                  <Heart size={13} className="fill-amber-300 text-amber-300" />
-                  <span>Donate Us</span>
-                </Link>
-              </li>
+              <li><Link to="/register" className="hover:text-amber-300 font-bold transition-colors">Padayatra Registration</Link></li>
               <li><Link to="/v2/contact" className="hover:text-orange-400 transition-colors">Contact Us</Link></li>
               <li><Link to="/admin/login" className="hover:text-orange-400 transition-colors text-stone-500">Admin Login</Link></li>
             </ul>
@@ -187,6 +181,8 @@ const FooterV2 = () => {
              <Link to="/terms" className="hover:text-stone-300">Terms & Conditions</Link>
              <Link to="/privacy" className="hover:text-stone-300">Privacy Policy</Link>
              <Link to="/cancellation" className="hover:text-stone-300">Cancellation & Refund Policy</Link>
+             <Link to="/shipping" className="hover:text-stone-300">Shipping & Fulfillment</Link>
+             <Link to="/contact" className="hover:text-stone-300">Contact Us</Link>
           </div>
         </div>
       </div>

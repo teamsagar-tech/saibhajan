@@ -1,49 +1,50 @@
 import React, { useState } from 'react';
 import useSEO from '../../hooks/useSEO';
-import NavbarV2 from '../components/NavbarV2';
-import FooterV2 from '../components/FooterV2';
+import Navbar from '../../components/Navbar';
+import Footer from '../../components/Footer';
+import PolicyNavTabs from '../../components/PolicyNavTabs';
 import { useTranslation } from 'react-i18next';
 import { ShieldCheck, FileText } from 'lucide-react';
 
 const TermsPageV2 = () => {
   const { i18n } = useTranslation();
-  useSEO('Terms & Conditions', 'Official terms and conditions of Shri Sai Bhajan Sanskrutik Mandal in English, Marathi, and Hindi.');
+  useSEO('Terms & Conditions', 'Official terms and conditions of Shri Sai Bhajan Sanskrutik Mandal for Annual Shirdi Padayatra member registration.');
   const initialLang = (i18n.language && i18n.language.startsWith('mr')) ? 'mr' : (i18n.language && i18n.language.startsWith('hi')) ? 'hi' : 'en';
   const [activeTab, setActiveTab] = useState(initialLang);
 
   const content = {
     en: {
       title: "Terms & Conditions",
-      subtitle: "Official guidelines and regulations of Shri Sai Bhajan Sanskrutik Mandal",
-      intro: "By accessing or using the Shri Sai Bhajan Sanskrutik Mandal website, registering for events, or participating in the annual Palkhi Padyatra, you agree to comply with and be bound by the following terms:",
+      subtitle: "Official guidelines and regulations of Shri Sai Bhajan Sanskrutik Mandal for Annual Shirdi Padayatra Registration",
+      intro: "By accessing or using the Shri Sai Bhajan Sanskrutik Mandal website, registering for the annual foot pilgrimage, or enrolling as a participating member, you agree to comply with and be bound by the following terms:",
       items: [
         {
-          heading: "1. Scope of the Organization",
-          text: "The website provides information regarding our annual Shri Sai Palkhi Padyatra (Bhandup to Shirdi), Sai Bhandara (Maha Annadaan), Sai Charitra Parayan, health center, education aid, and related cultural and social initiatives."
+          heading: "1. Scope of the Organization & Digital Portal",
+          text: "This website is the official digital portal of Shri Sai Bhajan Sanskrutik Mandal (Regd. Public Trust No. 960/1999 G.B.B.S.D. & Charity F-22670) created to facilitate online member registration for the Annual Shirdi Padayatra (Bhandup to Shirdi) held once every year from December 23rd to December 31st, enabling devotees to register conveniently without traveling long distances for manual paperwork."
         },
         {
           heading: "2. Participant Registration & Identity",
-          text: "All pilgrims registering for the Padyatra, bus travel, or volunteers must provide genuine and accurate details including full name, valid mobile number, blood group, emergency contact, and photographic ID. False information may lead to cancellation of registration."
+          text: "All pilgrims registering for the Padyatra must provide genuine and accurate details including full legal name, valid WhatsApp mobile number, residential address, blood group, emergency contact person, and Aadhaar card number. Providing incorrect information may lead to cancellation of registration."
         },
         {
-          heading: "3. Discipline During Pilgrimage",
-          text: "Padyatris must adhere to discipline, respect instructions of group leaders and volunteers, follow designated walking tracks, and strictly refrain from consumption of alcohol, tobacco, smoking, or any intoxicating substances (Vyasanmukti)."
+          heading: "3. Discipline During Pilgrimage & Vyasanmukti",
+          text: "Padyatris must adhere to discipline, respect instructions of route leaders and volunteers, follow designated walking tracks, and strictly refrain from consumption of alcohol, tobacco, smoking, or any intoxicating substances. “जन्मास यावे परि एकदा तरी शिर्डीस चालत जावे आणि जीवन व्यसनमुक्त असावे”."
         },
         {
-          heading: "4. Schedule, Route & Circumstances",
-          text: "Pilgrimage itineraries, halt stations, and timings may be adjusted due to weather, traffic regulations, police advisories, government safety directives, or emergencies without prior personal notice."
+          heading: "4. Schedule, Route & Safety Directives",
+          text: "Pilgrimage itineraries, halt stations, and timings may be adjusted due to weather, traffic regulations, police advisories, government safety directives, or emergencies without prior personal notice to safeguard pilgrim safety."
         },
         {
-          heading: "5. Donations & Sheedha Contributions",
-          text: "All contributions, Sheedha (grains/groceries), and donations offered to Shri Sai Bhajan Sanskrutik Mandal are strictly voluntary. Receipts will be issued for all official contributions. Donations are utilized solely towards religious, charitable, and public seva activities."
+          heading: "5. Membership & Registration Fee",
+          text: "Registration on this website is exclusively for enrolling as a participating member in the Annual Shirdi Padayatra (December 23rd to 31st). The nominal registration fee (₹1,700) covers pilgrimage logistics, transit lodging, meals, luggage vehicles, medical care, and devotee identity kits. All official registration payments are confirmed with immediate digital passes and receipts."
         },
         {
           heading: "6. Media, Photography & Intellectual Property",
-          text: "Photographs, video recordings, and drone footage captured during the pilgrimage and public mandal events may be used on our official website, social media, and commemorative brochures to inspire community devotion."
+          text: "Photographs and video recordings captured during the public pilgrimage and Mandal events may be used on our official website, social media, and commemorative archives to inspire community devotion."
         },
         {
-          heading: "7. Third-Party Links & Gateways",
-          text: "Online payments or donations are processed via verified banking and payment gateways. The Mandal is not liable for technical network issues or third-party bank server downtimes."
+          heading: "7. Payment Gateway Integration",
+          text: "Online registration fees are processed securely via verified banking infrastructure powered by ICICI Bank Payment Gateway. Transaction confirmations and electronic receipts are issued immediately upon payment authorization."
         },
         {
           heading: "8. Amendments",
@@ -54,76 +55,76 @@ const TermsPageV2 = () => {
     },
     mr: {
       title: "नियम आणि अटी",
-      subtitle: "श्री साईभजन सांस्कृतिक मंडळ (भांडुप) - अधिकृत नियमावली व मार्गदर्शक तत्त्वे",
-      intro: "श्री साईभजन सांस्कृतिक मंडळाच्या संकेतस्थळाचा वापर करताना, पदयात्रा नोंदणी करताना किंवा मंडळाच्या उपक्रमांमध्ये सहभागी होताना खालील नियम व अटींचे पालन करणे बंधनकारक आहे:",
+      subtitle: "श्री साईभजन सांस्कृतिक मंडळ (भांडुप) - वार्षिक शिर्डी पदयात्रा नोंदणी अधिकृत नियमावली",
+      intro: "श्री साईभजन सांस्कृतिक मंडळाच्या संकेतस्थळावरून पदयात्रा सभासद नोंदणी करताना किंवा पदयात्रेत सहभागी होताना खालील नियम व अटींचे पालन करणे बंधनकारक आहे:",
       items: [
         {
-          heading: "१. मंडळाची व्याप्ती व उपक्रम",
-          text: "हे संकेतस्थळ मंडळाच्या वार्षिक श्री साई पालखी पदयात्रा (भांडुप ते शिर्डी), भव्य साई भंडारा, श्री साई चरित्र पारायण, आरोग्य केंद्र, विद्यार्थी दत्तक योजना आणि इतर सामाजिक व धार्मिक उपक्रमांची माहिती पुरवते."
+          heading: "१. मंडळाची व्याप्ती व संकेतस्थळाचा उद्देश",
+          text: "हे संकेतस्थळ श्री साईभजन सांस्कृतिक मंडळ (रजि.क्रं. ९६०/१९९९ जी.बी.बी.एस.डी. व धर्मदाय विश्वस्त क्र. एफ २२६७०) यांचे अधिकृत पोर्टल असून, दरवर्षी २३ डिसेंबर ते ३१ डिसेंबर या कालावधीत आयोजित होणाऱ्या वार्षिक शिर्डी पालखी पदयात्रेसाठी भाविकांना लांबचा प्रवास करून प्रत्यक्ष कार्यालयात न येता घरबसल्या सुलभ ऑनलाइन नोंदणी करता यावी यासाठी तयार करण्यात आले आहे."
         },
         {
           heading: "२. पदयात्री नोंदणी व खरी माहिती",
-          text: "पदयात्रेसाठी नोंदणी करणाऱ्या प्रत्येक पदयात्रीने व स्वयंसेवकाने स्वतःचे संपूर्ण नाव, चालू मोबाईल नंबर, रक्तगट, आपत्कालीन संपर्क क्रमांक आणि अचूक माहिती देणे आवश्यक आहे. ओळखपत्रासाठी स्वतःचा खरा फोटो अपलोड करावा."
+          text: "पदयात्रेसाठी नोंदणी करणाऱ्या प्रत्येक पदयात्रीने स्वतःचे संपूर्ण नाव, चालू व्हॉट्सॲप मोबाईल नंबर, रक्तगट, आधार कार्ड क्रमांक, पत्ता आणि आपत्कालीन संपर्क क्रमांक अचूक देणे आवश्यक आहे. ओळखपत्रासाठी स्वतःचा खरा फोटो अपलोड करावा."
         },
         {
           heading: "३. महत्त्वाची सूचना : सर्वधर्म समभाव सद्भावना यात्रा व व्यसनमुक्ती अभियान",
-          text: "श्री साईभजन सांस्कृतिक आयोजित भांडूप ते श्रीक्षेत्र शिर्डी पालखीसह पदयात्रा सोहळा हा सर्वधर्म समभाव, सद्भावना यात्रा व व्यसनमुक्ती अभियान (सप्ताह) असल्यामुळे २३ डिसेंबर ते ३१ डिसेंबर या कालावधीत पालखीसह पदयात्रा सोहळ्यात समाविष्ट असलेले पदयात्री, सदस्य, सेवेकरी मद्यपान, अमली पदार्थ (चरस, गांजा, गर्द वगैरे) धुम्रपान, तंबाखू सेवन केलेला आढळल्या किंवा वरील अमली पदार्थ त्याच्या जवळ अथवा त्या बॅगमध्ये आढळल्यास त्या व्यक्तीवर कारवाई करण्यात येईल याची सर्व सभासद, पदयात्री, सेवेकरी यांनी नोंद घ्यावी. “जन्मास यावे परि एकदा तरी शिर्डीस चालत जावे आणि जीवन व्यसनमुक्त असावे”"
+          text: "श्री साईभजन सांस्कृतिक आयोजित भांडूप ते श्रीक्षेत्र शिर्डी पालखीसह पदयात्रा सोहळा हा सर्वधर्म समभाव, सद्भावना यात्रा व व्यसनमुक्ती अभियान (सप्ताह) असल्यामुळे २३ डिसेंबर ते ३१ डिसेंबर या कालावधीत पालखीसह पदयात्रा सोहळ्यात समाविष्ट असलेले पदयात्री, सदस्य, सेवेकरी मद्यपान, अमली पदार्थ (चरस, गांजा, गर्द वगैरे) धुम्रपान, तंबाखू सेवन केलेले आढळल्यास अथवा वरील अमली पदार्थ जवळ/बॅगेत आढळल्यास कायदेशीर कारवाई करण्यात येईल. “जन्मास यावे परि एकदा तरी शिर्डीस चालत जावे आणि जीवन व्यसनमुक्त असावे”."
         },
         {
           heading: "४. वेळापत्रक व मार्गातील बदल",
-          text: "हवामान, वाहतूक पोलिसांच्या सूचना, प्रशासकीय नियम किंवा इतर आपत्कालीन परिस्थितीमुळे पदयात्रेच्या मुक्कामाच्या ठिकाणी व वेळापत्रकात आवश्यकतेनुसार बदल करण्याचे सर्व हक्क मंडळाकडे सुरक्षित आहेत."
+          text: "हवामान, वाहतूक पोलिसांच्या सूचना, प्रशासकीय नियम किंवा इतर आपत्कालीन परिस्थितीमुळे पदयात्रेच्या मुक्कामाच्या ठिकाणी व वेळापत्रकात भाविकांच्या सुरक्षिततेसाठी आवश्यकतेनुसार बदल करण्याचे सर्व हक्क मंडळाकडे सुरक्षित आहेत."
         },
         {
-          heading: "५. दान, शिधा व सेवा निधी",
-          text: "मंडळास दिल्या जाणाऱ्या देणग्या, धान्य शिधा आणि अन्नदान हे स्वेच्छेने दिले जाणारे योगदान आहे. अधिकृत देणगीची रीतसर पावती दिली जाईल. या निधीचा विनियोग केवळ सामाजिक व धार्मिक कार्यासाठीच केला जातो."
+          heading: "५. पदयात्रा नोंदणी व सहभाग शुल्क",
+          text: "संकेतस्थळावरून केली जाणारी नोंदणी ही केवळ वार्षिक शिर्डी पदयात्रेतील (२३ डिसेंबर ते ३१ डिसेंबर) सहभागासाठी आहे. नोंदणी शुल्क (रु. १,७००) हे पदयात्रेदरम्यानचा मुक्काम, नाश्ता, महाप्रसाद भोजन, वैद्यकीय मदत, साहित्य व ओळखपत्र संचाच्या व्यवस्थापनासाठी वापरले जाते. नोंदणी यशस्वी झाल्यावर तात्काळ अधिकृत डिजिटल पावती व पास दिला जातो."
         },
         {
           heading: "६. छायाचित्रीकरण व प्रसिद्धी",
-          text: "सार्वजनिक पदयात्रेत, भंडाऱ्यात आणि कार्यक्रमात काढलेली छायाचित्रे व व्हिडिओ मंडळाच्या संकेतस्थळावर, अहवालात व समाजमाध्यमांवर प्रचारासाठी वापरले जाऊ शकतात."
+          text: "सार्वजनिक पदयात्रेत व कार्यक्रमात काढलेली छायाचित्रे व व्हिडिओ मंडळाच्या संकेतस्थळावर, अहवालात व प्रचार माध्यमांवर वापरले जाऊ शकतात."
         },
         {
-          heading: "७. बँक व्यवहार व गेटवे",
-          text: "ऑनलाईन देणगी अथवा नोंदणी शुल्क सुरक्षित बँकिंग गेटवेमार्फत स्वीकारले जाते. इंटरनेट अथवा बँक सर्व्हर त्रुटींसाठी मंडळ जबाबदार राहणार नाही."
+          heading: "७. सुरक्षित बँकिंग व पेमेंट गेटवे",
+          text: "नोंदणी शुल्क सुरक्षित आयसीआयसीआय बँक (ICICI Bank) पेमेंट गेटवेमार्फत स्वीकारले जाते. इंटरनेट अथवा बँक सर्व्हरच्या त्रुटींसाठी दात्याची रक्कम कापली गेल्यास परतावा नियमानुसार तात्काळ सोडवणूक केली जाते."
         },
         {
           heading: "८. नियमावलीतील बदल",
-          text: "भाविकांची सुरक्षितता आणि मंडळाचे सुलभ संचलन लक्षात घेऊन नियमावलीत आवश्यक ते बदल करण्याचे अधिकार नियामक मंडळाकडे राहतील."
+          text: "भाविकांची सुरक्षितता आणि पदयात्रेचे सुलभ संचलन लक्षात घेऊन नियमावलीत आवश्यक ते बदल करण्याचे अधिकार नियामक मंडळाकडे राहतील."
         }
       ],
       closing: "अधिक माहितीसाठी किंवा अधिकृत संपर्कासाठी: श्री साईभजन सांस्कृतिक मंडळ (SHRI SAIBHAJAN SANSKRITIK MANDAL), २६, आदर्श सहकार सोसायटी, गणेश नगर, गणेश पथ, भांडुप (प.), मुंबई - ४०० ०७८, भारत. मोबाईल: +९१ ९८६९९ ८३८६० | ईमेल: info@shreesaibhajan.org | पॅन (PAN): AAGTS3159L."
     },
     hi: {
       title: "नियम एवं शर्तें",
-      subtitle: "श्री साईभजन सांस्कृतिक मंडल (भांडुप) - आधिकारिक नियमावली",
-      intro: "श्री साईभजन सांस्कृतिक मंडल की वेबसाइट का उपयोग करने, पदयात्रा पंजीकरण करने अथवा मंडल की गतिविधियों में भाग लेने पर निम्नलिखित नियमों एवं शर्तों का पालन करना अनिवार्य है:",
+      subtitle: "श्री साईभजन सांस्कृतिक मंडल (भांडुप) - वार्षिक शिर्डी पदयात्रा पंजीकरण नियमावली",
+      intro: "श्री साईभजन सांस्कृतिक मंडल की वेबसाइट से वार्षिक पदयात्रा हेतु पंजीकरण करने एवं भाग लेने पर निम्नलिखित नियमों एवं शर्तों का पालन करना अनिवार्य है:",
       items: [
         {
-          heading: "१. मंडल के उद्देश्य एवं कार्यक्षेत्र",
-          text: "यह वेबसाइट वार्षिक श्री साई पालखी पदयात्रा (भांडुप से शिर्डी), विशाल साई भंडारा, श्री साई चरित्र पारायण, स्वास्थ्य केंद्र और जनसेवा उपक्रमों की आधिकारिक जानकारी प्रदान करती है।"
+          heading: "१. मंडल के उद्देश्य एवं पोर्टल का प्रयोजन",
+          text: "यह वेबसाइट श्री साईभजन सांस्कृतिक मंडल का आधिकारिक डिजिटल पोर्टल है, जो प्रतिवर्ष २३ दिसंबर से ३१ दिसंबर तक आयोजित होने वाली वार्षिक शिर्डी पालखी पदयात्रा हेतु भक्तों को सुगम ऑनलाइन पंजीकरण सुविधा प्रदान करने के लिए बनाई गई है।"
         },
         {
           heading: "२. पदयात्री पंजीकरण और सत्य जानकारी",
-          text: "पंजीकरण के समय सभी पदयात्रियों को अपना पूरा नाम, सही फोन नंबर, रक्त समूह और आपातकालीन संपर्क विवरण सत्य रूप से दर्ज करना होगा।"
+          text: "पंजीकरण के समय सभी पदयात्रियों को अपना पूरा नाम, सही फोन नंबर, रक्त समूह, आधार नंबर और आपातकालीन संपर्क विवरण सत्य रूप से दर्ज करना होगा।"
         },
         {
           heading: "३. महत्वपूर्ण सूचना : सर्वधर्म समभाव सद्भावना यात्रा व व्यसनमुक्ति अभियान",
-          text: "श्री साईभजन सांस्कृतिक आयोजित भांडुप से श्रीक्षेत्र शिर्डी पालखी पदयात्रा महोत्सव सर्वधर्म समभाव, सद्भावना यात्रा व व्यसनमुक्ति अभियान (सप्ताह) होने के कारण २३ दिसंबर से ३१ दिसंबर के दौरान पालखी पदयात्रा में सम्मिलित पदयात्री, सदस्य अथवा सेवादार द्वारा मद्यपान, नशीले पदार्थ (चरस, गांजा, गर्द आदि), धूम्रपान या तंबाकू का सेवन पाए जाने पर अथवा उनके पास/बैग में नशीले पदार्थ मिलने पर दंडात्मक कार्रवाई की जाएगी, इसकी सभी सदस्य व पदयात्री गंभीरता से नोंद लें। “जन्मास यावे परि एकदा तरी शिर्डीस चालत जावे आणि जीवन व्यसनमुक्त असावे”"
+          text: "श्री साईभजन सांस्कृतिक आयोजित भांडुप से श्रीक्षेत्र शिर्डी पालखी पदयात्रा महोत्सव सर्वधर्म समभाव, सद्भावना यात्रा व व्यसनमुक्ति अभियान होने के कारण २३ दिसंबर से ३१ दिसंबर के दौरान पालखी पदयात्रा में सम्मिलित पदयात्री, सदस्य अथवा सेवादार द्वारा मद्यपान, नशीले पदार्थ (चरस, गांजा, गर्द आदि), धूम्रपान या तंबाकू का सेवन पाए जाने पर अथवा बैग में मिलने पर अनुशासनात्मक कार्रवाई की जाएगी।"
         },
         {
           heading: "४. यात्रा कार्यक्रम एवं मार्ग परिवर्तन",
           text: "मौसम, यातायात व्यवस्था अथवा प्रशासनिक दिशा-निर्देशों के आधार पर पदयात्रा के समय और पड़ावों में आवश्यक परिवर्तन करने का अधिकार मंडल के पास सुरक्षित है।"
         },
         {
-          heading: "५. दान एवं शिधा सहयोग",
-          text: "मंडल को अर्पित किया गया अन्नदान, शिधा सामग्री एवं नकद सहयोग पूरी तरह ऐच्छिक है। इसका उपयोग केवल धर्मार्थ एवं लोकसेवा कार्यों में किया जाता है।"
+          heading: "५. पदयात्रा सदस्यता एवं पंजीकरण शुल्क",
+          text: "यह वेबसाइट विशेष रूप से वार्षिक शिर्डी पदयात्रा (२३ दिसंबर से ३१ दिसंबर) में सहभागिता हेतु ऑनलाइन पंजीकरण के लिए है। निर्धारित सदस्यता शुल्क (रु. १,७००) पदयात्रा के दौरान विश्राम, भोजन, प्राथमिक चिकित्सा और पहचान किट व्यवस्था के लिए उपयोग किया जाता है। प्रत्येक सफल भुगतान की डिजिटल रसीद तुरंत प्रदान की जाती है।"
         },
         {
           heading: "६. मीडिया एवं छायांकन",
           text: "सार्वजनिक आयोजनों एवं पदयात्रा के दौरान लिए गए फोटो व वीडियो मंडल की आधिकारिक वेबसाइट व प्रचार माध्यमों में उपयोग किए जा सकते हैं।"
         },
         {
-          heading: "७. ऑनलाइन भुगतान",
-          text: "ऑनलाइन सहयोग राशि अधिकृत बैंकिंग माध्यमों द्वारा ली जाती है। तकनीकी खराबी हेतु मंडल उत्तरदायी नहीं होगा।"
+          heading: "७. सुरक्षित ऑनलाइन भुगतान प्रणाली",
+          text: "ऑनलाइन पंजीकरण शुल्क सुरक्षित आईसीआईसीआई बैंक पेमेंट गेटवे के माध्यम से स्वीकार किया जाता है।"
         },
         {
           heading: "८. संशोधनाधिकार",
@@ -138,9 +139,12 @@ const TermsPageV2 = () => {
 
   return (
     <div className="font-sans min-h-screen bg-[#FDFBF7] flex flex-col text-stone-800">
-      <NavbarV2 />
+      <Navbar />
 
-      <main className="container mx-auto px-4 md:px-6 py-12 md:py-20 max-w-4xl flex-grow space-y-10">
+      <main className="container mx-auto px-4 md:px-6 py-10 md:py-16 max-w-4xl flex-grow space-y-8">
+        {/* Mandatory Policy Nav Tabs */}
+        <PolicyNavTabs />
+
         {/* Header with Language Tabs */}
         <div className="text-center space-y-4">
           <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-orange-100 text-orange-800 text-xs font-bold uppercase tracking-wider">
@@ -148,18 +152,18 @@ const TermsPageV2 = () => {
             <span>Guidelines & Regulations</span>
           </div>
 
-          <h1 className="text-4xl md:text-5xl font-serif text-stone-900">
+          <h1 className="text-3xl md:text-5xl font-serif text-stone-900 leading-tight">
             {curr.title}
           </h1>
-          <p className="text-stone-600 font-light text-sm md:text-base">
+          <p className="text-stone-600 font-light text-sm md:text-base max-w-2xl mx-auto">
             {curr.subtitle}
           </p>
 
           {/* Language Switcher Tabs */}
-          <div className="flex justify-center gap-2 pt-4">
+          <div className="flex justify-center gap-2 pt-2">
             <button
               onClick={() => setActiveTab('en')}
-              className={`px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-all ${
+              className={`px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-all cursor-pointer ${
                 activeTab === 'en' ? 'bg-orange-600 text-white shadow-md' : 'bg-white border border-stone-200 text-stone-600 hover:bg-stone-50'
               }`}
             >
@@ -167,7 +171,7 @@ const TermsPageV2 = () => {
             </button>
             <button
               onClick={() => setActiveTab('mr')}
-              className={`px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-all ${
+              className={`px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-all cursor-pointer ${
                 activeTab === 'mr' ? 'bg-orange-600 text-white shadow-md' : 'bg-white border border-stone-200 text-stone-600 hover:bg-stone-50'
               }`}
             >
@@ -175,11 +179,11 @@ const TermsPageV2 = () => {
             </button>
             <button
               onClick={() => setActiveTab('hi')}
-              className={`px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-all ${
+              className={`px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-all cursor-pointer ${
                 activeTab === 'hi' ? 'bg-orange-600 text-white shadow-md' : 'bg-white border border-stone-200 text-stone-600 hover:bg-stone-50'
               }`}
             >
-              हिंदी (नियम एवं शर्तें)
+              हिंदी
             </button>
           </div>
         </div>
@@ -209,7 +213,7 @@ const TermsPageV2 = () => {
         </div>
       </main>
 
-      <FooterV2 />
+      <Footer />
     </div>
   );
 };

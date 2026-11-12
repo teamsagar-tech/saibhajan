@@ -14,7 +14,7 @@ import SahkaryaPageV2 from './v2/pages/SahkaryaPageV2';
 import ContactPageV2 from './v2/pages/ContactPageV2';
 import GalleryPageV2 from './v2/pages/GalleryPageV2';
 import ArticlesPageV2 from './v2/pages/ArticlesPageV2';
-import DonatePageV2 from './v2/pages/DonatePageV2';
+import ShippingPolicyPage from './pages/ShippingPolicyPage';
 import RegistrationPage from './pages/RegistrationPage';
 
 const AppV2 = () => {
@@ -33,13 +33,16 @@ const AppV2 = () => {
       <Route path="/privacy" element={<PrivacyPageV2 />} />
       <Route path="/cancellation" element={<CancellationPageV2 />} />
       <Route path="/refund" element={<CancellationPageV2 />} />
+      <Route path="/shipping" element={<ShippingPolicyPage />} />
+      <Route path="/delivery" element={<ShippingPolicyPage />} />
+      <Route path="/fulfillment" element={<ShippingPolicyPage />} />
       <Route path="/sahkarya" element={<SahkaryaPageV2 />} />
       <Route path="/sahkarya-mandal" element={<SahkaryaPageV2 />} />
       <Route path="/karyakari" element={<Navigate to="/v2/sahkarya" replace />} />
       <Route path="/contact" element={<ContactPageV2 />} />
       <Route path="/gallery" element={<GalleryPageV2 />} />
       <Route path="/audio" element={<GalleryPageV2 />} />
-      <Route path="/donate" element={<DonatePageV2 />} />
+      <Route path="/donate" element={<Navigate to="/register" replace />} />
       <Route path="/register/saibaba" element={<RegistrationPage isSaiBaba={true} />} />
       <Route path="/saibaba" element={<RegistrationPage isSaiBaba={true} />} />
       <Route path="/om" element={<RegistrationPage isSaiBaba={true} />} />

@@ -14,7 +14,7 @@ const en = {
     contact: "Contact Us",
     sahkarya: "Sahkarya Mandal",
     karyakari: "Karyakari Mandal",
-    donate: "Donate Us",
+    donate: "Registration",
     language: "Language"
   },
   home: {

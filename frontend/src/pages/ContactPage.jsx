@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import React from 'react';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
+import PolicyNavTabs from '../components/PolicyNavTabs';
 import { MapPin, PhoneCall, Mail, Clock, Send, ShieldCheck } from 'lucide-react';
 
 const ContactPage = () => {
@@ -22,13 +23,14 @@ const ContactPage = () => {
       <Navbar />
       
       {/* Editorial Header */}
-      <div className="pt-24 pb-16 container mx-auto px-6 max-w-4xl text-center">
-        <span className="text-amber-700 font-bold tracking-widest uppercase text-xs mb-6 block">We Are Here For You</span>
-        <h1 className="text-5xl md:text-7xl font-bold font-serif text-stone-900 mb-8 leading-[1.1]">
-          Let us hear from <span className="italic text-stone-500 font-light">you.</span>
+      <div className="pt-16 pb-10 container mx-auto px-6 max-w-4xl text-center">
+        <PolicyNavTabs />
+        <span className="text-amber-700 font-bold tracking-widest uppercase text-xs mb-4 block">Official Institutional Contact</span>
+        <h1 className="text-4xl md:text-6xl font-bold font-serif text-stone-900 mb-6 leading-[1.1]">
+          Contact Us & Grievance Redressal
         </h1>
-        <p className="text-lg md:text-xl text-stone-600 font-light max-w-2xl mx-auto leading-relaxed">
-          Whether you have a question about the upcoming Padayatra, wish to volunteer your time, or want to make a donation, our doors and hearts are always open.
+        <p className="text-base md:text-lg text-stone-600 font-light max-w-2xl mx-auto leading-relaxed">
+          Whether you have a question about the upcoming Annual Shirdi Padayatra, need help with online registration, or require grievance assistance, our doors and helplines are always open.
         </p>
       </div>
 
@@ -168,8 +170,8 @@ const ContactPage = () => {
                   <select className="w-full px-0 py-3 bg-transparent border-0 border-b border-stone-200 focus:ring-0 focus:border-orange-500 transition-colors text-stone-800 font-light">
                     <option>General Inquiry</option>
                     <option>Padayatra Registration Details</option>
-                    <option>Donation Information</option>
-                    <option>Volunteering</option>
+                    <option>Online Payment & Receipt Assistance</option>
+                    <option>Volunteering & Seva</option>
                   </select>
                 </div>
                 

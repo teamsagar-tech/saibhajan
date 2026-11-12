@@ -106,11 +106,10 @@ const ImageSlider = () => {
             पदयात्रा नोंदणी
           </Link>
           <Link
-            to="/v2/donate"
+            to="/terms"
             className="px-6 py-2.5 rounded-full bg-amber-400/90 hover:bg-amber-300 text-stone-950 font-serif font-bold text-xs md:text-sm tracking-wide shadow-lg transition-all hover:scale-102 inline-flex items-center gap-1.5 cursor-pointer"
           >
-            <Heart size={14} className="fill-red-700 text-red-700" />
-            <span>दान करा (Seva)</span>
+            <span>नियम व अटी (Terms)</span>
           </Link>
         </div>
       </div>

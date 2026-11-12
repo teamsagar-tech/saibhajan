@@ -262,25 +262,24 @@ const AboutPageV2 = () => {
           </div>
         </section>
 
-        {/* Donate Us Section (As specified in PDF Page 3 & 24) */}
+        {/* Padayatra Registration CTA Section */}
         <section className="bg-gradient-to-r from-orange-600 to-amber-600 text-white rounded-[2.5rem] p-8 md:p-12 text-center shadow-lg">
           <div className="max-w-2xl mx-auto space-y-4">
             <span className="text-xs uppercase font-bold tracking-widest bg-white/20 px-3.5 py-1 rounded-full inline-block">
-              Support Our Future Goals
+              Annual Pilgrimage Registration • २३ ते ३१ डिसेंबर
             </span>
             <h3 className="text-3xl md:text-4xl font-serif font-bold">
-              Join Hands in Divine Service
+              Join the Annual Shirdi Padayatra 2026
             </h3>
             <p className="text-orange-100 font-light text-sm md:text-base leading-relaxed">
-              Whether by supporting an underprivileged student, donating grains for the Sai Bhandara, or aiding our upcoming Cardiac Ambulance initiative—your generosity transforms lives.
+              Be a part of the sacred 9-day foot pilgrimage from Bhandup to Shirdi. Devotees can now register online and pay their participation fee conveniently through this official digital portal.
             </p>
             <div className="pt-2">
               <Link 
-                to="/v2/donate"
-                className="inline-flex items-center gap-2 px-8 py-3.5 rounded-full bg-white text-orange-700 hover:bg-orange-50 font-bold text-sm tracking-wide shadow-md transition-all"
+                to="/register"
+                className="inline-flex items-center gap-2 px-8 py-3.5 rounded-full bg-white text-orange-700 hover:bg-orange-50 font-bold text-sm tracking-wide shadow-md transition-all cursor-pointer"
               >
-                <Heart size={16} className="fill-red-600 text-red-600" />
-                <span>Donate Us / दान करा</span>
+                <span>पदयात्रा नोंदणी करा / Register Online</span>
               </Link>
             </div>
           </div>

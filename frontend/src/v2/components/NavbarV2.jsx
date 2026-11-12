@@ -270,15 +270,14 @@ const NavbarV2 = () => {
               </Link>
             </li>
 
-            {/* Donate Us */}
+            {/* Padayatra Registration */}
             <li>
               <Link 
-                to="/v2/donate" 
+                to="/register" 
                 onClick={closeMenu} 
                 className="inline-flex items-center justify-center gap-1.5 px-4 py-1.5 rounded-full bg-amber-400 text-stone-950 font-bold hover:bg-amber-300 hover:shadow-md transition-all text-xs md:text-sm tracking-wide shadow-sm"
               >
-                <Heart size={14} className="fill-red-600 text-red-600" />
-                <span>{t('nav.donate', 'Donate Us')}</span>
+                <span>{currentLang.startsWith('mr') ? 'पदयात्रा नोंदणी' : currentLang.startsWith('hi') ? 'पदयात्रा पंजीकरण' : 'Padayatra Registration'}</span>
               </Link>
             </li>
           </ul>

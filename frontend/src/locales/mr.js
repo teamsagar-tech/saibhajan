@@ -14,7 +14,7 @@ const mr = {
     contact: "संपर्क",
     sahkarya: "सहकार्य मंडळ",
     karyakari: "कार्यकारी मंडळ",
-    donate: "दान करा",
+    donate: "पदयात्रा नोंदणी",
     language: "भाषा"
   },
   home: {

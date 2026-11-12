@@ -771,15 +771,15 @@ export default function PaymentPage() {
                 </Link>
 
                 <Link
-                  to="/donate"
-                  className="p-4 rounded-2xl border border-orange-200 hover:border-orange-400 bg-orange-50/50 hover:bg-orange-50 transition flex items-center justify-between group"
+                  to="/terms"
+                  className="p-4 rounded-2xl border border-stone-200 hover:border-orange-400 bg-stone-50 hover:bg-orange-50 transition flex items-center justify-between group"
                 >
                   <div>
                     <span className="font-bold text-stone-900 block text-sm group-hover:text-orange-600">
-                      Online Seva Donation Form
+                      Registration Terms & Policies
                     </span>
                     <span className="text-xs text-stone-500">
-                      ऑनलाइन देणगी व अन्नदान अर्ज
+                      पदयात्रा नोंदणी नियमावली व अटी
                     </span>
                   </div>
                   <ArrowRight size={18} className="text-orange-600 transition-transform group-hover:translate-x-1" />

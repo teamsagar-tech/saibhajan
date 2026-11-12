@@ -14,7 +14,7 @@ import PadyatriFormView from './pages/PadyatriFormView';
 import AttendanceScannerPage from './pages/AttendanceScannerPage';
 import KitScannerPage from './pages/KitScannerPage';
 import IDCardStudioPage from './pages/IDCardStudioPage';
-import DonatePageV2 from './v2/pages/DonatePageV2';
+import ShippingPolicyPage from './pages/ShippingPolicyPage';
 import TermsPageV2 from './v2/pages/TermsPageV2';
 import PrivacyPageV2 from './v2/pages/PrivacyPageV2';
 import CancellationPageV2 from './v2/pages/CancellationPageV2';
@@ -37,11 +37,14 @@ function App() {
         <Route path="/om" element={<RegistrationPage isSaiBaba={true} />} />
         <Route path="/register/om" element={<RegistrationPage isSaiBaba={true} />} />
         <Route path="/saibaba-registration" element={<RegistrationPage isSaiBaba={true} />} />
-        <Route path="/donate" element={<DonatePageV2 />} />
+        <Route path="/donate" element={<Navigate to="/register" replace />} />
         <Route path="/terms" element={<TermsPageV2 />} />
         <Route path="/privacy" element={<PrivacyPageV2 />} />
         <Route path="/cancellation" element={<CancellationPageV2 />} />
         <Route path="/refund" element={<CancellationPageV2 />} />
+        <Route path="/shipping" element={<ShippingPolicyPage />} />
+        <Route path="/delivery" element={<ShippingPolicyPage />} />
+        <Route path="/fulfillment" element={<ShippingPolicyPage />} />
         <Route path="/payment" element={<PaymentPage />} />
         <Route path="/admin/login" element={<AdminLogin />} />
         <Route path="/admin/dashboard" element={<Navigate to="/admin/dashboard/overview" replace />} />

@@ -1,73 +1,76 @@
 import React, { useState } from 'react';
 import useSEO from '../../hooks/useSEO';
-import NavbarV2 from '../components/NavbarV2';
-import FooterV2 from '../components/FooterV2';
+import Navbar from '../../components/Navbar';
+import Footer from '../../components/Footer';
+import PolicyNavTabs from '../../components/PolicyNavTabs';
 import { useTranslation } from 'react-i18next';
 import { ShieldCheck, Lock } from 'lucide-react';
 
 const PrivacyPageV2 = () => {
   const { i18n } = useTranslation();
-  useSEO('Privacy Policy', 'Privacy Policy of Shri Sai Bhajan Sanskrutik Mandal regarding pilgrim data protection, medical details, and donations.');
+  useSEO('Privacy Policy', 'Official Privacy Policy of Shri Sai Bhajan Sanskrutik Mandal regarding devotee data protection, medical details, and Padayatra registration security.');
   const initialLang = (i18n.language && i18n.language.startsWith('mr')) ? 'mr' : (i18n.language && i18n.language.startsWith('hi')) ? 'hi' : 'en';
   const [activeTab, setActiveTab] = useState(initialLang);
 
   const content = {
     en: {
       title: "Privacy Policy",
-      subtitle: "How we collect, protect, and respect devotee data",
-      intro: "Shri Sai Bhajan Sanskrutik Mandal is committed to protecting the privacy and personal information of all devotees, pilgrims, donors, and volunteers. This Privacy Policy outlines our data handling practices:",
+      subtitle: "Official guidelines on devotee personal data protection and secure online registration handling",
+      badge: "Devotee Trust & Data Safety",
+      intro: "Shri Sai Bhajan Sanskrutik Mandal (Regd. Public Trust No. 960/1999 G.B.B.S.D. & Charity F-22670) is committed to safeguarding the privacy and personal details of all devotees and pilgrims registering for the Annual Shirdi Padayatra (December 23rd to 31st). This Privacy Policy explains our data collection and protection practices:",
       items: [
         {
-          heading: "1. Information We Collect",
-          text: "When registering for the annual Padyatra, booking bus return travel, or contributing donations, we may collect personal details such as full name, contact number, postal address, blood group, emergency contact person, age, and passport/ID photograph."
+          heading: "1. Information We Collect for Pilgrimage Registration",
+          text: "When registering online as a participating member for the annual foot pilgrimage, we collect essential personal information including full name, WhatsApp mobile number, residential address, age, blood group, emergency contact person and relation, and Aadhaar card number."
         },
         {
-          heading: "2. Purpose of Data Collection",
-          text: "Collected information is used exclusively for printing official Padyatri ID Cards, generating QR-coded attendance logs, medical emergency readiness along the 240 km highway, logistics coordination, and issuing donation receipts."
+          heading: "2. Purpose and Utilization of Collected Data",
+          text: "Collected information is used strictly and exclusively for generating official laminated Devotee ID Badges with secure QR codes, facilitating roll-call attendance logs, ensuring on-route highway safety, providing immediate medical assistance in case of health issues during the 220+ km walk, and issuing digital registration passes and receipts."
         },
         {
-          heading: "3. Medical Information Sensitivity",
-          text: "Devotee medical details and emergency contact contacts are accessed solely by authorized on-duty medical personnel and volunteers in case of dehydration, injury, or illness during the journey."
+          heading: "3. Sensitivity & Confidentiality of Medical Information",
+          text: "Blood group and emergency contact information are accessed solely by authorized on-duty doctors and volunteer medical first-responders traveling in the mobile ambulance units accompanying the pilgrimage procession."
         },
         {
-          heading: "4. No Sale or Commercial Sharing",
-          text: "The Mandal does not sell, rent, or commercialize devotee data to any private advertising agencies or external third parties under any circumstances."
+          heading: "4. Strict Prohibition of Commercial Data Sharing or Sale",
+          text: "The Mandal does not sell, rent, monetize, or disclose devotee personal data to any external advertising agencies, commercial marketing platforms, or third-party organizations under any circumstances."
         },
         {
-          heading: "5. Data Security",
-          text: "Digital registration records and devotee photos are stored securely using modern encryption, restricted admin access, and authenticated server controls."
+          heading: "5. Digital Security & Payment Gateway Isolation",
+          text: "All online registration fee transactions are processed through encrypted banking tunnels powered by ICICI Bank Payment Gateway. Our web servers do not capture, record, or store any sensitive banking credentials, card numbers, or UPI PINs. All registration data is maintained on authenticated, SSL-secured cloud infrastructure."
         },
         {
-          heading: "6. Photographic Content",
-          text: "Photographs taken during open public processions and Bhandara seva are used solely for Mandal archives, official websites, and religious commemoration."
+          heading: "6. Photographic Records & Community Commemoration",
+          text: "Photographs and video footage captured during the public pilgrimage processions, Aartis, and community meals are used solely for the Mandal's devotional archives, official website, and non-commercial community commemoration."
         }
       ],
       closing: "For any privacy concerns or official communication, please reach out to: SHRI SAIBHAJAN SANSKRITIK MANDAL, Registered Address: 26 AADARSH CO OP HSG SOC, S ROAD, BHANDUP WEST, MUMBAI, MAHARASHTRA, 400078. Mobile: +91 98699 83860 | Email: info@shreesaibhajan.org | PAN: AAGTS3159L."
     },
     mr: {
       title: "गोपनीयता धोरण (Privacy Policy)",
-      subtitle: "श्री साईभजन सांस्कृतिक मंडळ - भाविकांच्या वैयक्तिक माहितीचे संरक्षण",
-      intro: "श्री साईभजन सांस्कृतिक मंडळ सर्व पदयात्री, भाविक, देणगीदार आणि स्वयंसेवकांच्या वैयक्तिक माहितीच्या गोपनीयतेचा पूर्ण आदर करते. मंडळाचे गोपनीयता धोरण खालीलप्रमाणे आहे:",
+      subtitle: "श्री साईभजन सांस्कृतिक मंडळ (भांडुप) - पदयात्री भाविकांच्या वैयक्तिक माहितीचे संरक्षण धोरण",
+      badge: "Devotee Trust & Data Safety",
+      intro: "श्री साईभजन सांस्कृतिक मंडळ, भांडुप (प.), मुंबई (रजि.क्रं. ९६०/१९९९ जी.बी.बी.एस.डी. व धर्मदाय विश्वस्त क्र. एफ २२६७०) वार्षिक शिर्डी पालखी पदयात्रेसाठी नोंदणी करणाऱ्या सर्व पदयात्री भाविकांच्या वैयक्तिक माहितीच्या गोपनीयतेचा व सुरक्षिततेचा पूर्ण आदर करते. मंडळाचे गोपनीयता धोरण खालीलप्रमाणे आहे:",
       items: [
         {
-          heading: "१. संकलित केली जाणारी माहिती",
-          text: "पदयात्रा नोंदणी, बस आरक्षण अथवा देणगीच्या वेळी आम्ही भाविकांचे पूर्ण नाव, संपर्क क्रमांक, पत्ता, रक्तगट, आपत्कालीन संपर्क व्यक्ती आणि ओळखपत्रासाठी छायाचित्र गोळा करतो."
+          heading: "१. पदयात्रा नोंदणीसाठी संकलित केली जाणारी माहिती",
+          text: "संकेतस्थळावरून पदयात्रा नोंदणी करताना पदयात्रींचे संपूर्ण नाव, चालू व्हॉट्सॲप मोबाईल नंबर, संपूर्ण पत्ता, वय, रक्तगट, आपत्कालीन संपर्क व्यक्ती व नाते आणि आधार कार्ड क्रमांक ही आवश्यक माहिती संकलित केली जाते."
         },
         {
-          heading: "२. माहितीचा विनियोग",
-          text: "गोळा केलेली माहिती केवळ अधिकृत पदयात्री ओळखपत्र (ID Card) तयार करण्यासाठी, क्यूआर कोड हजेरीसाठी, महामार्गावरील वैद्यकीय सुरक्षेसाठी आणि देणगी पावतीसाठी वापरली जाते."
+          heading: "२. माहितीचा विनियोग व उद्देश",
+          text: "गोळा केलेली माहिती केवळ अधिकृत लॅमिनेटेड पदयात्री ओळखपत्र (ID Card) तयार करण्यासाठी, क्यूआर कोड हजेरीसाठी, महामार्गावरील वैद्यकीय सुरक्षेसाठी आणि अधिकृत डिजिटल पावती व पास देण्यासाठी वापरली जाते."
         },
         {
           heading: "३. वैद्यकीय माहितीची गोपनीयता",
-          text: "रक्तगट व आपत्कालीन संपर्क ही माहिती पदयात्रेदरम्यान उद्भवणाऱ्या कोणत्याही वैद्यकीय गरजेच्या वेळी मदत व्हावी या हेतूनेच वैद्यकीय पथकासाठी वापरली जाते."
+          text: "रक्तगट व आपत्कालीन संपर्क ही माहिती पदयात्रेदरम्यान उद्भवणाऱ्या कोणत्याही वैद्यकीय गरजेच्या वेळी मदत व्हावी या हेतूनेच सोबत असणाऱ्या अधिकृत वैद्यकीय पथकासाठी गोपनीयरीत्या वापरली जाते."
         },
         {
-          heading: "४. माहितीची विक्री अथवा गैरवापर नाही",
-          text: "मंडळ भाविकांची कोणतीही माहिती कोणत्याही जाहिरातदार कंपनीला किंवा बाह्य त्रयस्थ व्यक्तीला विकत नाही अथवा व्यावसायिक फायद्यासाठी देत नाही."
+          heading: "४. माहितीची विक्री अथवा व्यावसायिक गैरवापर नाही",
+          text: "मंडळ भाविकांची कोणतीही वैयक्तिक माहिती कोणत्याही जाहिरातदार कंपनीला किंवा बाह्य त्रयस्थ संस्थेला विकत नाही अथवा व्यावसायिक फायद्यासाठी कधीही देत नाही."
         },
         {
-          heading: "५. डिजिटल सुरक्षा",
-          text: "सर्व ऑनलाईन नोंदी सुरक्षित सर्व्हरवर आणि अधिकृत प्रशासकीय नियंत्रणाखाली ठेवल्या जातात."
+          heading: "५. डिजिटल सुरक्षा व बँकिंग गोपनीयता",
+          text: "सर्व ऑनलाइन नोंदणी व्यवहार आयसीआयसीआय बँक (ICICI Bank) पेमेंट गेटवेच्या सुरक्षित एन्क्रिप्टेड प्रणालीमार्फत होतात. मंडळाच्या सर्व्हरवर कोणत्याही बँकेचा पिन अथवा पासवर्ड साठवला जात नाही. सर्व डेटा SSL सुरक्षित सर्व्हरवर ठेवला जातो."
         },
         {
           heading: "६. सार्वजनिक कार्यक्रमांचे छायांकन",
@@ -78,32 +81,33 @@ const PrivacyPageV2 = () => {
     },
     hi: {
       title: "गोपनीयता नीति (Privacy Policy)",
-      subtitle: "श्री साईभजन सांस्कृतिक मंडल - भक्तों की व्यक्तिगत जानकारी की सुरक्षा",
-      intro: "श्री साईभजन सांस्कृतिक मंडल सभी भक्तों, पदयात्रियों और सेवाभावी जनों की व्यक्तिगत जानकारी की गोपनीयता की रक्षा के प्रति पूर्णतः प्रतिबद्ध है:",
+      subtitle: "श्री साईभजन सांस्कृतिक मंडल (भांडुप) - पदयात्री व्यक्तिगत डेटा सुरक्षा नीति",
+      badge: "Devotee Trust & Data Safety",
+      intro: "श्री साईभजन सांस्कृतिक मंडल (भांडुप) वार्षिक शिर्डी पदयात्रा में भाग लेने वाले सभी पदयात्री भक्तों की व्यक्तिगत जानकारी की सुरक्षा एवं गोपनीयता के प्रति पूर्णतः वचनबद्ध है:",
       items: [
         {
-          heading: "१. एकत्रित की जाने वाली जानकारी",
-          text: "पदयात्रा पंजीकरण, बस आरक्षण अथवा सहयोग के समय पदयात्री का नाम, मोबाइल नंबर, पता, रक्त समूह एवं फोटो प्राप्त किया जाता है।"
+          heading: "१. पंजीकरण हेतु एकत्रित की जाने वाली जानकारी",
+          text: "ऑनलाइन पदयात्रा पंजीकरण के समय पदयात्री का पूरा नाम, व्हाट्सएप नंबर, पता, रक्त समूह, आधार नंबर और आपातकालीन संपर्क विवरण सुरक्षित रूप से लिया जाता है।"
         },
         {
           heading: "२. जानकारी का उपयोग",
-          text: "यह जानकारी केवल आधिकारिक पदयात्री परिचय पत्र (ID Card), आपातकालीन चिकित्सा सुरक्षा एवं रसीद निर्गमन हेतु उपयोग की जाती है।"
+          text: "यह जानकारी केवल आधिकारिक पदयात्री परिचय पत्र (ID Card), मार्ग में सुरक्षा, प्राथमिक चिकित्सा और डिजिटल पास प्रदान करने हेतु उपयोग की जाती है।"
         },
         {
-          heading: "३. चिकित्सा विवरण की सुरक्षा",
-          text: "रक्त समूह एवं आपातकालीन नंबर केवल यात्रा के दौरान आवश्यकता पड़ने पर प्राथमिक उपचार दल द्वारा ही देखे जाते हैं।"
+          heading: "३. चिकित्सा विवरण की संवेदनशीलता",
+          text: "रक्त समूह एवं आपातकालीन संपर्क नंबर केवल यात्रा के दौरान आवश्यकता पड़ने पर अधिकृत प्राथमिक चिकित्सा दल द्वारा ही उपयोग किए जाते हैं।"
         },
         {
           heading: "४. व्यावसायिक उपयोग का निषेध",
-          text: "मंडल द्वारा किसी भी भक्त की निजी जानकारी किसी भी व्यावसायिक कंपनी अथवा विज्ञापनदाताओं को नहीं दी जाती।"
+          text: "मंडल द्वारा किसी भी भक्त की निजी जानकारी किसी भी बाहरी विज्ञापन कंपनी या एजेंसी को व्यावसायिक उद्देश्य हेतु नहीं दी जाती।"
         },
         {
-          heading: "५. डेटा सुरक्षा",
-          text: "डिजिटल पंजीकरण का समस्त डेटा सुरक्षित सर्वर पर आधुनिक सुरक्षा उपायों के साथ संरक्षित रहता है।"
+          heading: "५. डिजिटल भुगतान सुरक्षा",
+          text: "ऑनलाइन पंजीकरण शुल्क सुरक्षित आईसीआईसीआई बैंक पेमेंट गेटवे के माध्यम से लिया जाता है। किसी भी प्रकार का बैंक पासवर्ड अथवा यूपीआई पिन हमारे पास सुरक्षित नहीं किया जाता।"
         },
         {
-          heading: "६. मीडिया कवरेज",
-          text: "सार्वजनिक यात्रा एवं भंडारे के छायाचित्र केवल आध्यात्मिक अभिलेख एवं मंडल के प्रकाशनों हेतु उपयोग किए जाते हैं।"
+          heading: "६. मीडिया एवं छायांकन",
+          text: "सार्वजनिक यात्रा एवं कार्यक्रमों के छायाचित्र केवल आध्यात्मिक अभिलेख एवं मंडल के प्रकाशनों हेतु उपयोग किए जाते हैं।"
         }
       ],
       closing: "किसी भी सुझाव, विवरण सुधार अथवा आधिकारिक संपर्क हेतु: श्री साईभजन सांस्कृतिक मंडल (SHRI SAIBHAJAN SANSKRITIK MANDAL), २६, आदर्श सहकार सोसायटी, गणेश नगर, गणेश पथ, भांडुप (प.), मुंबई - ४०० ०७८, भारत. मोबाइल: +91 98699 83860 | ईमेल: info@shreesaibhajan.org | पैन (PAN): AAGTS3159L."
@@ -114,9 +118,12 @@ const PrivacyPageV2 = () => {
 
   return (
     <div className="font-sans min-h-screen bg-[#FDFBF7] flex flex-col text-stone-800">
-      <NavbarV2 />
+      <Navbar />
 
-      <main className="container mx-auto px-4 md:px-6 py-12 md:py-20 max-w-4xl flex-grow space-y-10">
+      <main className="container mx-auto px-4 md:px-6 py-10 md:py-16 max-w-4xl flex-grow space-y-8">
+        {/* Mandatory Policy Nav Tabs */}
+        <PolicyNavTabs />
+
         {/* Header with Language Tabs */}
         <div className="text-center space-y-4">
           <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-orange-100 text-orange-800 text-xs font-bold uppercase tracking-wider">
@@ -124,18 +131,18 @@ const PrivacyPageV2 = () => {
             <span>Devotee Trust & Data Safety</span>
           </div>
 
-          <h1 className="text-4xl md:text-5xl font-serif text-stone-900">
+          <h1 className="text-3xl md:text-5xl font-serif text-stone-900 leading-tight">
             {curr.title}
           </h1>
-          <p className="text-stone-600 font-light text-sm md:text-base">
+          <p className="text-stone-600 font-light text-sm md:text-base max-w-2xl mx-auto">
             {curr.subtitle}
           </p>
 
           {/* Language Switcher Tabs */}
-          <div className="flex justify-center gap-2 pt-4">
+          <div className="flex justify-center gap-2 pt-2">
             <button
               onClick={() => setActiveTab('en')}
-              className={`px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-all ${
+              className={`px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-all cursor-pointer ${
                 activeTab === 'en' ? 'bg-orange-600 text-white shadow-md' : 'bg-white border border-stone-200 text-stone-600 hover:bg-stone-50'
               }`}
             >
@@ -143,7 +150,7 @@ const PrivacyPageV2 = () => {
             </button>
             <button
               onClick={() => setActiveTab('mr')}
-              className={`px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-all ${
+              className={`px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-all cursor-pointer ${
                 activeTab === 'mr' ? 'bg-orange-600 text-white shadow-md' : 'bg-white border border-stone-200 text-stone-600 hover:bg-stone-50'
               }`}
             >
@@ -151,7 +158,7 @@ const PrivacyPageV2 = () => {
             </button>
             <button
               onClick={() => setActiveTab('hi')}
-              className={`px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-all ${
+              className={`px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-all cursor-pointer ${
                 activeTab === 'hi' ? 'bg-orange-600 text-white shadow-md' : 'bg-white border border-stone-200 text-stone-600 hover:bg-stone-50'
               }`}
             >
@@ -185,7 +192,7 @@ const PrivacyPageV2 = () => {
         </div>
       </main>
 
-      <FooterV2 />
+      <Footer />
     </div>
   );
 };

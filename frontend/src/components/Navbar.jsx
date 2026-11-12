@@ -1,42 +1,169 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Globe, Smartphone } from 'lucide-react';
+import { Phone, Mail, FileText, ChevronDown, UserCheck } from 'lucide-react';
 
 const Navbar = () => {
-  return (
-    <>
-      {/* Top Bar */}
-      <div className="bg-white border-b border-orange-200 text-sm py-2 px-4 flex justify-between items-center text-gray-700">
-        {/* Removed left section */}
-        {/* Logo and Mandal Title */}
-        <Link to="/" className="flex-1 text-center flex items-center justify-center gap-3 hover:opacity-95 transition-opacity">
-          <img src="/shri_saibhajan_logo.png" alt="श्री साईभजन" className="h-12 md:h-15 w-auto object-contain" />
-          <h1 className="text-lg md:text-2xl font-black text-orange-600 tracking-wide">
-            सांस्कृतिक मंडळ, भांडुप
-          </h1>
-        </Link>
+  const [policiesOpen, setPoliciesOpen] = useState(false);
 
-        <div className="flex items-center gap-4 mr-4">
-           <Link to="/register" className="flex items-center gap-2 bg-orange-600 hover:bg-orange-700 text-white px-4 py-1.5 rounded-full font-medium transition-colors shadow-sm">
-            <span className="hidden md:inline">Padayatra</span> Registration
-          </Link>
+  return (
+    <header className="sticky top-0 z-50 shadow-md">
+      {/* Top Announcement & Institutional Compliance Bar */}
+      <div className="bg-[#FFF7ED] border-b border-orange-200 text-xs py-1.5 px-4 text-stone-700">
+        <div className="container mx-auto flex flex-wrap justify-between items-center gap-2">
+          <div className="flex items-center gap-3">
+            <span className="font-bold text-orange-900 bg-orange-200/80 px-2 py-0.5 rounded-full text-[11px]">
+              🚩 वार्षिक पदयात्रा २०२६
+            </span>
+            <span className="hidden md:inline font-medium text-stone-800">
+              श्री साईबाबा पालखी पदयात्रा (२३ डिसेंबर ते ३१ डिसेंबर) • अधिकृत सभासद व पदयात्री ऑनलाइन नोंदणी सुरू
+            </span>
+          </div>
+
+          <div className="flex items-center gap-4 text-[11px]">
+            <a 
+              href="tel:+919869983860" 
+              className="flex items-center gap-1 text-stone-700 hover:text-orange-700 font-semibold transition-colors"
+            >
+              <Phone size={12} className="text-orange-600" />
+              <span>+91 98699 83860</span>
+            </a>
+            <a 
+              href="mailto:info@shreesaibhajan.org" 
+              className="hidden sm:flex items-center gap-1 text-stone-700 hover:text-orange-700 font-semibold transition-colors"
+            >
+              <Mail size={12} className="text-orange-600" />
+              <span>info@shreesaibhajan.org</span>
+            </a>
+            <Link 
+              to="/terms" 
+              className="text-orange-800 underline font-bold hover:text-orange-950"
+            >
+              Policies / नियमावली
+            </Link>
+          </div>
         </div>
       </div>
 
-      {/* Main Navigation */}
-      <nav className="bg-orange-600 text-white shadow-md sticky top-0 z-50">
+      {/* Main Branding Section */}
+      <div className="bg-white border-b border-orange-100 py-3 px-4">
+        <div className="container mx-auto flex flex-wrap justify-between items-center gap-4">
+          {/* Logo and Trust Title */}
+          <Link to="/" className="flex items-center gap-3 hover:opacity-95 transition-opacity">
+            <img 
+              src="/shri_saibhajan_logo.png" 
+              alt="श्री साईभजन" 
+              className="h-12 md:h-14 w-auto object-contain shrink-0" 
+            />
+            <div>
+              <h1 className="text-base sm:text-xl md:text-2xl font-black text-[#e3000f] tracking-wide leading-tight">
+                श्री साईभजन सांस्कृतिक मंडळ (भांडुप)
+              </h1>
+              <p className="text-[10px] sm:text-xs text-stone-600 font-medium leading-tight">
+                (रजि.क्रं. ९६०/१९९९ जी.बी.बी.एस.डी. • धर्मदाय विश्वस्त क्र. एफ २२६७०) • पॅन: <span className="font-mono font-bold text-stone-900">AAGTS3159L</span>
+              </p>
+            </div>
+          </Link>
+
+          {/* Primary Call to Action: Online Registration */}
+          <div className="flex items-center gap-3">
+            <Link 
+              to="/register" 
+              className="inline-flex items-center gap-2 bg-[#e3000f] hover:bg-red-700 active:bg-red-800 text-white px-5 py-2.5 rounded-full font-bold text-xs sm:text-sm transition-all shadow-md hover:shadow-lg cursor-pointer"
+            >
+              <UserCheck size={16} />
+              <span>पदयात्रा ऑनलाइन नोंदणी (Register Online)</span>
+            </Link>
+          </div>
+        </div>
+      </div>
+
+      {/* Main Navigation Bar */}
+      <nav className="bg-[#b31412] text-white">
         <div className="container mx-auto px-4">
-          <ul className="flex flex-wrap justify-center space-x-1 md:space-x-8 text-sm md:text-base py-3">
-            <li><Link to="/" className="px-3 py-2 rounded-md hover:bg-orange-700 transition-colors">Home</Link></li>
-            <li><Link to="/about" className="px-3 py-2 rounded-md hover:bg-orange-700 transition-colors">About Us</Link></li>
-            <li><Link to="/activities" className="px-3 py-2 rounded-md hover:bg-orange-700 transition-colors">Activities</Link></li>
-            <li><Link to="/register" className="px-3 py-2 rounded-md hover:bg-orange-700 transition-colors">Padayatra</Link></li>
-            <li><Link to="/gallery" className="px-3 py-2 rounded-md hover:bg-orange-700 transition-colors">Gallery</Link></li>
-            <li><Link to="/contact" className="px-3 py-2 rounded-md hover:bg-orange-700 transition-colors">Contact Us</Link></li>
+          <ul className="flex flex-wrap justify-center items-center space-x-1 sm:space-x-4 md:space-x-6 text-xs sm:text-sm font-semibold py-2">
+            <li>
+              <Link to="/" className="px-3 py-1.5 rounded-lg hover:bg-red-800 transition-colors">
+                Home
+              </Link>
+            </li>
+            <li>
+              <Link to="/about" className="px-3 py-1.5 rounded-lg hover:bg-red-800 transition-colors">
+                About Us (आमच्याबद्दल)
+              </Link>
+            </li>
+            <li>
+              <Link to="/activities" className="px-3 py-1.5 rounded-lg hover:bg-red-800 transition-colors">
+                Activities & Yatra
+              </Link>
+            </li>
+            <li>
+              <Link 
+                to="/register" 
+                className="px-3 py-1.5 rounded-lg bg-amber-400 text-stone-950 font-bold hover:bg-amber-300 transition-colors shadow-xs"
+              >
+                Padayatra Registration (नोंदणी)
+              </Link>
+            </li>
+            
+            {/* Policies Dropdown / Direct Link */}
+            <li className="relative group">
+              <button
+                type="button"
+                onClick={() => setPoliciesOpen(!policiesOpen)}
+                className="px-3 py-1.5 rounded-lg hover:bg-red-800 transition-colors flex items-center gap-1 cursor-pointer"
+              >
+                <FileText size={13} />
+                <span>Mandatory Policies</span>
+                <ChevronDown size={12} />
+              </button>
+
+              {/* Dropdown Menu */}
+              <div className="absolute top-full left-0 mt-1 w-64 bg-white text-stone-800 rounded-xl shadow-2xl border border-stone-200 py-2 hidden group-hover:block hover:block z-50">
+                <Link 
+                  to="/terms" 
+                  className="block px-4 py-2 hover:bg-orange-50 text-xs font-bold text-stone-800 hover:text-orange-700 border-b border-stone-100"
+                >
+                  <div>Terms & Conditions</div>
+                  <div className="text-[10px] text-stone-500 font-normal">नियम आणि अटी</div>
+                </Link>
+                <Link 
+                  to="/privacy" 
+                  className="block px-4 py-2 hover:bg-orange-50 text-xs font-bold text-stone-800 hover:text-orange-700 border-b border-stone-100"
+                >
+                  <div>Privacy Policy</div>
+                  <div className="text-[10px] text-stone-500 font-normal">गोपनीयता धोरण</div>
+                </Link>
+                <Link 
+                  to="/cancellation" 
+                  className="block px-4 py-2 hover:bg-orange-50 text-xs font-bold text-stone-800 hover:text-orange-700 border-b border-stone-100"
+                >
+                  <div>Cancellation & Refund</div>
+                  <div className="text-[10px] text-stone-500 font-normal">रद्दीकरण व परतावा धोरण</div>
+                </Link>
+                <Link 
+                  to="/shipping" 
+                  className="block px-4 py-2 hover:bg-orange-50 text-xs font-bold text-stone-800 hover:text-orange-700"
+                >
+                  <div>Shipping & Fulfillment</div>
+                  <div className="text-[10px] text-stone-500 font-normal">सेवा वितरण व पूर्तता धोरण</div>
+                </Link>
+              </div>
+            </li>
+
+            <li>
+              <Link to="/gallery" className="px-3 py-1.5 rounded-lg hover:bg-red-800 transition-colors">
+                Gallery
+              </Link>
+            </li>
+            <li>
+              <Link to="/contact" className="px-3 py-1.5 rounded-lg hover:bg-red-800 transition-colors">
+                Contact Us (संपर्क)
+              </Link>
+            </li>
           </ul>
         </div>
       </nav>
-    </>
+    </header>
   );
 };
 

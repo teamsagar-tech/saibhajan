@@ -1,252 +1,298 @@
 import { useEffect, useState } from 'react';
 import React from 'react';
-import { ChevronRight } from 'lucide-react';
+import { ChevronRight, ShieldCheck, Calendar, MapPin, CheckCircle2, UserCheck, PackageCheck, PhoneCall, Award, FileText } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
 
 const HomePage = () => {
-  const [content, setContent] = useState(null);
-
   useEffect(() => {
-    document.title = "Home - Shri Sai Bhajan Sanskrutik Mandal";
-    fetch('/api/website/pages/home')
-      .then(res => res.json())
-      .then(data => {
-        if (data.success && data.data) {
-          setContent(data.data);
-        }
-      })
-      .catch(err => console.error("Error fetching home content", err));
+    document.title = "Shri Saibaba Shirdi Padayatra | Official Online Registration Portal";
   }, []);
 
   return (
     <div className="font-sans min-h-screen bg-[#FDFBF7] flex flex-col selection:bg-orange-200 text-stone-800">
       <Navbar />
 
-      {/* Hero Section: Editorial & Warm */}
-      <div className="relative w-full min-h-[85vh] flex flex-col justify-center items-center overflow-hidden">
+      {/* Top Prominent Notice Bar for Devotees & Compliance */}
+      <div className="bg-gradient-to-r from-orange-700 via-red-700 to-orange-700 text-white py-2.5 px-4 text-center text-xs md:text-sm font-semibold shadow-inner">
+        <div className="container mx-auto flex flex-wrap justify-center items-center gap-2">
+          <span className="bg-white/20 px-2.5 py-0.5 rounded-full text-xs uppercase tracking-wider font-bold">
+            अधिकृत सूचना / Official Notice
+          </span>
+          <span>
+            वार्षिक श्री साई पालखी पदयात्रा (२३ डिसेंबर ते ३१ डिसेंबर) • भाविकांसाठी अधिकृत ऑनलाइन सभासद नोंदणी व शुल्क भरणा पोर्टल
+          </span>
+        </div>
+      </div>
+
+      {/* Hero Section: Focused Specifically on Padayatra Online Registration */}
+      <div className="relative w-full min-h-[85vh] flex flex-col justify-center items-center overflow-hidden py-12 md:py-20">
         {/* Soft textured background */}
         <div className="absolute inset-0 bg-[#FDFBF7] z-0"></div>
-        <div className="absolute inset-0 opacity-40 bg-[url('https://www.transparenttextures.com/patterns/cream-paper.png')] mix-blend-overlay z-0"></div>
+        <div className="absolute inset-0 opacity-30 bg-[url('https://www.transparenttextures.com/patterns/cream-paper.png')] mix-blend-overlay z-0"></div>
         
-        {/* Floating image compositions */}
-        <div className="absolute top-1/2 -translate-y-1/2 left-[5%] md:left-[10%] w-[250px] md:w-[350px] h-[350px] md:h-[450px] rounded-[2rem] overflow-hidden shadow-2xl z-10 transform -rotate-3 opacity-90 hidden lg:block border-8 border-white">
-          <img src={content?.heroImage || "/hero_saibaba.jpg"} alt="Sai Baba" className="w-full h-full object-cover" />
-          <div className="absolute inset-0 bg-orange-900/10 mix-blend-multiply"></div>
+        {/* Decorative portraits */}
+        <div className="absolute top-1/2 -translate-y-1/2 left-[3%] xl:left-[8%] w-[220px] md:w-[280px] xl:w-[320px] h-[340px] md:h-[420px] rounded-3xl overflow-hidden shadow-2xl z-10 transform -rotate-3 opacity-95 hidden lg:block border-4 border-white">
+          <img src="/saibaba_color_portrait.jpg" alt="Shri Sai Baba" className="w-full h-full object-cover" />
+          <div className="absolute inset-0 bg-orange-950/15 mix-blend-multiply"></div>
         </div>
         
-        <div className="absolute top-1/2 -translate-y-1/2 right-[5%] md:right-[10%] w-[250px] md:w-[350px] h-[350px] md:h-[450px] rounded-[2rem] overflow-hidden shadow-2xl z-10 transform rotate-3 opacity-90 hidden lg:block border-8 border-white">
-          <img src="/darshan_view.jpg" alt="Live Darshan" className="w-full h-full object-cover" />
-          <div className="absolute inset-0 bg-amber-900/10 mix-blend-multiply"></div>
+        <div className="absolute top-1/2 -translate-y-1/2 right-[3%] xl:right-[8%] w-[220px] md:w-[280px] xl:w-[320px] h-[340px] md:h-[420px] rounded-3xl overflow-hidden shadow-2xl z-10 transform rotate-3 opacity-95 hidden lg:block border-4 border-white">
+          <img src="/darshan_view.jpg" alt="Padayatra Procession" className="w-full h-full object-cover" />
+          <div className="absolute inset-0 bg-red-950/15 mix-blend-multiply"></div>
         </div>
 
-        {/* Center Content */}
-        <div className="relative z-20 text-center px-6 max-w-4xl mx-auto flex flex-col items-center">
-          <div className="w-20 h-20 md:w-28 md:h-28 rounded-full bg-white shadow-xl flex items-center justify-center mb-8 border border-orange-100">
-            <span className="text-4xl md:text-6xl text-orange-600 font-serif">ॐ</span>
+        {/* Center Hero Content */}
+        <div className="relative z-20 text-center px-4 max-w-4xl mx-auto flex flex-col items-center">
+          
+          {/* Pilgrimage Trust Badge */}
+          <div className="inline-flex items-center gap-2 bg-orange-100 text-orange-900 border border-orange-200 px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider mb-6 shadow-xs">
+            <span className="w-2 h-2 rounded-full bg-orange-600 animate-pulse"></span>
+            <span>वार्षिक पदयात्रा सोहळा • २३ डिसेंबर ते ३१ डिसेंबर</span>
           </div>
-          <span className="text-orange-700 font-medium tracking-[0.2em] uppercase text-sm mb-6 block">
-            {content?.heroSubtitle || "Welcome to our family"}
-          </span>
-          <h1 className="text-5xl md:text-7xl lg:text-8xl font-bold font-serif text-stone-900 mb-8 leading-[1.1]">
-            {content?.heroTitle ? (
-              <span dangerouslySetInnerHTML={{ __html: content.heroTitle }}></span>
-            ) : (
-              <>Walk with us in <span className="italic text-orange-700 font-light">devotion.</span></>
-            )}
+
+          <h1 className="text-3xl sm:text-5xl md:text-6xl lg:text-7xl font-bold font-serif text-stone-900 mb-4 leading-[1.15]">
+            श्री साईबाबा पालखी पदयात्रा
+            <span className="block text-xl sm:text-3xl md:text-4xl text-[#e3000f] font-serif font-normal mt-2">
+              (भांडुप ते शिर्डी - ९ दिवसीय पावन पायी प्रवास)
+            </span>
           </h1>
-          <p className="text-lg md:text-xl text-stone-600 font-light mb-12 max-w-2xl mx-auto leading-relaxed">
-            Since 1999, Shri Sai Bhajan Sanskrutik Mandal has been a home for seekers, organizing the grand Shirdi Padayatra and serving the community with open hearts.
+
+          <p className="text-sm sm:text-base md:text-lg text-stone-700 font-medium mb-3 max-w-3xl mx-auto leading-relaxed">
+            अधिकृत ऑनलाइन सभासद नोंदणी व सहभाग पोर्टल • Official Online Registration & Membership Portal
           </p>
-          <div className="flex flex-col sm:flex-row gap-4 items-center justify-center">
-             <Link to="/register" className="px-10 py-4 bg-orange-700 hover:bg-orange-800 text-white rounded-full font-medium transition-all shadow-lg hover:shadow-xl hover:-translate-y-1">
-               Join the Padayatra 2026
-             </Link>
-             <Link to="/about" className="px-10 py-4 bg-white hover:bg-stone-50 text-stone-800 rounded-full font-medium transition-all border border-stone-200 shadow-sm">
-               Read our Story
-             </Link>
+
+          <p className="text-xs sm:text-sm text-stone-600 font-light mb-8 max-w-3xl mx-auto leading-relaxed text-justify sm:text-center">
+            श्री साईभजन सांस्कृतिक मंडळ (भांडुप) आयोजित वार्षिक शिर्डी पदयात्रेसाठी भाविकांना लांबचा प्रवास करून प्रत्यक्ष कार्यालयात न येता घरबसल्या सुलभ ऑनलाइन नोंदणी करता यावी यासाठी हे पोर्टल तयार करण्यात आले आहे. सर्व नोंदणीकृत पदयात्रींना सुरक्षित आयसीआयसीआय बँक (ICICI Bank) पेमेंट गेटवेमार्फत नोंदणी शुल्क भरून तात्काळ डिजिटल पास व पावती उपलब्ध होते.
+          </p>
+
+          {/* Action Buttons */}
+          <div className="flex flex-col sm:flex-row gap-3 items-center justify-center w-full max-w-md mb-8">
+            <Link 
+              to="/register" 
+              className="w-full sm:w-auto px-8 py-3.5 bg-[#e3000f] hover:bg-red-700 active:bg-red-800 text-white rounded-full font-bold text-sm md:text-base transition-all shadow-lg hover:shadow-xl hover:-translate-y-0.5 flex items-center justify-center gap-2 cursor-pointer"
+            >
+              <UserCheck size={18} />
+              <span>पदयात्रा नोंदणी करा (Register Now)</span>
+            </Link>
+
+            <Link 
+              to="/terms" 
+              className="w-full sm:w-auto px-6 py-3.5 bg-white hover:bg-orange-50 text-stone-800 rounded-full font-bold text-sm transition-all border border-stone-300 shadow-sm flex items-center justify-center gap-2"
+            >
+              <FileText size={16} />
+              <span>नियमावली (Terms & Rules)</span>
+            </Link>
+          </div>
+
+          {/* Key Trust Highlights Chips */}
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px] sm:text-xs text-stone-700 font-semibold w-full">
+            <div className="bg-white/80 border border-orange-100 p-2.5 rounded-xl shadow-xs">
+              <span className="text-[#e3000f] block text-base font-bold">२३ - ३१ डिसे.</span>
+              <span>९ दिवसीय पायी यात्रा</span>
+            </div>
+            <div className="bg-white/80 border border-orange-100 p-2.5 rounded-xl shadow-xs">
+              <span className="text-[#e3000f] block text-base font-bold">२२०+ किमी</span>
+              <span>भांडुप ते शिर्डी मार्ग</span>
+            </div>
+            <div className="bg-white/80 border border-orange-100 p-2.5 rounded-xl shadow-xs">
+              <span className="text-[#e3000f] block text-base font-bold">१,२००+</span>
+              <span>वार्षिक पदयात्री भाविक</span>
+            </div>
+            <div className="bg-white/80 border border-orange-100 p-2.5 rounded-xl shadow-xs">
+              <span className="text-[#e3000f] block text-base font-bold">ICICI Bank</span>
+              <span>सुरक्षित पेमेंट गेटवे</span>
+            </div>
           </div>
         </div>
       </div>
 
-      {/* A heartfelt quote section (Motto) & Page 16 Foundation Summary */}
-      <section className="py-20 md:py-24 bg-white border-y border-stone-100 relative">
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[2px] h-12 bg-orange-400"></div>
-        <div className="container mx-auto px-6 max-w-5xl text-center space-y-10">
-           {/* Motto Section */}
-           <div className="space-y-4">
-             <span className="text-orange-600 font-bold tracking-widest uppercase text-xs block">
-               Our Purpose • आमचे ध्येय
-             </span>
-             <h2 className="text-3xl md:text-5xl lg:text-6xl font-serif text-stone-900 leading-tight italic font-light">
-               "Devotion in Every Heart, Seva in Every Action, Humanity Above All."
-             </h2>
-             <p className="text-stone-500 font-medium text-sm md:text-base tracking-wide">
-               प्रत्येक हृदयात भक्ती, प्रत्येक कृतीत सेवा, मानवता सर्वोपरी.
-             </p>
-           </div>
+      {/* How Digital Registration Works (Step-by-Step) */}
+      <section className="py-16 md:py-20 bg-white border-y border-orange-100">
+        <div className="container mx-auto px-4 max-w-6xl">
+          <div className="text-center max-w-3xl mx-auto mb-12">
+            <span className="text-[#e3000f] font-bold tracking-widest uppercase text-xs block mb-2">
+              Registration Process • सुलभ नोंदणी प्रक्रिया
+            </span>
+            <h2 className="text-2xl sm:text-4xl font-serif font-bold text-stone-900">
+              ४ सोप्या टप्प्यांत पदयात्रा ऑनलाइन नोंदणी
+            </h2>
+            <p className="text-stone-600 text-xs sm:text-sm mt-2">
+              भाविकांना वेळेची बचत करून घरबसल्या पदयात्रेसाठी नोंदणी करता यावी यासाठी डिजिटल प्रणाली कार्यान्वित करण्यात आली आहे.
+            </p>
+          </div>
 
-           {/* Page 16 Foundation Summary */}
-           <div className="bg-gradient-to-b from-[#FFFDF9] to-[#FFF7ED] border border-orange-200/80 rounded-3xl p-8 md:p-12 shadow-sm text-left max-w-4xl mx-auto space-y-6">
-             <div className="inline-flex items-center gap-2 bg-orange-100/90 text-orange-800 text-xs font-bold uppercase tracking-wider px-3.5 py-1.5 rounded-full border border-orange-200">
-               <span className="w-2 h-2 rounded-full bg-orange-600"></span>
-               About Shri Sai Bhajan Sanskrutik Mandal • सेवाप्रवास
-             </div>
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+            {/* Step 1 */}
+            <div className="bg-stone-50 border border-stone-200 rounded-2xl p-6 relative hover:shadow-md transition-shadow">
+              <div className="w-10 h-10 rounded-full bg-[#e3000f] text-white flex items-center justify-center font-bold text-lg mb-4 shadow-sm">
+                १
+              </div>
+              <h3 className="font-bold text-stone-900 text-base mb-2">ऑनलाइन अर्ज भरा</h3>
+              <p className="text-xs text-stone-600 leading-relaxed">
+                नाव, पत्ता, व्हॉट्सॲप मोबाईल नंबर, रक्तगट, आधार कार्ड क्रमांक आणि ओळखपत्रासाठी स्वतःचा फोटो अचूक प्रविष्ट करा.
+              </p>
+            </div>
 
-             <div className="space-y-4 text-stone-700 font-light leading-relaxed text-base md:text-lg">
-               <p>
-                 With the divine blessings of <strong>Sachchidanand Sadguru Sainath Maharaj</strong>, Shree Sai Bhajan Sanskrutik Mandal, Bhandup, began its journey in 1999 with a vision to unite Sai devotees through faith, devotion and selfless service. What started as a humble gathering of devotees has grown into a vibrant community dedicated to spreading Sai Baba’s timeless message of <em>Shraddha, Saburi and Humanity</em>.
-               </p>
-               <p>
-                 Through our annual <strong>Shri Sai Palkhi Padyatra to Shirdi</strong>, Sai Bhandara, devotional bhajans, Sai Charitra Parayan and social welfare initiatives, we strive to bring people together beyond differences and serve society with compassion.
-               </p>
-             </div>
+            {/* Step 2 */}
+            <div className="bg-stone-50 border border-stone-200 rounded-2xl p-6 relative hover:shadow-md transition-shadow">
+              <div className="w-10 h-10 rounded-full bg-orange-600 text-white flex items-center justify-center font-bold text-lg mb-4 shadow-sm">
+                २
+              </div>
+              <h3 className="font-bold text-stone-900 text-base mb-2">नोंदणी शुल्क भरा</h3>
+              <p className="text-xs text-stone-600 leading-relaxed">
+                आयसीआयसीआय बँक (ICICI Bank) पेमेंट गेटवेमार्फत यूपीआय (GPay, PhonePe, Paytm), डेबिट/क्रेडिट कार्ड अथवा नेट बँकिंगने सुरक्षित शुल्क भरा.
+              </p>
+            </div>
 
-             {/* Marathi Summary from Page 16 */}
-             <div className="pt-6 border-t border-orange-200/60 space-y-3 text-stone-800 font-normal leading-relaxed text-sm md:text-base font-serif">
-               <p>
-                 सच्चिदानंद सद्गुरु साईनाथ महाराजांच्या दिव्य आशीर्वादाने, श्री साईभजन सांस्कृतिक मंडळ, भांडुप, यांचा सेवाप्रवास १९९९ मध्ये साईभक्तांना श्रद्धा, भक्ती आणि निःस्वार्थ सेवेच्या माध्यमातून एकत्र आणण्याच्या ध्येयाने सुरू झाला. मोजक्या भक्तांपासून सुरू झालेला हा प्रवास आज साईबाबांच्या श्रद्धा, सबुरी आणि मानवतेच्या शिकवणीचा प्रसार करणाऱ्या एका भक्तिमय परिवारात विस्तारला आहे.
-               </p>
-               <p>
-                 वार्षिक श्री साई पालखी पदयात्रा, साई भंडारा, साईभजन, साई चरित्र पारायण आणि विविध सामाजिक उपक्रमांच्या माध्यमातून आम्ही समाजात एकता, बंधुभाव आणि सेवाभाव रुजवण्याचा प्रयत्न करतो.
-               </p>
-             </div>
+            {/* Step 3 */}
+            <div className="bg-stone-50 border border-stone-200 rounded-2xl p-6 relative hover:shadow-md transition-shadow">
+              <div className="w-10 h-10 rounded-full bg-emerald-600 text-white flex items-center justify-center font-bold text-lg mb-4 shadow-sm">
+                ३
+              </div>
+              <h3 className="font-bold text-stone-900 text-base mb-2">तात्काळ डिजिटल पास</h3>
+              <p className="text-xs text-stone-600 leading-relaxed">
+                शुल्क भरताच स्क्रीनवर व व्हॉट्सॲपवर अधिकृत नोंदणी क्रमांक आणि क्यूआर कोड असलेला अधिकृत डिजिटल पास व पावती उपलब्ध होते.
+              </p>
+            </div>
 
-             <div className="pt-4 flex flex-wrap items-center gap-4">
-               <Link 
-                 to="/about" 
-                 className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-orange-700 hover:bg-orange-800 text-white font-medium text-sm transition-all shadow-md hover:shadow-lg"
-               >
-                 <span>Explore Our History & Journey (इतिहास)</span>
-                 <ChevronRight className="w-4 h-4" />
-               </Link>
-               <Link 
-                 to="/register" 
-                 className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-stone-900 hover:bg-stone-800 text-white font-medium text-sm transition-all shadow-md"
-               >
-                 <span>Padayatra Registration (नोंदणी)</span>
-               </Link>
-             </div>
-           </div>
+            {/* Step 4 */}
+            <div className="bg-stone-50 border border-stone-200 rounded-2xl p-6 relative hover:shadow-md transition-shadow">
+              <div className="w-10 h-10 rounded-full bg-amber-600 text-white flex items-center justify-center font-bold text-lg mb-4 shadow-sm">
+                ४
+              </div>
+              <h3 className="font-bold text-stone-900 text-base mb-2">ओळखपत्र व किट स्वीकारा</h3>
+              <p className="text-xs text-stone-600 leading-relaxed">
+                १८ ते २२ डिसेंबर दरम्यान मंडळ कार्यालयात प्रत्यक्ष उपस्थित राहून लॅमिनेटेड ओळखपत्र, पदयात्रा टोपी व साहित्याचा संच स्वीकारा.
+              </p>
+            </div>
+          </div>
+
+          <div className="mt-10 text-center">
+            <Link 
+              to="/register" 
+              className="inline-flex items-center gap-2 px-8 py-3.5 bg-orange-600 hover:bg-orange-700 text-white rounded-full font-bold text-sm shadow-md transition-all cursor-pointer"
+            >
+              <span>नोंदणी फॉर्म उघडा (Open Registration Form)</span>
+              <ChevronRight size={16} />
+            </Link>
+          </div>
         </div>
       </section>
 
-      {/* Main Content Area - Editorial Layout */}
-      <div className="container mx-auto px-6 py-24 max-w-7xl flex-grow space-y-32">
-        
-        {/* Featured Journey */}
-        <section className="flex flex-col lg:flex-row items-center gap-16">
-          <div className="lg:w-1/2 space-y-8">
-            <span className="text-orange-600 font-bold tracking-widest uppercase text-xs">
-              {content?.journeySubtitle || "The Sacred Journey"}
+      {/* Facilities & Services Provided During Pilgrimage */}
+      <section className="py-16 md:py-20 bg-[#FDFBF7]">
+        <div className="container mx-auto px-4 max-w-6xl">
+          <div className="text-center max-w-3xl mx-auto mb-12">
+            <span className="text-orange-700 font-bold tracking-widest uppercase text-xs block mb-2">
+              All-Inclusive Pilgrimage Services • सर्वसमावेशक सोयी-सुविधा
             </span>
-            <h2 className="text-4xl md:text-6xl font-serif text-stone-900 leading-tight">
-              {content?.journeyTitle ? (
-                <span dangerouslySetInnerHTML={{ __html: content.journeyTitle }}></span>
-              ) : (
-                <>A thousand steps of <span className="italic text-stone-500">faith.</span></>
-              )}
+            <h2 className="text-2xl sm:text-4xl font-serif font-bold text-stone-900">
+              पदयात्रींसाठी ९ दिवसांच्या सर्वसमावेशक सुविधा
             </h2>
-            <p className="text-xl text-stone-600 font-light leading-relaxed">
-              {content?.journeyText1 || content?.introText || "Every year on December 23rd, our family of over 1,200 devotees embarks on an eight-day foot pilgrimage from Bhandup to the Shirdi Sai Mandir."}
+            <p className="text-stone-600 text-xs sm:text-sm mt-2">
+              पदयात्रीच्या नाममात्र नोंदणी शुल्कात (रु. १,७००) खालील सर्व सुविधांचा समावेश आहे:
             </p>
-            {content?.journeyText2 ? (
-              <p className="text-lg text-stone-500 font-light leading-relaxed mt-4">
-                {content.journeyText2}
-              </p>
-            ) : !content?.journeyText1 && (
-              <p className="text-lg text-stone-500 font-light leading-relaxed mt-4">
-                It is not just a walk; it is a profound spiritual experience where barriers dissolve, and we walk as one breathing entity towards divine grace. After the journey, we gather hundreds of thousands for the grand Sai Bhandara.
-              </p>
-            )}
-            <Link to="/activities" className="inline-flex items-center gap-3 text-orange-700 font-bold hover:text-orange-800 transition-colors uppercase tracking-wider text-sm mt-4">
-              Explore Our Activities <ChevronRight className="w-4 h-4" />
-            </Link>
           </div>
-          <div className="lg:w-1/2 relative">
-             <div className="absolute -inset-4 bg-orange-100 rounded-[3rem] -z-10 transform rotate-3"></div>
-             <img src="/hero_saibaba.jpg" alt="Padayatra Journey" className="rounded-[2.5rem] shadow-2xl w-full h-[600px] object-cover" />
-          </div>
-        </section>
 
-        {/* Community Service */}
-        <section className="flex flex-col lg:flex-row-reverse items-center gap-16">
-          <div className="lg:w-1/2 space-y-8 lg:pl-12">
-            <span className="text-amber-600 font-bold tracking-widest uppercase text-xs">
-              {content?.communitySubtitle || "Sai Bhajan Jeevan Aadhar"}
-            </span>
-            <h2 className="text-4xl md:text-6xl font-serif text-stone-900 leading-tight">
-              {content?.communityTitle ? (
-                <span dangerouslySetInnerHTML={{ __html: content.communityTitle }}></span>
-              ) : (
-                <>Devotion in <span className="italic text-stone-500">action.</span></>
-              )}
-            </h2>
-            <p className="text-xl text-stone-600 font-light leading-relaxed">
-              {content?.communityText1 || "True devotion extends beyond the temple walls. In 2017, we expanded our roots into active social service to support the community that surrounds us."}
-            </p>
-            <p className="text-lg text-stone-500 font-light leading-relaxed">
-              {content?.communityText2 || "From organizing crucial blood donation camps and health checkups, to supporting education and environmental sustainability—we believe that serving humanity is the highest form of worship."}
-            </p>
-            <Link to="/about" className="inline-flex items-center gap-3 text-amber-700 font-bold hover:text-amber-800 transition-colors uppercase tracking-wider text-sm mt-4">
-              Read Our Story <ChevronRight className="w-4 h-4" />
-            </Link>
-          </div>
-          <div className="lg:w-1/2 relative grid grid-cols-2 gap-4">
-             <img src="/darshan_view.jpg" alt="Community Service" className="rounded-[2rem] shadow-xl w-full h-[400px] object-cover mt-12" />
-             <img src="/hero_saibaba.jpg" alt="Community Service" className="rounded-[2rem] shadow-xl w-full h-[300px] object-cover" />
-          </div>
-        </section>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div className="bg-white border border-stone-200 rounded-2xl p-6 shadow-xs">
+              <div className="w-10 h-10 rounded-xl bg-orange-100 text-orange-700 flex items-center justify-center font-bold mb-3">
+                ☕
+              </div>
+              <h3 className="font-bold text-stone-900 text-base mb-1">नाश्ता व महाप्रसाद भोजन</h3>
+              <p className="text-xs text-stone-600 leading-relaxed">
+                ९ दिवसांच्या पायी प्रवासात दररोज सकाळचा चहा-नाश्ता, दुपारचे माध्यान्ह महाप्रसाद भोजन आणि रात्रीचे रुचकर अन्नछत्र भोजन.
+              </p>
+            </div>
 
-        {/* Latest Updates - Minimalist */}
-        <section className="bg-stone-900 text-stone-50 rounded-[3rem] p-12 md:p-24 shadow-2xl relative overflow-hidden">
-          <div className="absolute inset-0 opacity-10 bg-[url('https://www.transparenttextures.com/patterns/arabesque.png')] mix-blend-overlay"></div>
-          <div className="relative z-10 grid lg:grid-cols-3 gap-16">
-             <div className="lg:col-span-1 space-y-6">
-                <h2 className="text-4xl md:text-5xl font-serif mb-6 leading-tight">
-                  {content?.journalTitle ? (
-                    <span dangerouslySetInnerHTML={{ __html: content.journalTitle }}></span>
-                  ) : (
-                    <>Journal &<br/><i className="text-stone-400">Updates</i></>
-                  )}
-                </h2>
-                <p className="text-stone-400 font-light leading-relaxed mb-8">
-                  {content?.journalText || "Stay connected with our latest events, announcements, and preparations for the upcoming Padayatra."}
-                </p>
-                <Link to="/contact" className="px-8 py-3 border border-stone-500 hover:border-white rounded-full transition-colors inline-block text-sm uppercase tracking-widest">
-                  Contact Us
+            <div className="bg-white border border-stone-200 rounded-2xl p-6 shadow-xs">
+              <div className="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold mb-3">
+                🚑
+              </div>
+              <h3 className="font-bold text-stone-900 text-base mb-1">२४ तास वैद्यकीय पथक</h3>
+              <p className="text-xs text-stone-600 leading-relaxed">
+                महामार्गावर पदयात्रींसोबत अनुभवी डॉक्टर, रुग्णवाहिका, प्रथमोपचार व अत्यावश्यक औषधोपचारांची सुसज्ज व्यवस्था.
+              </p>
+            </div>
+
+            <div className="bg-white border border-stone-200 rounded-2xl p-6 shadow-xs">
+              <div className="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center font-bold mb-3">
+                🚛
+              </div>
+              <h3 className="font-bold text-stone-900 text-base mb-1">सामान वाहतूक व मुक्काम</h3>
+              <p className="text-xs text-stone-600 leading-relaxed">
+                पदयात्रींच्या जड सामानासाठी स्वतंत्र मालवाहू वाहने तसेच मुक्कामाच्या ठिकाणी सुरक्षित व स्वच्छ धर्मशाळा/हॉलची व्यवस्था.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Institutional Legal Trust Verification Card */}
+      <section className="py-12 bg-white border-t border-stone-200">
+        <div className="container mx-auto px-4 max-w-5xl">
+          <div className="bg-gradient-to-r from-stone-900 via-stone-800 to-stone-900 text-white rounded-3xl p-6 md:p-10 shadow-xl border border-stone-700">
+            <div className="flex flex-col md:flex-row items-center justify-between gap-6">
+              <div className="space-y-2 text-center md:text-left">
+                <span className="text-amber-400 font-bold text-xs uppercase tracking-wider block">
+                  Regd. Public Charitable Trust • अधिकृत नोंदणीकृत विश्वस्त संस्था
+                </span>
+                <h3 className="text-xl md:text-2xl font-serif font-bold text-white">
+                  श्री साईभजन सांस्कृतिक मंडळ (भांडुप)
+                </h3>
+                <div className="text-xs text-stone-300 space-y-1">
+                  <div>नोंदणी क्र.: <span className="font-mono font-bold text-white">९६०/१९९९ जी.बी.बी.एस.डी.</span> • धर्मदाय विश्वस्त क्र.: <span className="font-mono font-bold text-white">एफ २२६७० (मुंबई)</span></div>
+                  <div>संस्था पॅन (PAN): <span className="font-mono font-bold text-amber-400">AAGTS3159L</span> • स्थापना दिनांक: <span className="text-white">०७/०८/१९९९</span></div>
+                  <div>पत्ता: २६, आदर्श सहकार सोसायटी, गणेश नगर, गणेश पथ, भांडुप (प.), मुंबई - ४०० ०७८.</div>
+                </div>
+              </div>
+
+              <div className="shrink-0 flex flex-col gap-2">
+                <Link 
+                  to="/terms" 
+                  className="px-5 py-2.5 bg-orange-600 hover:bg-orange-700 text-white text-xs font-bold rounded-xl text-center shadow-md transition-all"
+                >
+                  नियम व अटी (Terms)
                 </Link>
-             </div>
-             <div className="lg:col-span-2 space-y-8">
-                {content?.updates && content.updates.length > 0 ? (
-                  content.updates.map((update, idx) => (
-                    <div key={idx} className={`group ${idx !== content.updates.length - 1 ? 'border-b border-stone-700 pb-8' : 'pb-4'} cursor-pointer`}>
-                       <p className="text-stone-500 text-sm mb-3 font-medium tracking-widest uppercase">{update.date}</p>
-                       <h3 className="text-2xl font-serif group-hover:text-orange-400 transition-colors">{update.title}</h3>
-                    </div>
-                  ))
-                ) : (
-                  <>
-                    <div className="group border-b border-stone-700 pb-8 cursor-pointer">
-                       <p className="text-stone-500 text-sm mb-3 font-medium tracking-widest uppercase">August 25, 2026</p>
-                       <h3 className="text-2xl font-serif group-hover:text-orange-400 transition-colors">Preparations for the 15th Annual Bhandup to Shirdi Padayatra have officially begun.</h3>
-                    </div>
-                    <div className="group border-b border-stone-700 pb-8 cursor-pointer">
-                       <p className="text-stone-500 text-sm mb-3 font-medium tracking-widest uppercase">August 10, 2026</p>
-                       <h3 className="text-2xl font-serif group-hover:text-orange-400 transition-colors">A heartfelt thank you to everyone who participated in the Ganesh Nagar blood donation camp.</h3>
-                    </div>
-                    <div className="group pb-4 cursor-pointer">
-                       <p className="text-stone-500 text-sm mb-3 font-medium tracking-widest uppercase">July 28, 2026</p>
-                       <h3 className="text-2xl font-serif group-hover:text-orange-400 transition-colors">New traditional Bhajan instruments donated by devotees to elevate our Thursday gatherings.</h3>
-                    </div>
-                  </>
-                )}
-             </div>
+                <Link 
+                  to="/shipping" 
+                  className="px-5 py-2.5 bg-stone-700 hover:bg-stone-600 text-white text-xs font-bold rounded-xl text-center transition-all"
+                >
+                  सेवा पूर्तता धोरण (Fulfillment)
+                </Link>
+              </div>
+            </div>
           </div>
-        </section>
+        </div>
+      </section>
 
-      </div>
+      {/* Mandatory Policies Direct Access Row */}
+      <section className="py-8 bg-stone-100 border-t border-stone-200">
+        <div className="container mx-auto px-4 max-w-4xl text-center">
+          <p className="text-xs font-bold text-stone-600 uppercase tracking-widest mb-3">
+            Mandatory Bank & Regulatory Compliance Links
+          </p>
+          <div className="flex flex-wrap justify-center gap-3 text-xs font-semibold">
+            <Link to="/terms" className="px-3.5 py-2 bg-white rounded-lg border border-stone-300 hover:border-orange-500 hover:text-orange-700 shadow-xs">
+              📜 Terms & Conditions (नियम आणि अटी)
+            </Link>
+            <Link to="/privacy" className="px-3.5 py-2 bg-white rounded-lg border border-stone-300 hover:border-orange-500 hover:text-orange-700 shadow-xs">
+              🔒 Privacy Policy (गोपनीयता धोरण)
+            </Link>
+            <Link to="/cancellation" className="px-3.5 py-2 bg-white rounded-lg border border-stone-300 hover:border-orange-500 hover:text-orange-700 shadow-xs">
+              🔄 Cancellation & Refund (रद्दीकरण व परतावा)
+            </Link>
+            <Link to="/shipping" className="px-3.5 py-2 bg-white rounded-lg border border-stone-300 hover:border-orange-500 hover:text-orange-700 shadow-xs">
+              📦 Shipping & Fulfillment (सेवा पूर्तता व वितरण)
+            </Link>
+            <Link to="/contact" className="px-3.5 py-2 bg-white rounded-lg border border-stone-300 hover:border-orange-500 hover:text-orange-700 shadow-xs">
+              📞 Contact Us (अधिकृत संपर्क)
+            </Link>
+          </div>
+        </div>
+      </section>
 
       <Footer />
     </div>
