@@ -41,7 +41,7 @@ const DonatePageV2 = () => {
   const [customAmount, setCustomAmount] = useState('');
   const [termsAccepted, setTermsAccepted] = useState(true);
 
-  const lang = i18n.language || 'en';
+  const lang = i18n.language || 'mr';
 
   const copyToClipboard = (text, fieldName) => {
     navigator.clipboard.writeText(text);
@@ -56,14 +56,14 @@ const DonatePageV2 = () => {
     {
       id: 'Padyatra Annadaan',
       title: lang === 'mr' ? 'पदयात्रा अन्नदान व महाप्रसाद' : lang === 'hi' ? 'पदयात्रा अन्नदान एवं महाप्रसाद' : 'Padyatra Annadaan & Mahaprasad',
-      desc: lang === 'mr' ? '५,०००+ पदयात्रींसाठी ९ दिवस शुद्ध सात्विक भोजन, नाश्ता, फळे आणि चहा व्यवस्था.' : lang === 'hi' ? '५,०००+ पदयात्रियों के लिए ९ दिन शुद्ध सात्विक भोजन, नाश्ता, फल और चाय व्यवस्था।' : 'Providing pure sattvic meals, breakfast, and refreshments for 5,000+ padyatris across the 9-day pilgrimage.',
+      desc: lang === 'mr' ? '१५,०००+ पदयात्रींसाठी ९ दिवस शुद्ध सात्विक भोजन, नाश्ता, फळे आणि चहा व्यवस्था.' : lang === 'hi' ? '१५,०००+ पदयात्रियों के लिए ९ दिन शुद्ध सात्विक भोजन, नाश्ता, फल और चाय व्यवस्था।' : 'Providing pure sattvic meals, breakfast, and refreshments for 15,000+ padyatris across the 9-day pilgrimage.',
       icon: UtensilsCrossed,
       iconColor: 'bg-orange-100 text-orange-600'
     },
     {
       id: 'Student Adoption',
       title: lang === 'mr' ? 'विद्यार्थी दत्तक योजना' : lang === 'hi' ? 'विद्यार्थी दत्तक योजना' : 'Student Adoption Scheme',
-      desc: lang === 'mr' ? '१७५+ गरजू विद्यार्थ्यांना गणवेश, पुस्तके, दप्तर आणि शैक्षणिक शुल्क सहाय्य.' : lang === 'hi' ? '१७५+ जरूरतमंद छात्रों को यूनिफॉर्म, किताबें, बैग और स्कूल फीस सहायता।' : 'Educational sponsorship covering uniforms, books, stationery, and tuition fees for 175+ underprivileged children.',
+      desc: lang === 'mr' ? '१७१+ गरजू विद्यार्थ्यांना गणवेश, पुस्तके, दप्तर आणि शैक्षणिक शुल्क सहाय्य.' : lang === 'hi' ? '१७१+ जरूरतमंद छात्रों को यूनिफॉर्म, किताबें, बैग और स्कूल फीस सहायता।' : 'Educational sponsorship covering uniforms, books, stationery, and tuition fees for 171+ underprivileged children.',
       icon: GraduationCap,
       iconColor: 'bg-blue-100 text-blue-600'
     },

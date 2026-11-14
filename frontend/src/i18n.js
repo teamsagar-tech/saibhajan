@@ -15,7 +15,14 @@ i18n
       en: { translation: en },
       hi: { translation: hi }
     },
+    // Default language is Marathi (mr) unless the user explicitly selected another language stored in localStorage
+    lng: (typeof window !== 'undefined' && localStorage.getItem('i18nextLng')) || 'mr',
     fallbackLng: 'mr',
+    detection: {
+      order: ['localStorage', 'htmlTag'],
+      lookupLocalStorage: 'i18nextLng',
+      caches: ['localStorage']
+    },
     interpolation: {
       escapeValue: false, // not needed for react as it escapes by default
     }

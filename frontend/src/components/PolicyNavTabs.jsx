@@ -70,3 +70,4 @@ const PolicyNavTabs = () => {
 };
 
 export default PolicyNavTabs;
+

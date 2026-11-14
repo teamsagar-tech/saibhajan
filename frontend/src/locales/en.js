@@ -28,7 +28,7 @@ const en = {
     summaryP2: "Through our annual Shri Sai Palkhi Padyatra to Shirdi, Sai Bhandara, devotional bhajans, Sai Charitra Parayan and social welfare initiatives, we strive to bring people together beyond differences and serve society with compassion.",
     journeySubtitle: "The Sacred Journey",
     journeyTitle: "A thousand steps of <1>faith.</1>",
-    journeyText1: "Every year on December 23rd, our family of over 5,000 devotees embarks on a foot pilgrimage from Bhandup to the Shirdi Sai Mandir.",
+    journeyText1: "Every year on December 23rd, our family of over 15,000 devotees embarks on a foot pilgrimage from Bhandup to the Shirdi Sai Mandir.",
     journeyText2: "It is not just a walk; it is a profound spiritual experience where barriers dissolve, and we walk as one breathing entity towards divine grace. After the journey, we gather hundreds of thousands for the grand Sai Bhandara.",
     explorePadyatra: "Explore Padyatra Info",
     communitySubtitle: "Sai Bhajan Jeevan Aadhar",

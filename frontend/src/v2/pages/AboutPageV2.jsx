@@ -9,7 +9,7 @@ import { CheckCircle2, Heart, BookOpen, Activity, Leaf, Utensils, Users, Music }
 const AboutPageV2 = () => {
   const { t, i18n } = useTranslation();
   const location = useLocation();
-  const lang = i18n.language || 'en';
+  const lang = i18n.language || 'mr';
 
   const getLocalized = (obj) => {
     if (lang.startsWith('mr')) return obj.mr || obj.hi || obj.en;
@@ -140,7 +140,7 @@ const AboutPageV2 = () => {
                   <span>{t('about.annadanTitle')}</span>
                   <span className="text-xs text-amber-600 font-sans font-normal opacity-0 group-hover:opacity-100 transition-opacity">View Gallery →</span>
                 </h3>
-                <p className="text-stone-600 font-light text-sm md:text-base leading-relaxed">{t('about.annadanDesc')}</p>
+                <p className="text-stone-600 font-light text-sm md:text-base leading-relaxed whitespace-pre-line">{t('about.annadanDesc')}</p>
               </div>
             </Link>
 

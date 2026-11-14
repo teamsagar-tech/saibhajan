@@ -10,7 +10,7 @@ import { Link, useLocation } from 'react-router-dom';
 const EventsPageV2 = () => {
   const { t, i18n } = useTranslation();
   useSEO('Upcoming Events', 'Key religious events of Shri Sai Bhajan Sanskrutik Mandal: Sai Parayan, Sai Sheedha, Sai Palkhi, and Sai Bhandara.');
-  const lang = i18n.language || 'en';
+  const lang = i18n.language || 'mr';
   const location = useLocation();
 
   const [selectedYear, setSelectedYear] = useState('ALL');

@@ -11,7 +11,7 @@ const KaryakariPageV2 = () => {
 
   // Helper to get localized string from our data
   const getLocalized = (obj) => {
-    const lang = i18n.language || 'en';
+    const lang = i18n.language || 'mr';
     if (lang.startsWith('mr')) return obj.mr || obj.hi || obj.en;
     if (lang.startsWith('hi')) return obj.hi || obj.mr || obj.en;
     return obj.en || obj.hi || obj.mr;
