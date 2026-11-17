@@ -402,14 +402,16 @@ router.put('/registrations/:id/pay-cash', authenticate, async (req, res) => {
     const collectorName = adminUser.name || 'Admin Collector';
 
     const feeInfo = await getCurrentRegistrationFee();
-    const amount = feeInfo.amount;
+    const isFreeBook = registration.formNumber >= 1801 && registration.formNumber <= 2100;
+    const amount = isFreeBook ? 0 : feeInfo.amount;
+    const paymentMode = isFreeBook ? 'Free Form (Book 1801-2100)' : 'Cash';
 
     // Create a Cash Payment Record with authenticated collector
     const payment = await Payment.create({
       registrationId: registration.id,
       amount,
       year: registration.year,
-      paymentMode: 'Cash',
+      paymentMode,
       collectorId,
       collectorName,
       status: 'paid'
@@ -441,7 +443,9 @@ router.put('/registrations/:id/pay-cash', authenticate, async (req, res) => {
 
     res.json({ 
       success: true, 
-      message: `Marked as Paid via Cash by ${collectorName}`, 
+      message: isFreeBook 
+        ? `Approved as Free Form (Book 1801-2100) by ${collectorName}` 
+        : `Marked as Paid via Cash by ${collectorName}`, 
       data: registration 
     });
   } catch (err) {
@@ -456,7 +460,7 @@ import Counter from '../models/Counter.js';
 router.post('/registrations/cash', authenticate, async (req, res) => {
   const transaction = await sequelize.transaction();
   try {
-    const { mobileNumber, dynamicData, browserConfig, ...formData } = req.body;
+    const { mobileNumber, dynamicData, browserConfig, formNumber: customFormNumber, ...formData } = req.body;
     const currentYearSetting = await Setting.findByPk('CURRENT_EVENT_YEAR');
     const currentYear = currentYearSetting ? parseInt(currentYearSetting.value, 10) : new Date().getFullYear();
 
@@ -478,14 +482,19 @@ router.post('/registrations/cash', authenticate, async (req, res) => {
     const collectorId = adminUser ? adminUser.id : req.admin.id;
     const collectorName = adminUser ? adminUser.name : 'Admin Collector';
 
-    // Determine formNumber (No prebooking check for cash forms for simplicity, just counter)
-    let counter = await Counter.findByPk(currentYear, { transaction, lock: true });
-    if (!counter) {
-      counter = await Counter.create({ year: currentYear, seq: 1 }, { transaction });
+    // Determine formNumber (Custom specified e.g. Book 1801-2100 or from Counter)
+    let assignedFormNumber;
+    if (customFormNumber && !isNaN(customFormNumber)) {
+      assignedFormNumber = parseInt(customFormNumber, 10);
+    } else {
+      let counter = await Counter.findByPk(currentYear, { transaction, lock: true });
+      if (!counter) {
+        counter = await Counter.create({ year: currentYear, seq: 1 }, { transaction });
+      }
+      assignedFormNumber = counter.seq;
+      counter.seq += 1;
+      await counter.save({ transaction });
     }
-    const assignedFormNumber = counter.seq;
-    counter.seq += 1;
-    await counter.save({ transaction });
 
     const registration = await Registration.create({
       ...formData,

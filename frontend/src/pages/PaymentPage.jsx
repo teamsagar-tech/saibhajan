@@ -58,6 +58,7 @@ export default function PaymentPage() {
   const [userData, setUserData] = useState(null);
   const [verifying, setVerifying] = useState(Boolean(registrationId));
   const [razorpayKey, setRazorpayKey] = useState('rzp_live_U1At7nTmP34iDx');
+  const [isFreeBook, setIsFreeBook] = useState(false);
 
   // Donation details state
   const [donationDetails, setDonationDetails] = useState(null);
@@ -106,10 +107,16 @@ export default function PaymentPage() {
 
     const fetchPrice = async () => {
       try {
-        const res = await fetch('/api/payment/price');
+        const queryUrl = registrationId 
+          ? `/api/payment/price?registrationId=${registrationId}` 
+          : '/api/payment/price';
+        const res = await fetch(queryUrl);
         const data = await res.json();
         if (data.success) {
           setBasePrice(data.price);
+          if (data.isFreeBook) {
+            setIsFreeBook(true);
+          }
           if (data.razorpayKeyId) {
             setRazorpayKey(data.razorpayKeyId);
           }
@@ -754,13 +761,29 @@ export default function PaymentPage() {
             </div>
           </CardContent>
           <CardFooter className="flex flex-col gap-3">
+            {isFreeBook && (
+              <div className="w-full p-3 bg-emerald-50 border border-emerald-300 rounded-xl text-center text-xs text-emerald-800 font-bold flex items-center justify-center gap-2">
+                <ShieldCheck size={16} className="text-emerald-600" />
+                <span>मोफत पदयात्री फॉर्म (Book 1801-2100) • Free Devotee Form Approved (₹0)</span>
+              </div>
+            )}
+
             <Button 
-              className="w-full text-base h-12 bg-gradient-to-r from-red-600 via-[#e3000f] to-red-600 hover:from-red-700 hover:to-red-800 text-white font-bold shadow-md cursor-pointer flex items-center justify-center gap-2" 
+              className={`w-full text-base h-12 text-white font-bold shadow-md cursor-pointer flex items-center justify-center gap-2 ${
+                isFreeBook || effectivePrice === 0 
+                  ? 'bg-gradient-to-r from-emerald-600 via-green-600 to-emerald-600 hover:from-emerald-700' 
+                  : 'bg-gradient-to-r from-red-600 via-[#e3000f] to-red-600 hover:from-red-700 hover:to-red-800'
+              }`}
               onClick={handleRazorpayPayment} 
               disabled={loading}
             >
               <ShieldCheck size={18} />
-              {loading ? 'Connecting Razorpay Gateway...' : 'Pay Registration Fee (Razorpay - UPI / Cards / NetBanking)'}
+              {loading 
+                ? 'प्रक्रिया सुरू आहे... / Processing...' 
+                : (isFreeBook || effectivePrice === 0 
+                    ? 'मोफत नोंदणी पूर्ण करा ₹0 (Complete Free Registration)' 
+                    : `Pay Registration Fee ₹${effectivePrice} (Razorpay - UPI / Cards / NetBanking)`
+                  )}
             </Button>
 
             <p className="text-[11px] text-center text-stone-500">

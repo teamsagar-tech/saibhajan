@@ -30,11 +30,25 @@ const getRazorpayInstance = async () => {
 
 router.get('/price', async (req, res) => {
   try {
-    const feeInfo = await getCurrentRegistrationFee();
+    const { registrationId } = req.query;
+    let feeInfo = await getCurrentRegistrationFee();
+    let price = feeInfo.amount;
+    let isFreeBook = false;
+
+    if (registrationId) {
+      const reg = await Registration.findByPk(registrationId);
+      if (reg && reg.formNumber >= 1801 && reg.formNumber <= 2100) {
+        price = 0;
+        isFreeBook = true;
+      }
+    }
+
     const keyIdSetting = await Setting.findByPk('RAZORPAY_KEY_ID');
     res.json({ 
       success: true, 
-      price: feeInfo.amount,
+      price,
+      isFreeBook,
+      isFreeForm: price === 0,
       currentSlab: feeInfo.currentSlab,
       allSlabs: feeInfo.allSlabs,
       razorpayKeyId: keyIdSetting?.value || process.env.RAZORPAY_KEY_ID || ''
@@ -83,13 +97,16 @@ router.post('/create-order', async (req, res) => {
       return res.status(404).json({ success: false, message: 'Registration not found' });
     }
 
+    // Check if form belongs to Free Form Book (1801 to 2100)
+    const isFreeBook = registration.formNumber >= 1801 && registration.formNumber <= 2100;
+
     // Get Base Fee dynamically
     const feeInfo = await getCurrentRegistrationFee();
-    let amount = feeInfo.amount;
+    let amount = isFreeBook ? 0 : feeInfo.amount;
     
     // Apply Coupon if valid
     let appliedCoupon = null;
-    if (couponCode) {
+    if (couponCode && !isFreeBook) {
       appliedCoupon = await Coupon.findOne({ where: { code: couponCode, isActive: true } });
       if (appliedCoupon && appliedCoupon.currentUses < appliedCoupon.maxUses) {
         amount = Math.max(0, amount - appliedCoupon.discountAmount);
@@ -97,7 +114,7 @@ router.post('/create-order', async (req, res) => {
     }
 
     if (amount === 0) {
-      // 100% Free via coupon - Item #15: must register amount as ₹0 in records and reports
+      // 100% Free via Free Form Book (1801-2100) or Coupon
       if (appliedCoupon) {
         appliedCoupon.currentUses += 1;
         await appliedCoupon.save();
@@ -106,34 +123,47 @@ router.post('/create-order', async (req, res) => {
       const currentYearSetting = await Setting.findByPk('CURRENT_EVENT_YEAR');
       const currentYear = currentYearSetting ? parseInt(currentYearSetting.value, 10) : (registration.year || new Date().getFullYear());
 
+      const paymentMode = isFreeBook ? 'Free Form (Book 1801-2100)' : 'Coupon';
+      const appliedCode = isFreeBook ? 'BOOK_1801_2100' : (appliedCoupon?.code || couponCode);
+
       // Create Payment record with amount 0
       const payment = await Payment.create({
         registrationId: registration.id,
         amount: 0,
         currency: 'INR',
         year: currentYear,
-        paymentMode: 'Coupon',
-        couponCode: appliedCoupon?.code || couponCode,
-        razorpayOrderId: `COUPON_${appliedCoupon?.code || 'FREE'}`,
+        paymentMode,
+        couponCode: appliedCode,
+        razorpayOrderId: `FREE_${isFreeBook ? 'BOOK_1801_2100' : (appliedCoupon?.code || 'FREE')}`,
         razorpayPaymentId: `FREE_${Date.now()}`,
         status: 'paid'
       });
 
       registration.paymentStatus = 'Completed';
+      registration.status = 'Approved';
       await registration.save();
       
       // Trigger Post-Payment Hooks for free registration
       try {
         await syncToGoogleSheets(registration, payment);
         const pdfUrl = await generateIDCardAndReceipt(registration, payment);
-        registration.otherUrl = pdfUrl;
-        await registration.save();
+        if (pdfUrl) {
+          registration.otherUrl = pdfUrl;
+          await registration.save();
+        }
         await sendNotifications(registration, payment);
       } catch (err) {
         console.error('Post-payment tasks failed:', err);
       }
       
-      return res.json({ success: true, isFree: true, paymentId: payment.id, message: 'Registration complete via 100% discount' });
+      return res.json({ 
+        success: true, 
+        isFree: true, 
+        paymentId: payment.id, 
+        message: isFreeBook 
+          ? 'Registration completed as Free Form (Book 1801-2100)' 
+          : 'Registration complete via 100% discount' 
+      });
     }
 
     const options = {

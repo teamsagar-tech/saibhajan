@@ -349,11 +349,19 @@ router.post('/', async (req, res) => {
 
     await transaction.commit();
 
-    // 5. Trigger WhatsApp Notification asynchronously
+    // 5. Trigger WhatsApp Notification asynchronously to Devotee and Guardian
     try {
       const participantName = formData.fullName || formData.name || 'Participant';
       whatsappService.sendRegistrationSuccess(mobileNumber, participantName, assignedFormNumber)
-        .catch(err => console.error("Async WhatsApp error:", err));
+        .catch(err => console.error("Async WhatsApp devotee error:", err));
+
+      if (formData.guardianMobileNumber) {
+        whatsappService.sendGuardianConfirmation(
+          formData.guardianMobileNumber,
+          participantName,
+          assignedFormNumber
+        ).catch(err => console.error("Async WhatsApp guardian error:", err));
+      }
     } catch (waErr) {
       console.error("Failed to enqueue WhatsApp message:", waErr);
     }
