@@ -233,8 +233,91 @@ router.post('/verify', async (req, res) => {
 });
 
 // ============================================================================
-// Online Donation Endpoints
+// Online Donation Endpoints (Razorpay Integrated)
 // ============================================================================
+router.post('/razorpay/donation-order', async (req, res) => {
+  try {
+    const { donorName, mobileNumber, email, panNumber, sevaType, amount, address } = req.body;
+    if (!donorName || !mobileNumber || !amount || Number(amount) <= 0) {
+      return res.status(400).json({ success: false, message: 'Invalid donation details' });
+    }
+
+    const receiptNumber = `DON-${new Date().getFullYear()}-${Math.floor(100000 + Math.random() * 900000)}`;
+
+    const rzp = await getRazorpayInstance();
+    const order = await rzp.orders.create({
+      amount: Math.round(Number(amount) * 100),
+      currency: 'INR',
+      receipt: receiptNumber.slice(0, 40)
+    });
+
+    const donation = await Donation.create({
+      receiptNumber,
+      donorName,
+      donorMarathiName: donorName,
+      mobileNumber,
+      email: email || '',
+      panNumber: panNumber ? panNumber.toUpperCase().trim() : '',
+      sevaType: sevaType || 'Padyatra Annadaan',
+      amount: Number(amount),
+      address: address || '',
+      paymentMode: 'Razorpay',
+      transactionId: order.id,
+      paymentStatus: 'Pending',
+      year: new Date().getFullYear()
+    });
+
+    const keyIdSetting = await Setting.findByPk('RAZORPAY_KEY_ID');
+    const razorpayKeyId = keyIdSetting?.value || process.env.RAZORPAY_KEY_ID || 'rzp_live_U1At7nTmP34iDx';
+
+    res.json({
+      success: true,
+      order,
+      receiptNumber: donation.receiptNumber,
+      key: razorpayKeyId
+    });
+  } catch (err) {
+    console.error('Error creating donation order:', err);
+    res.status(500).json({ success: false, message: 'Failed to create donation order' });
+  }
+});
+
+router.post('/razorpay/verify-donation', async (req, res) => {
+  try {
+    const { razorpay_order_id, razorpay_payment_id, razorpay_signature, receiptNumber } = req.body;
+    const sign = razorpay_order_id + "|" + razorpay_payment_id;
+
+    const keySecretSetting = await Setting.findByPk('RAZORPAY_KEY_SECRET');
+    const secret = keySecretSetting?.value || process.env.RAZORPAY_KEY_SECRET || 'VKwuSoZvJOcT1APgzqfggq4L';
+
+    const expectedSign = crypto
+      .createHmac("sha256", secret)
+      .update(sign.toString())
+      .digest("hex");
+
+    if (razorpay_signature === expectedSign) {
+      await Donation.update(
+        {
+          paymentStatus: 'Completed',
+          transactionId: razorpay_payment_id,
+          paymentMode: 'Razorpay'
+        },
+        { where: { receiptNumber } }
+      );
+      return res.json({ success: true, message: 'Donation verified successfully' });
+    } else {
+      await Donation.update(
+        { paymentStatus: 'Failed' },
+        { where: { receiptNumber } }
+      );
+      return res.status(400).json({ success: false, message: 'Invalid payment signature' });
+    }
+  } catch (err) {
+    console.error('Error verifying donation:', err);
+    res.status(500).json({ success: false, message: 'Server error' });
+  }
+});
+
 router.post('/donation', async (req, res) => {
   try {
     const { donorName, donorMarathiName, mobileNumber, email, panNumber, sevaType, amount, address, paymentMode } = req.body;

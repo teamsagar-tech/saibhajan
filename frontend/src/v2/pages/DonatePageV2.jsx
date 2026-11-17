@@ -87,6 +87,20 @@ const DonatePageV2 = () => {
     setAmount(val);
   };
 
+  const loadRazorpay = () => {
+    return new Promise((resolve) => {
+      if (window.Razorpay) {
+        resolve(true);
+        return;
+      }
+      const script = document.createElement('script');
+      script.src = 'https://checkout.razorpay.com/v1/checkout.js';
+      script.onload = () => resolve(true);
+      script.onerror = () => resolve(false);
+      document.body.appendChild(script);
+    });
+  };
+
   const handleSubmitDonation = async (e) => {
     e.preventDefault();
 
@@ -111,32 +125,79 @@ const DonatePageV2 = () => {
       return;
     }
 
+    const isLoaded = await loadRazorpay();
+    if (!isLoaded) {
+      toast.error('Razorpay SDK failed to load. Are you online?');
+      return;
+    }
+
     setSubmitting(true);
     try {
-      const res = await fetch('/api/payment/icici/initiate', {
+      const res = await fetch('/api/payment/razorpay/donation-order', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          donationData: {
-            donorName,
-            mobileNumber,
-            email,
-            panNumber,
-            address,
-            sevaType,
-            amount: finalAmount
-          }
+          donorName,
+          mobileNumber,
+          email,
+          panNumber,
+          address,
+          sevaType,
+          amount: finalAmount
         })
       });
 
       const data = await res.json();
-      if (data.success && data.paymentURL) {
-        toast.success('Connecting to ICICI Bank Payment Gateway...');
-        window.location.href = data.paymentURL;
-        return;
-      } else {
+      if (!data.success || !data.order) {
         toast.error(data.message || 'देणगी प्रक्रियेत त्रुटी आली.');
+        setSubmitting(false);
+        return;
       }
+
+      const options = {
+        key: data.key,
+        amount: data.order.amount,
+        currency: data.order.currency,
+        name: "श्री साईभजन सांस्कृतिक मंडळ",
+        description: `देणगी - ${sevaType || 'श्री साई सेवा'}`,
+        image: "/logo.png",
+        order_id: data.order.id,
+        prefill: {
+          name: donorName,
+          contact: mobileNumber,
+          email: email || ''
+        },
+        handler: async function (response) {
+          try {
+            const verifyRes = await fetch('/api/payment/razorpay/verify-donation', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                ...response,
+                receiptNumber: data.receiptNumber
+              })
+            });
+            const verifyData = await verifyRes.json();
+            if (verifyData.success) {
+              toast.success('देणगी यशस्वीरित्या स्वीकारण्यात आली! (Donation Successful)');
+              navigate(`/payment?receipt=${data.receiptNumber}&status=success&amount=${finalAmount}&type=donation`);
+            } else {
+              toast.error(verifyData.message || 'Payment verification failed');
+            }
+          } catch (e) {
+            toast.error('Error verifying payment');
+          }
+        },
+        theme: {
+          color: "#ea580c"
+        }
+      };
+
+      const paymentObject = new window.Razorpay(options);
+      paymentObject.on('payment.failed', function (response) {
+        toast.error(response.error?.description || 'Payment was unsuccessful');
+      });
+      paymentObject.open();
     } catch (err) {
       console.error(err);
       toast.error('सर्व्हर त्रुटी. कृपया पुन्हा प्रयत्न करा.');
@@ -193,15 +254,15 @@ const DonatePageV2 = () => {
         </div>
 
         {/* ================================================================== */}
-        {/* INTERACTIVE ONLINE DONATION FORM (ICICI Bank Gateway Ready)        */}
-        {/* Matches Registration Form in standard, fields & return url         */}
+        {/* INTERACTIVE ONLINE DONATION FORM (Razorpay Secure Gateway)         */}
+        {/* Matches Registration Form in standard, fields & instant receipt    */}
         {/* ================================================================== */}
         <div className="bg-white rounded-3xl border-2 border-orange-200 shadow-2xl overflow-hidden mb-16">
           <div className="bg-gradient-to-r from-orange-600 to-amber-600 text-white p-6 md:p-8 flex flex-col md:flex-row justify-between items-center gap-4">
             <div>
               <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/20 text-white text-xs font-bold uppercase tracking-wider mb-2">
                 <CreditCard size={14} />
-                <span>ICICI Bank Payment Gateway • Return URL Enabled</span>
+                <span>Razorpay Secure Payment Gateway • UPI & Cards</span>
               </div>
               <h2 className="text-2xl md:text-3xl font-serif font-bold">
                 {lang === 'mr' ? 'ऑनलाइन देणगी अर्ज' : lang === 'hi' ? 'ऑनलाइन दान प्रपत्र' : 'Online Donation Form'}
@@ -389,7 +450,7 @@ const DonatePageV2 = () => {
                   <span>प्रक्रिया सुरू आहे... / Processing...</span>
                 ) : (
                   <>
-                    <span>Proceed to Donate ₹{Number(amount || 0).toLocaleString('en-IN')} (ICICI Bank Gateway)</span>
+                    <span>Proceed to Donate ₹{Number(amount || 0).toLocaleString('en-IN')}</span>
                     <ArrowRight size={20} />
                   </>
                 )}
@@ -398,7 +459,7 @@ const DonatePageV2 = () => {
               <div className="flex flex-wrap items-center justify-center gap-4 text-xs text-stone-500 text-center">
                 <span className="flex items-center gap-1">
                   <ShieldCheck size={14} className="text-emerald-600" />
-                  ICICI Bank Gateway Return URL
+                  Razorpay 256-Bit SSL Encrypted
                 </span>
                 <span>•</span>
                 <span>All UPI (GPay/PhonePe/Paytm), Cards & Net Banking</span>

@@ -26,7 +26,7 @@ const ShippingPolicyPage = () => {
         },
         {
           heading: "2. Instant Digital Service Delivery (E-Pass & Receipt)",
-          text: "Upon successful payment of the registration fee via the secure ICICI Bank Payment Gateway, service confirmation is instant. A digital Registration Pass containing a unique Devotee Registration Number and secure QR Code is displayed on-screen for immediate download and print. Additionally, an electronic confirmation message with registration details is dispatched automatically to the devotee's registered WhatsApp number and/or Email ID within 5 to 15 minutes."
+          text: "Upon successful payment of the registration fee via the secure online payment gateway (Razorpay), service confirmation is instant. A digital Registration Pass containing a unique Devotee Registration Number and secure QR Code is displayed on-screen for immediate download and print. Additionally, an electronic confirmation message with registration details is dispatched automatically to the devotee's registered WhatsApp number and/or Email ID within 5 to 15 minutes."
         },
         {
           heading: "3. Physical Devotee Kit & Official ID Badge Handover (Fulfillment)",
@@ -63,7 +63,7 @@ const ShippingPolicyPage = () => {
         },
         {
           heading: "२. तात्काळ डिजिटल सेवा वितरण (ई-पास व पावती)",
-          text: "आयसीआयसीआय बँक गेटवेमार्फत नोंदणी शुल्क यशस्वीरित्या भरल्यानंतर नोंदणीची पूर्तता तात्काळ होते. संगणकावर/मोबाईलवर तात्काळ अधिकृत नोंदणी क्रमांक व क्यूआर कोड असलेला डिजिटल पास उपलब्ध होतो. याव्यतिरिक्त नोंदणीकृत व्हॉट्सॲप नंबर व ईमेलवर ५ ते १५ मिनिटांत अधिकृत पावती व नोंदणी संदेश पाठवला जातो."
+          text: "रेझरपे (Razorpay) गेटवेमार्फत नोंदणी शुल्क यशस्वीरित्या भरल्यानंतर नोंदणीची पूर्तता तात्काळ होते. संगणकावर/मोबाईलवर तात्काळ अधिकृत नोंदणी क्रमांक व क्यूआर कोड असलेला डिजिटल पास उपलब्ध होतो. याव्यतिरिक्त नोंदणीकृत व्हॉट्सॲप नंबर व ईमेलवर ५ ते १५ मिनिटांत अधिकृत पावती व नोंदणी संदेश पाठवला जातो."
         },
         {
           heading: "३. पदयात्री किट व अधिकृत ओळखपत्र प्रत्यक्ष वाटप (Fulfillment)",
@@ -100,7 +100,7 @@ const ShippingPolicyPage = () => {
         },
         {
           heading: "२. तत्काल डिजिटल सेवा वितरण (ई-पास व रसीद)",
-          text: "आईसीआईसीआई बैंक गेटवे के माध्यम से सफल भुगतान होते ही सेवा की पुष्टि तुरंत हो जाती है। स्क्रीन पर यूनिक रजिस्ट्रेशन नंबर और क्यूआर कोड युक्त डिजिटल पास तुरंत डाउनलोड हेतु उपलब्ध होता है। इसके अलावा पंजीकृत व्हाट्सएप व ईमेल पर ५ से १५ मिनट के भीतर पुष्टि संदेश भेजा जाता है।"
+          text: "रेज़रपे (Razorpay) गेटवे के माध्यम से सफल भुगतान होते ही सेवा की पुष्टि तुरंत हो जाती है। स्क्रीन पर यूनिक रजिस्ट्रेशन नंबर और क्यूआर कोड युक्त डिजिटल पास तुरंत डाउनलोड हेतु उपलब्ध होता है। इसके अलावा पंजीकृत व्हाट्सएप व ईमेल पर ५ से १५ मिनट के भीतर पुष्टि संदेश भेजा जाता है।"
         },
         {
           heading: "३. भौतिक पदयात्री किट एवं आधिकारिक पहचान पत्र वितरण",

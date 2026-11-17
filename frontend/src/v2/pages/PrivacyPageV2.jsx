@@ -37,7 +37,7 @@ const PrivacyPageV2 = () => {
         },
         {
           heading: "5. Digital Security & Payment Gateway Isolation",
-          text: "All online registration fee transactions are processed through encrypted banking tunnels powered by ICICI Bank Payment Gateway. Our web servers do not capture, record, or store any sensitive banking credentials, card numbers, or UPI PINs. All registration data is maintained on authenticated, SSL-secured cloud infrastructure."
+          text: "All online registration fee transactions are processed through encrypted banking tunnels powered by Razorpay Payment Gateway. Our web servers do not capture, record, or store any sensitive banking credentials, card numbers, or UPI PINs. All registration data is maintained on authenticated, SSL-secured cloud infrastructure."
         },
         {
           heading: "6. Photographic Records & Community Commemoration",
@@ -70,7 +70,7 @@ const PrivacyPageV2 = () => {
         },
         {
           heading: "५. डिजिटल सुरक्षा व बँकिंग गोपनीयता",
-          text: "सर्व ऑनलाइन नोंदणी व्यवहार आयसीआयसीआय बँक (ICICI Bank) पेमेंट गेटवेच्या सुरक्षित एन्क्रिप्टेड प्रणालीमार्फत होतात. मंडळाच्या सर्व्हरवर कोणत्याही बँकेचा पिन अथवा पासवर्ड साठवला जात नाही. सर्व डेटा SSL सुरक्षित सर्व्हरवर ठेवला जातो."
+          text: "सर्व ऑनलाइन नोंदणी व्यवहार रेझरपे (Razorpay) पेमेंट गेटवेच्या सुरक्षित एन्क्रिप्टेड प्रणालीमार्फत होतात. मंडळाच्या सर्व्हरवर कोणत्याही बँकेचा पिन अथवा पासवर्ड साठवला जात नाही. सर्व डेटा SSL सुरक्षित सर्व्हरवर ठेवला जातो."
         },
         {
           heading: "६. सार्वजनिक कार्यक्रमांचे छायांकन",
@@ -103,7 +103,7 @@ const PrivacyPageV2 = () => {
         },
         {
           heading: "५. डिजिटल भुगतान सुरक्षा",
-          text: "ऑनलाइन पंजीकरण शुल्क सुरक्षित आईसीआईसीआई बैंक पेमेंट गेटवे के माध्यम से लिया जाता है। किसी भी प्रकार का बैंक पासवर्ड अथवा यूपीआई पिन हमारे पास सुरक्षित नहीं किया जाता।"
+          text: "ऑनलाइन पंजीकरण शुल्क सुरक्षित रेज़रपे (Razorpay) पेमेंट गेटवे के माध्यम से लिया जाता है। किसी भी प्रकार का बैंक पासवर्ड अथवा यूपीआई पिन हमारे पास सुरक्षित नहीं किया जाता।"
         },
         {
           heading: "६. मीडिया एवं छायांकन",

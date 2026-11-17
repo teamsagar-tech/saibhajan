@@ -77,7 +77,7 @@ const Footer = () => {
                 <li className="flex gap-2 items-start justify-center md:justify-start text-left">
                   <ChevronRight className="text-orange-600 w-4 h-4 shrink-0 mt-0.5" />
                   <p>
-                    Digital passes are issued instantly upon ICICI Bank payment confirmation. Kit handover takes place at the Mandal office prior to departure.
+                    Digital passes are issued instantly upon online payment confirmation. Kit handover takes place at the Mandal office prior to departure.
                   </p>
                 </li>
              </ul>

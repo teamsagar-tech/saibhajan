@@ -64,7 +64,7 @@ const HomePage = () => {
           </p>
 
           <p className="text-xs sm:text-sm text-stone-600 font-light mb-8 max-w-3xl mx-auto leading-relaxed text-justify sm:text-center">
-            श्री साईभजन सांस्कृतिक मंडळ (भांडुप) आयोजित वार्षिक शिर्डी पदयात्रेसाठी भाविकांना लांबचा प्रवास करून प्रत्यक्ष कार्यालयात न येता घरबसल्या सुलभ ऑनलाइन नोंदणी करता यावी यासाठी हे पोर्टल तयार करण्यात आले आहे. सर्व नोंदणीकृत पदयात्रींना सुरक्षित आयसीआयसीआय बँक (ICICI Bank) पेमेंट गेटवेमार्फत नोंदणी शुल्क भरून तात्काळ डिजिटल पास व पावती उपलब्ध होते.
+            श्री साईभजन सांस्कृतिक मंडळ (भांडुप) आयोजित वार्षिक शिर्डी पदयात्रेसाठी भाविकांना लांबचा प्रवास करून प्रत्यक्ष कार्यालयात न येता घरबसल्या सुलभ ऑनलाइन नोंदणी करता यावी यासाठी हे पोर्टल तयार करण्यात आले आहे. सर्व नोंदणीकृत पदयात्रींना सुरक्षित रेझरपे (Razorpay) पेमेंट गेटवेमार्फत नोंदणी शुल्क भरून तात्काळ डिजिटल पास व पावती उपलब्ध होते.
           </p>
 
           {/* Action Buttons */}
@@ -101,7 +101,7 @@ const HomePage = () => {
               <span>वार्षिक पदयात्री भाविक</span>
             </div>
             <div className="bg-white/80 border border-orange-100 p-2.5 rounded-xl shadow-xs">
-              <span className="text-[#e3000f] block text-base font-bold">ICICI Bank</span>
+              <span className="text-[#e3000f] block text-base font-bold">Razorpay</span>
               <span>सुरक्षित पेमेंट गेटवे</span>
             </div>
           </div>
@@ -142,7 +142,7 @@ const HomePage = () => {
               </div>
               <h3 className="font-bold text-stone-900 text-base mb-2">नोंदणी शुल्क भरा</h3>
               <p className="text-xs text-stone-600 leading-relaxed">
-                आयसीआयसीआय बँक (ICICI Bank) पेमेंट गेटवेमार्फत यूपीआय (GPay, PhonePe, Paytm), डेबिट/क्रेडिट कार्ड अथवा नेट बँकिंगने सुरक्षित शुल्क भरा.
+                रेझरपे (Razorpay) पेमेंट गेटवेमार्फत यूपीआय (GPay, PhonePe, Paytm), डेबिट/क्रेडिट कार्ड अथवा नेट बँकिंगने सुरक्षित शुल्क भरा.
               </p>
             </div>
 

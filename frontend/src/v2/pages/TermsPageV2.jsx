@@ -44,7 +44,7 @@ const TermsPageV2 = () => {
         },
         {
           heading: "7. Payment Gateway Integration",
-          text: "Online registration fees are processed securely via verified banking infrastructure powered by ICICI Bank Payment Gateway. Transaction confirmations and electronic receipts are issued immediately upon payment authorization."
+          text: "Online registration fees are processed securely via verified banking infrastructure powered by Razorpay Payment Gateway. Transaction confirmations and electronic receipts are issued immediately upon payment authorization."
         },
         {
           heading: "8. Amendments",
@@ -84,7 +84,7 @@ const TermsPageV2 = () => {
         },
         {
           heading: "७. सुरक्षित बँकिंग व पेमेंट गेटवे",
-          text: "नोंदणी शुल्क सुरक्षित आयसीआयसीआय बँक (ICICI Bank) पेमेंट गेटवेमार्फत स्वीकारले जाते. इंटरनेट अथवा बँक सर्व्हरच्या त्रुटींसाठी दात्याची रक्कम कापली गेल्यास परतावा नियमानुसार तात्काळ सोडवणूक केली जाते."
+          text: "नोंदणी शुल्क सुरक्षित रेझरपे (Razorpay) पेमेंट गेटवेमार्फत स्वीकारले जाते. इंटरनेट अथवा बँक सर्व्हरच्या त्रुटींसाठी दात्याची रक्कम कापली गेल्यास परतावा नियमानुसार तात्काळ सोडवणूक केली जाते."
         },
         {
           heading: "८. नियमावलीतील बदल",

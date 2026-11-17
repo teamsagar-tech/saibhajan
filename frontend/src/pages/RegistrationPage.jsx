@@ -571,22 +571,7 @@ export default function RegistrationPage({ isCashier = false, isVolunteerForm = 
             navigate(`/registrations/${targetId}/form?autoPrint=true`);
           }, 600);
         } else {
-          toast.success("नोंदणी जतन झाली! पेमेंट गेटवेकडे पुनर्निर्देशित करत आहे...");
-          try {
-            const payRes = await fetch('/api/payment/icici/initiate', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ registrationId: data.data.id })
-            });
-            const payData = await payRes.json();
-            if (payData.success && payData.paymentURL) {
-              window.location.href = payData.paymentURL;
-              return;
-            }
-          } catch (payErr) {
-            console.error('ICICI PG redirect failed, navigating to payment portal:', payErr);
-          }
-          // Fallback to /payment page if auto-redirect doesn't trigger
+          toast.success("नोंदणी जतन झाली! पेमेंट पानाकडे पुनर्निर्देशित करत आहे...");
           navigate(`/payment?id=${data.data.id}`);
           return;
         }
@@ -1010,7 +995,7 @@ export default function RegistrationPage({ isCashier = false, isVolunteerForm = 
                 onClick={handleInitialSubmit} 
                 disabled={!isCashier && !isSaiBaba && (!formData.mobileNumber || formData.mobileNumber.length < 10 || !otp)}
               >
-                {isSaiBaba ? 'नोंदणी करा / Register Form ॐ' : (isCashier ? 'Review & Submit Cash Form' : `नोंदणी व शुल्क भरा ₹${currentFee} (ICICI Bank Gateway) / Register & Pay`)}
+                {isSaiBaba ? 'नोंदणी करा / Register Form ॐ' : (isCashier ? 'Review & Submit Cash Form' : `नोंदणी व शुल्क भरा ₹${currentFee} (Online Payment) / Register & Pay`)}
               </Button>
             </CardFooter>
           </>

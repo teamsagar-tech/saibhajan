@@ -55,8 +55,9 @@ export default function PaymentPage() {
   const [regStatus, setRegStatus] = useState(null);
   const [payStatus, setPayStatus] = useState(null);
   const [userName, setUserName] = useState('');
+  const [userData, setUserData] = useState(null);
   const [verifying, setVerifying] = useState(Boolean(registrationId));
-  const [razorpayKey, setRazorpayKey] = useState('');
+  const [razorpayKey, setRazorpayKey] = useState('rzp_live_U1At7nTmP34iDx');
 
   // Donation details state
   const [donationDetails, setDonationDetails] = useState(null);
@@ -93,6 +94,7 @@ export default function PaymentPage() {
           setRegStatus(data.data.status);
           setPayStatus(data.data.paymentStatus);
           setUserName(data.data.fullName);
+          setUserData(data.data);
         } else {
           toast.error('Registration not found');
         }
@@ -144,28 +146,103 @@ export default function PaymentPage() {
     }
   };
 
-  const handleIciciPayment = async () => {
+  const loadRazorpay = () => {
+    return new Promise((resolve) => {
+      if (window.Razorpay) {
+        resolve(true);
+        return;
+      }
+      const script = document.createElement('script');
+      script.src = 'https://checkout.razorpay.com/v1/checkout.js';
+      script.onload = () => resolve(true);
+      script.onerror = () => resolve(false);
+      document.body.appendChild(script);
+    });
+  };
+
+  const handleRazorpayPayment = async () => {
     setLoading(true);
+    const res = await loadRazorpay();
+    if (!res) {
+      toast.error('Payment gateway SDK failed to load. Are you online?');
+      setLoading(false);
+      return;
+    }
+
     try {
-      const res = await fetch('/api/payment/icici/initiate', {
+      const orderRes = await fetch('/api/payment/create-order', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          registrationId,
-          couponCode: couponApplied ? couponCode : undefined
-        })
+        body: JSON.stringify({ registrationId, couponCode: couponApplied ? couponCode : undefined })
       });
-      const data = await res.json();
-      if (data.success && data.paymentURL) {
-        toast.success('Redirecting to ICICI Bank Payment Gateway...');
-        window.location.href = data.paymentURL;
+      const orderData = await orderRes.json();
+      
+      if (!orderData.success) {
+        toast.error(orderData.message || 'Failed to create Razorpay order');
+        setLoading(false);
         return;
-      } else {
-        toast.error(data.message || 'Failed to initiate ICICI payment');
       }
+
+      if (orderData.isFree) {
+        toast.success('Registration completed with 100% discount!');
+        setPayStatus('Completed');
+        setLoading(false);
+        setTimeout(() => {
+          navigate(`/registrations/${registrationId}/form?autoPrint=true`);
+        }, 800);
+        return;
+      }
+
+      const options = {
+        key: orderData.key || razorpayKey || 'rzp_live_U1At7nTmP34iDx',
+        amount: orderData.order.amount,
+        currency: orderData.order.currency || 'INR',
+        name: "श्री साईभजन सांस्कृतिक मंडळ",
+        description: "वार्षिक पालखी पदयात्रा नोंदणी शुल्क",
+        image: "/logo.png",
+        order_id: orderData.order.id,
+        prefill: {
+          name: userData?.fullName || userName || '',
+          contact: userData?.mobileNumber || '',
+          email: userData?.email || ''
+        },
+        handler: async function (response) {
+          try {
+            const verifyRes = await fetch('/api/payment/verify', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                ...response,
+                registrationId
+              })
+            });
+            const verifyData = await verifyRes.json();
+            if (verifyData.success) {
+              toast.success('Payment verified successfully!');
+              setPayStatus('Completed');
+              setTimeout(() => {
+                navigate(`/registrations/${registrationId}/form?autoPrint=true`);
+              }, 1200);
+            } else {
+              toast.error(verifyData.message || 'Payment verification failed');
+            }
+          } catch (e) {
+            toast.error('Error verifying payment');
+          }
+        },
+        theme: {
+          color: "#e3000f"
+        }
+      };
+
+      const paymentObject = new window.Razorpay(options);
+      paymentObject.on('payment.failed', function (response) {
+        toast.error(response.error?.description || 'Payment was unsuccessful');
+      });
+      paymentObject.open();
     } catch (err) {
       console.error(err);
-      toast.error('Network error connecting to ICICI gateway');
+      toast.error('Error processing payment');
     }
     setLoading(false);
   };
@@ -234,7 +311,7 @@ export default function PaymentPage() {
     const address = donationDetails?.address || '';
     const seva = donationDetails?.sevaType || 'पदयात्रा अन्नदान व महाप्रसाद';
     const amountVal = donationDetails?.amount || amountParam || '1100';
-    const mode = donationDetails?.paymentMode || 'ICICI Bank Gateway (UPI / Online)';
+    const mode = donationDetails?.paymentMode || 'Razorpay Gateway (UPI / Online)';
     const txn = donationDetails?.transactionId || txnIdParam || '';
     const receiptNum = donationDetails?.receiptNumber || receiptParam || 'DON-2026';
     const dateStr = donationDetails?.createdAt 
@@ -678,15 +755,16 @@ export default function PaymentPage() {
           </CardContent>
           <CardFooter className="flex flex-col gap-3">
             <Button 
-              className="w-full text-base h-12 bg-gradient-to-r from-orange-600 via-amber-600 to-orange-600 hover:from-orange-700 hover:to-amber-700 text-white font-bold shadow-md cursor-pointer" 
-              onClick={handleIciciPayment} 
+              className="w-full text-base h-12 bg-gradient-to-r from-red-600 via-[#e3000f] to-red-600 hover:from-red-700 hover:to-red-800 text-white font-bold shadow-md cursor-pointer flex items-center justify-center gap-2" 
+              onClick={handleRazorpayPayment} 
               disabled={loading}
             >
-              {loading ? 'Connecting ICICI Gateway...' : 'Pay Registration Fee (ICICI Bank Gateway)'}
+              <ShieldCheck size={18} />
+              {loading ? 'Connecting Razorpay Gateway...' : 'Pay Registration Fee (Razorpay - UPI / Cards / NetBanking)'}
             </Button>
 
             <p className="text-[11px] text-center text-stone-500">
-              Secured with 256-bit SSL encryption. All major UPI, Debit/Credit Cards & Net Banking accepted.
+              Secured with 256-bit SSL encryption. All major UPI (Google Pay, PhonePe, Paytm), Debit/Credit Cards & Net Banking accepted.
             </p>
           </CardFooter>
         </Card>
@@ -695,8 +773,8 @@ export default function PaymentPage() {
   }
 
   // --------------------------------------------------------------------------
-  // CASE 3: ICICI BANK AUDITOR / GENERAL PORTAL LANDING (no ?id and no ?status)
-  // Provides active Return URL & Payment Gateway landing page with verification.
+  // CASE 3: GENERAL PORTAL LANDING / STATUS VERIFICATION (no ?id and no ?status)
+  // Provides active Devotee lookup & Payment Gateway verification portal.
   // --------------------------------------------------------------------------
   return (
     <div className="min-h-screen bg-[#FDFBF7] py-12 px-4 flex flex-col items-center justify-center text-stone-800">
@@ -705,7 +783,7 @@ export default function PaymentPage() {
         <div className="text-center space-y-3">
           <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold uppercase tracking-wider">
             <ShieldCheck size={16} className="text-emerald-600" />
-            <span>ICICI Bank Payment Gateway • Verified Merchant Return Portal</span>
+            <span>Secure Payment Gateway • Devotee Status Verification Portal</span>
           </div>
           <h1 className="text-3xl md:text-4xl font-serif font-bold text-stone-900">
             श्री साईभजन सांस्कृतिक मंडळ
@@ -757,7 +835,7 @@ export default function PaymentPage() {
               </div>
             )}
 
-            {/* Quick Links for ICICI Bank Compliance Auditors & Devotees */}
+            {/* Quick Links for Devotees & Verification */}
             <div className="pt-4 border-t border-stone-200">
               <h3 className="text-xs font-bold text-stone-500 uppercase tracking-widest mb-3">
                 Live Online Forms
@@ -795,7 +873,7 @@ export default function PaymentPage() {
               </div>
             </div>
 
-            {/* Trust & Merchant Information required by ICICI Bank */}
+            {/* Trust & Merchant Information */}
             <div className="bg-stone-50 rounded-2xl p-4 border border-stone-200 text-xs text-stone-600 space-y-1.5">
               <div className="flex items-center gap-2 font-bold text-stone-800">
                 <ShieldCheck size={16} className="text-orange-600" />
