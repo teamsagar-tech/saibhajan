@@ -5,7 +5,7 @@ export const DEFAULT_FEE_SLABS = [
     id: 'slab-1',
     label: 'पहिली मुदत (Till 21 Dec, 6:00 AM)',
     until: '2026-12-21T06:00',
-    fee: 1700
+    fee: 10
   },
   {
     id: 'slab-2',
@@ -50,7 +50,7 @@ export async function getCurrentRegistrationFee() {
         const slabDate = new Date(slab.until);
         if (now <= slabDate) {
           return {
-            amount: parseInt(slab.fee, 10) || 1700,
+            amount: parseInt(slab.fee, 10) || 10,
             currentSlab: slab,
             allSlabs: sortedSlabs
           };
@@ -68,7 +68,7 @@ export async function getCurrentRegistrationFee() {
   } catch (err) {
     console.error('Error in getCurrentRegistrationFee:', err);
     return {
-      amount: 1700,
+      amount: 10,
       currentSlab: DEFAULT_FEE_SLABS[0],
       allSlabs: DEFAULT_FEE_SLABS
     };

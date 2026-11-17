@@ -101,7 +101,7 @@ export default function RegistrationPage({ isCashier = false, isVolunteerForm = 
   const [registrationEndDate, setRegistrationEndDate] = useState(null);
   const [timeRemaining, setTimeRemaining] = useState('');
   const [marathiNameEdited, setMarathiNameEdited] = useState(false);
-  const [currentFee, setCurrentFee] = useState(1700);
+  const [currentFee, setCurrentFee] = useState(10);
   const [feeSlabs, setFeeSlabs] = useState([]);
   const [activeSlab, setActiveSlab] = useState(null);
 

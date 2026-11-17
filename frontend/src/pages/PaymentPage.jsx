@@ -47,7 +47,7 @@ export default function PaymentPage() {
   const amountParam = params.get('amount') || '';
 
   const [loading, setLoading] = useState(false);
-  const [basePrice, setBasePrice] = useState(1700);
+  const [basePrice, setBasePrice] = useState(10);
   const [couponCode, setCouponCode] = useState('');
   const [discountAmount, setDiscountAmount] = useState(0);
   const [couponApplied, setCouponApplied] = useState(false);
