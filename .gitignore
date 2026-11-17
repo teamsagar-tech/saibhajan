@@ -1,0 +1,4 @@
+temp/
+scratch/
+*.tmp
+.DS_Store
