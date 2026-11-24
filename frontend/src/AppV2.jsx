@@ -16,6 +16,8 @@ import GalleryPageV2 from './v2/pages/GalleryPageV2';
 import ArticlesPageV2 from './v2/pages/ArticlesPageV2';
 import ShippingPolicyPage from './pages/ShippingPolicyPage';
 import RegistrationPage from './pages/RegistrationPage';
+import PaymentPage from './pages/PaymentPage';
+import PadyatriFormView from './pages/PadyatriFormView';
 
 const AppV2 = () => {
   return (
@@ -38,15 +40,21 @@ const AppV2 = () => {
       <Route path="/fulfillment" element={<ShippingPolicyPage />} />
       <Route path="/sahkarya" element={<SahkaryaPageV2 />} />
       <Route path="/sahkarya-mandal" element={<SahkaryaPageV2 />} />
-      <Route path="/karyakari" element={<Navigate to="/v2/sahkarya" replace />} />
+      <Route path="/karyakari" element={<Navigate to="/sahkarya" replace />} />
       <Route path="/contact" element={<ContactPageV2 />} />
       <Route path="/gallery" element={<GalleryPageV2 />} />
       <Route path="/audio" element={<GalleryPageV2 />} />
       <Route path="/donate" element={<Navigate to="/register" replace />} />
-      <Route path="/register/saibaba" element={<RegistrationPage isSaiBaba={true} />} />
-      <Route path="/saibaba" element={<RegistrationPage isSaiBaba={true} />} />
-      <Route path="/om" element={<RegistrationPage isSaiBaba={true} />} />
-      <Route path="/register/om" element={<RegistrationPage isSaiBaba={true} />} />
+      <Route path="/register" element={<RegistrationPage />} />
+      <Route path="/register/saibaba" element={<Navigate to="/register" replace />} />
+      <Route path="/saibaba" element={<Navigate to="/register" replace />} />
+      <Route path="/om" element={<Navigate to="/register" replace />} />
+      <Route path="/register/om" element={<Navigate to="/register" replace />} />
+      <Route path="/saibaba-registration" element={<Navigate to="/register" replace />} />
+      <Route path="/payment" element={<PaymentPage />} />
+      <Route path="/registrations/:id/form" element={<PadyatriFormView />} />
+      {/* Catch-all fallback */}
+      <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );
 };

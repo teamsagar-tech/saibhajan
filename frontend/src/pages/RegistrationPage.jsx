@@ -1,5 +1,5 @@
 import toast from 'react-hot-toast';
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import useSEO from '../hooks/useSEO';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { io } from 'socket.io-client';
@@ -8,12 +8,12 @@ import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter }
 import { Input } from '../components/ui/input';
 import { Label } from '../components/ui/label';
 import { Button } from '../components/ui/button';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '../components/ui/dialog';
 import { Checkbox } from '../components/ui/checkbox';
-import { Printer, FileText, RotateCcw, Users, Clock, AlertTriangle } from 'lucide-react';
+import { Printer, FileText, RotateCcw, Users, Clock, AlertTriangle, CheckCircle2, ShieldCheck, Lock, ExternalLink, Download } from 'lucide-react';
 import LiveCameraCapture from '../components/LiveCameraCapture';
 import { getBrowserConfig } from '../utils/browserConfig';
+import { compressImageFile } from '../utils/imageCompress';
 
 const AnimatedCounter = ({ targetValue, className = "text-3xl md:text-5xl font-black text-slate-900" }) => {
   const [count, setCount] = useState(0);
@@ -61,12 +61,21 @@ export default function RegistrationPage({ isCashier = false, isVolunteerForm = 
 
   const searchParams = new URLSearchParams(location.search);
   const path = location.pathname.toLowerCase();
-  const isSaiBaba = isSaiBabaProp || 
+  const isSaiBabaAttempt = isSaiBabaProp || 
     path.includes('saibaba') || 
     path.includes('/om') ||
     path === '/om' ||
     searchParams.get('saibaba') === 'true' ||
     searchParams.get('om') === 'true';
+
+  useEffect(() => {
+    if (isSaiBabaAttempt) {
+      navigate('/register', { replace: true });
+    }
+  }, [isSaiBabaAttempt, navigate]);
+
+  // Form 0 is permanently reserved and locked. Public submissions are completely disabled.
+  const isSaiBaba = false;
 
   useEffect(() => {
     if (isSaiBaba) {
@@ -75,6 +84,18 @@ export default function RegistrationPage({ isCashier = false, isVolunteerForm = 
       document.title = isCashier ? "New Cash Registration" : "Registration - Padyatra 2026";
     }
   }, [isCashier, isSaiBaba]);
+
+  // Prevent accidental pull-to-refresh on mobile browsers (Samsung Internet / Android Chrome / WA4A) while filling the form
+  useEffect(() => {
+    const prevHtml = document.documentElement.style.overscrollBehaviorY;
+    const prevBody = document.body.style.overscrollBehaviorY;
+    document.documentElement.style.overscrollBehaviorY = 'contain';
+    document.body.style.overscrollBehaviorY = 'contain';
+    return () => {
+      document.documentElement.style.overscrollBehaviorY = prevHtml;
+      document.body.style.overscrollBehaviorY = prevBody;
+    };
+  }, []);
   
   // State for form configuration
   const [formFields, setFormFields] = useState([]);
@@ -89,7 +110,10 @@ export default function RegistrationPage({ isCashier = false, isVolunteerForm = 
   const [loading, setLoading] = useState(false);
   const [otpSent, setOtpSent] = useState(false);
   const [showTerms, setShowTerms] = useState(false);
+  const [showInstructionModal, setShowInstructionModal] = useState(false);
+  const [instructionPdfLang, setInstructionPdfLang] = useState('mr'); // 'mr' or 'en'
   const [termsAccepted, setTermsAccepted] = useState(false);
+  const [hasReadTerms, setHasReadTerms] = useState(false);
   const [registrationSuccess, setRegistrationSuccess] = useState(false);
   const [submittedRegistration, setSubmittedRegistration] = useState(null);
   
@@ -107,6 +131,175 @@ export default function RegistrationPage({ isCashier = false, isVolunteerForm = 
 
   // Hardcoded OTP field since it's required for auth logic
   const [otp, setOtp] = useState('');
+  const [isOtpVerified, setIsOtpVerified] = useState(false);
+  const [verifyingOtp, setVerifyingOtp] = useState(false);
+  const [otpCooldown, setOtpCooldown] = useState(0);
+  const [cooldownPhone, setCooldownPhone] = useState('');
+  const [existingRegModal, setExistingRegModal] = useState(null);
+  const lastOtpRequestedPhoneRef = useRef('');
+
+  // Reserved-Aadhaar Gate state when REGISTRATION_STATUS === 'PREBOOKED_ONLY'
+  const [prebookingAadhar, setPrebookingAadhar] = useState('');
+  const [prebookingVerified, setPrebookingVerified] = useState(false);
+  const [checkingPrebooking, setCheckingPrebooking] = useState(false);
+  const [prebookingError, setPrebookingError] = useState('');
+
+  const verifyPrebookingAadhar = async (rawValue) => {
+    const clean = String(rawValue !== undefined ? rawValue : prebookingAadhar).replace(/[^0-9]/g, '').slice(0, 12);
+    setPrebookingAadhar(clean);
+    setPrebookingError('');
+    if (clean.length !== 12) {
+      const msg = 'कृपया अचूक १२ अंकी आधार क्रमांक प्रविष्ट करा (Please enter a valid 12-digit Aadhaar number).';
+      setPrebookingError(msg);
+      toast.error(msg);
+      return;
+    }
+
+    setCheckingPrebooking(true);
+    try {
+      const res = await fetch('/api/registrations/check-prebooking', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ aadharNumber: clean })
+      });
+      const data = await res.json();
+      if (data.success && data.allowed) {
+        setPrebookingVerified(true);
+        setPrebookingError('');
+        // Pre-fill idNumber in formData / dynamicData based on field schema
+        const idField = formFields.find(f => f.name === 'idNumber');
+        if (!idField || idField.isCore) {
+          setFormData(prev => ({ 
+            ...prev, 
+            idNumber: clean,
+            fullName: prev.fullName || data.devoteeName || '',
+            mobileNumber: prev.mobileNumber || data.mobileNumber || ''
+          }));
+        } else {
+          setDynamicData(prev => ({ ...prev, idNumber: clean }));
+          setFormData(prev => ({
+            ...prev,
+            fullName: prev.fullName || data.devoteeName || '',
+            mobileNumber: prev.mobileNumber || data.mobileNumber || ''
+          }));
+        }
+        toast.success(data.message || 'आधार क्रमांक आरक्षित यादीत सत्यापित झाला आहे!');
+      } else {
+        if (data.hasPendingPayment || data.alreadyPaid) {
+          setExistingRegModal(data);
+          return;
+        }
+        const msg = data.message || 'हा आधार क्रमांक आरक्षित यादीत आढळला नाही (This Aadhaar number is not in the reserved list).';
+        setPrebookingError(msg);
+        toast.error(msg);
+      }
+    } catch (err) {
+      console.error('Error verifying reserved Aadhaar:', err);
+      const msg = 'आधार पडताळणी करताना त्रुटी आली. कृपया पुन्हा प्रयत्न करा.';
+      setPrebookingError(msg);
+      toast.error(msg);
+    } finally {
+      setCheckingPrebooking(false);
+    }
+  };
+
+  // Keep verified reserved Aadhaar synced with form fields even if formFields finish loading after check
+  useEffect(() => {
+    if (!prebookingVerified || !prebookingAadhar) return;
+    const idField = formFields.find(f => f.name === 'idNumber');
+    if (!idField || idField.isCore) {
+      setFormData(prev => (prev.idNumber === prebookingAadhar ? prev : { ...prev, idNumber: prebookingAadhar }));
+    } else {
+      setDynamicData(prev => (prev.idNumber === prebookingAadhar ? prev : { ...prev, idNumber: prebookingAadhar }));
+    }
+  }, [prebookingVerified, prebookingAadhar, formFields]);
+
+  // 10-Minute Cooldown countdown timer for OTP (600 seconds)
+  useEffect(() => {
+    if (otpCooldown <= 0) return;
+    const timer = setInterval(() => {
+      setOtpCooldown(prev => {
+        if (prev <= 1) {
+          clearInterval(timer);
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [otpCooldown]);
+
+  // Restore active cooldown from sessionStorage if page reloaded
+  useEffect(() => {
+    try {
+      const savedPhone = sessionStorage.getItem('otpCooldownPhone');
+      const savedExpiry = sessionStorage.getItem('otpCooldownExpiry');
+      if (savedPhone && savedExpiry) {
+        const remaining = Math.ceil((parseInt(savedExpiry, 10) - Date.now()) / 1000);
+        if (remaining > 0) {
+          setCooldownPhone(savedPhone);
+          setOtpCooldown(remaining);
+          lastOtpRequestedPhoneRef.current = savedPhone;
+        } else {
+          sessionStorage.removeItem('otpCooldownPhone');
+          sessionStorage.removeItem('otpCooldownExpiry');
+        }
+      }
+    } catch (e) {}
+  }, []);
+
+  const startOtpCooldown = (phone, seconds = 600) => {
+    setOtpCooldown(seconds);
+    setCooldownPhone(phone);
+    try {
+      const expiry = Date.now() + seconds * 1000;
+      sessionStorage.setItem('otpCooldownPhone', phone);
+      sessionStorage.setItem('otpCooldownExpiry', String(expiry));
+    } catch (e) {}
+  };
+
+  const formatCooldown = (seconds) => {
+    const m = Math.floor(seconds / 60);
+    const s = seconds % 60;
+    return `${m}:${s < 10 ? '0' : ''}${s}`;
+  };
+
+  const verifyOTP = async (codeToVerify) => {
+    const code = codeToVerify || otp;
+    const cleanCode = String(code || '').trim();
+    if (!cleanCode || cleanCode.length !== 6) {
+      toast.error("कृपया ६ अंकी ओटीपी प्रविष्ट करा (Please enter a valid 6-digit OTP).");
+      return;
+    }
+    const phone = formData.mobileNumber;
+    if (!phone) {
+      toast.error("Please enter a mobile number first.");
+      return;
+    }
+    setVerifyingOtp(true);
+    try {
+      const res = await fetch('/api/registrations/verify-otp', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          mobileNumber: phone,
+          otp: cleanCode
+        })
+      });
+      const data = await res.json();
+      if (data.success) {
+        setIsOtpVerified(true);
+        toast.success("🎉 व्हॉट्सॲप नंबर पडताळणी यशस्वी! (Mobile verified successfully!)");
+      } else {
+        toast.error(data.message || "Invalid OTP (अवैध ओटीपी).");
+      }
+    } catch (err) {
+      console.error("Error verifying OTP:", err);
+      toast.error("Error verifying OTP. Please try again.");
+    } finally {
+      setVerifyingOtp(false);
+    }
+  };
 
   useEffect(() => {
     fetchStatusAndFields();
@@ -250,10 +443,13 @@ export default function RegistrationPage({ isCashier = false, isVolunteerForm = 
         const initialForm = {};
         const initialDynamic = {};
         data.data.forEach(field => {
+          const defaultVal = (field.type === 'select' && Array.isArray(field.options) && field.options.length === 1)
+            ? field.options[0]
+            : '';
           if (field.isCore && field.type !== 'file') {
-            initialForm[field.name] = '';
+            initialForm[field.name] = defaultVal;
           } else if (!field.isCore && field.type !== 'file') {
-            initialDynamic[field.name] = '';
+            initialDynamic[field.name] = defaultVal;
           }
         });
 
@@ -300,9 +496,14 @@ export default function RegistrationPage({ isCashier = false, isVolunteerForm = 
     }
 
     if (field.name === 'mobileNumber' && !isCashier && !isSaiBaba) {
+      if (val !== formData.mobileNumber) {
+        setIsOtpVerified(false);
+      }
       if (val.length === 10) {
         setOtpSent(true);
-        requestOTP(val);
+        if (lastOtpRequestedPhoneRef.current !== val && (cooldownPhone !== val || otpCooldown <= 0)) {
+          requestOTP(val);
+        }
       }
     }
   };
@@ -320,14 +521,19 @@ export default function RegistrationPage({ isCashier = false, isVolunteerForm = 
 
   const handleSelectChange = (value, field) => {
     if (field.isCore) {
-      setFormData({ ...formData, [field.name]: value });
+      setFormData(prev => ({ ...prev, [field.name]: value }));
     } else {
-      setDynamicData({ ...dynamicData, [field.name]: value });
+      setDynamicData(prev => ({ ...prev, [field.name]: value }));
     }
   };
 
-  const handleFileChange = (e, field) => {
-    setFiles({ ...files, [field.name]: e.target.files[0] });
+  const handleFileChange = async (e, field) => {
+    const rawFile = e.target.files?.[0];
+    if (!rawFile) return;
+    const maxDimension = field.name.toLowerCase().includes('photo') ? 1000 : 1400;
+    const optimized = await compressImageFile(rawFile, { maxDimension, quality: 0.82 });
+    setFiles((prev) => ({ ...prev, [field.name]: optimized }));
+    setErrors((prev) => ({ ...prev, [field.name]: null }));
   };
 
   const handleBlur = (field) => {
@@ -348,9 +554,29 @@ export default function RegistrationPage({ isCashier = false, isVolunteerForm = 
     let error = null;
     if (isRequired && (!val || (typeof val === 'string' && val.trim() === ''))) {
       error = `Please fill the required field: ${field.label}.`;
+    } else if (field.name === 'mobileNumber' && !isCashier && !isSaiBaba && val && String(val).trim().length === 10) {
+      // Smart Auto-Resume: Check if mobile already has a pending or completed registration
+      fetch(`/api/registrations/check-mobile?phone=${String(val).trim()}`)
+        .then(res => res.json())
+        .then(data => {
+          if (data && data.exists) {
+            setExistingRegModal(data);
+          }
+        })
+        .catch(() => {});
     } else if (field.name === 'idNumber' && !isSaiBaba) {
       if (val && !/^[0-9]{12}$/.test(String(val).trim())) {
         error = 'Aadhaar Card number must be exactly 12 digits (आधार क्रमांक १२ अंकी असावा).';
+      } else if (!isCashier && val && /^[0-9]{12}$/.test(String(val).trim())) {
+        // Smart Auto-Resume: Check if Aadhaar already registered this year (even in OPEN mode)
+        fetch(`/api/registrations/check-aadhar?aadhar=${String(val).trim()}`)
+          .then(res => res.json())
+          .then(data => {
+            if (data && data.exists) {
+              setExistingRegModal(data);
+            }
+          })
+          .catch(() => {});
       }
     } else if (field.name === 'guardianMobileNumber' && !isSaiBaba) {
       if (val && !/^[0-9]{10}$/.test(String(val).trim())) {
@@ -434,8 +660,8 @@ export default function RegistrationPage({ isCashier = false, isVolunteerForm = 
       return false;
     }
 
-    if (!isCashier && !isSaiBaba && (!otp || otp.trim() === '')) {
-      toast.error("Please enter the OTP.");
+    if (!isCashier && !isSaiBaba && !isOtpVerified) {
+      toast.error("कृपया आपला व्हॉट्सॲप नंबर ओटीपी प्रविष्ट करून पडताळून घ्या (Please verify your WhatsApp number with OTP).");
       return false;
     }
     return true;
@@ -443,11 +669,18 @@ export default function RegistrationPage({ isCashier = false, isVolunteerForm = 
 
   const requestOTP = async (phone) => {
     const num = phone || formData.mobileNumber;
-    if (!num) {
-      toast.error("Please enter a mobile number first.");
+    if (!num || num.length !== 10) {
+      toast.error("Please enter a valid 10-digit mobile number first.");
       return;
     }
-    const aadhar = formData.idNumber || dynamicData.idNumber;
+
+    if (cooldownPhone === num && otpCooldown > 0) {
+      toast.error(`कृपया प्रतीक्षा करा. पुढील ओटीपी ${formatCooldown(otpCooldown)} मिनिटांनंतर पाठवता येईल (Please wait before requesting next OTP).`);
+      return;
+    }
+
+    lastOtpRequestedPhoneRef.current = num;
+    const aadhar = formData.idNumber || dynamicData.idNumber || prebookingAadhar;
     try {
       const res = await fetch('/api/registrations/request-otp', {
         method: 'POST',
@@ -460,21 +693,38 @@ export default function RegistrationPage({ isCashier = false, isVolunteerForm = 
       const data = await res.json();
       if (data.success) {
         setOtpSent(true);
-        toast.success("OTP sent to your WhatsApp number.", { duration: 4000 });
+        startOtpCooldown(num, 600); // 10 minutes (600 seconds)
+        toast.success("व्हॉट्सॲपवर ओटीपी पाठवला आहे (OTP sent via WhatsApp).", { duration: 4000 });
       } else {
-        if (data.message && data.message.includes('blocked')) {
-          toast.error(data.message);
+        // Smart Auto-Resume: If mobile already has a pending or completed registration
+        if (data.hasPendingPayment || data.alreadyPaid) {
+          setExistingRegModal(data);
+          return;
         }
+        if (data.requiresReservedAadhar) {
+          setOtpSent(false);
+          setRegistrationStatus('PREBOOKED_ONLY');
+          setPrebookingVerified(false);
+          setPrebookingError(data.message || '');
+          toast.error(data.message || 'कृपया प्रथम आरक्षित आधार क्रमांक तपासा.');
+          return;
+        }
+        if (data.cooldown && data.remainingSeconds) {
+          startOtpCooldown(num, data.remainingSeconds);
+        }
+        toast.error(data.message || "Failed to send OTP.");
       }
     } catch (err) {
       console.error(err);
+      toast.error("Error sending OTP. Please try again.");
       setOtpSent(true);
     }
   };
 
   const handleInitialSubmit = () => {
-    if (!termsAccepted) {
-      toast.error("कृपया पदयात्रेच्या नियम व अटी मान्य करा (Please check 'I Agree' to proceed).");
+    if (!termsAccepted || !hasReadTerms) {
+      toast.error("कृपया प्रथम पदयात्रेचे सर्व नियम व अटी (प्रतिज्ञा) वाचा आणि मान्य करा (Please read and accept the terms to proceed).");
+      setShowTerms(true);
       return;
     }
     if (validateForm()) {
@@ -483,8 +733,9 @@ export default function RegistrationPage({ isCashier = false, isVolunteerForm = 
   };
 
   const submitRegistration = async () => {
-    if (!termsAccepted) {
-      toast.error("Please accept the terms and conditions.");
+    if (!termsAccepted || !hasReadTerms) {
+      toast.error("कृपया प्रथम पदयात्रेचे सर्व नियम व अटी (प्रतिज्ञा) वाचा आणि मान्य करा.");
+      setShowTerms(true);
       return;
     }
 
@@ -529,19 +780,44 @@ export default function RegistrationPage({ isCashier = false, isVolunteerForm = 
       const data = await res.json();
       
       if (data.success && Object.keys(files).length > 0) {
-        // 2. Upload documents
+        // 2. Upload compressed documents with automatic 3x retry so mobile networks never lose photos
         const formNumber = data.data.formNumber;
         const uploadData = new FormData();
         uploadData.append('formNumber', formNumber);
+        uploadData.append('registrationId', data.data.id);
         
-        Object.entries(files).forEach(([key, file]) => {
-          if (file) uploadData.append(key, file);
-        });
+        for (const [key, rawFile] of Object.entries(files)) {
+          if (rawFile) {
+            const maxDim = key.toLowerCase().includes('photo') ? 1000 : 1400;
+            const optimized = await compressImageFile(rawFile, { maxDimension: maxDim, quality: 0.82 });
+            uploadData.append(key, optimized);
+          }
+        }
 
-        await fetch('/api/upload', {
-          method: 'POST',
-          body: uploadData
-        });
+        let uploadedOk = false;
+        for (let attempt = 1; attempt <= 3; attempt++) {
+          try {
+            const uploadRes = await fetch('/api/upload', {
+              method: 'POST',
+              body: uploadData
+            });
+            const uploadJson = await uploadRes.json().catch(() => ({}));
+            if (uploadRes.ok && uploadJson.success) {
+              uploadedOk = true;
+              break;
+            }
+            console.warn(`[Upload] Attempt ${attempt} failed:`, uploadRes.status, uploadJson.message);
+          } catch (uploadErr) {
+            console.warn(`[Upload] Attempt ${attempt} network error:`, uploadErr);
+          }
+          if (attempt < 3) {
+            await new Promise((r) => setTimeout(r, 800 * attempt));
+          }
+        }
+
+        if (!uploadedOk) {
+          toast.error('फोटो अपलोड होऊ शकला नाही. कृपया पेमेंट पानावर फोटो पुन्हा अपलोड करा.');
+        }
       }
       
       if (data.success) {
@@ -572,10 +848,24 @@ export default function RegistrationPage({ isCashier = false, isVolunteerForm = 
           }, 600);
         } else {
           toast.success("नोंदणी जतन झाली! पेमेंट पानाकडे पुनर्निर्देशित करत आहे...");
-          navigate(`/payment?id=${data.data.id}`);
+          navigate(`/payment?id=${data.data.id}`, { state: { termsAccepted: true, hasReadTerms: true } });
           return;
         }
       } else {
+        if (data.hasPendingPayment && data.registrationId) {
+          toast.info("आपला फॉर्म आधीच भरलेला आहे! पेमेंट पानाकडे नेत आहोत...");
+          setTimeout(() => {
+            navigate(`/payment?id=${data.registrationId}`);
+          }, 600);
+          return;
+        }
+        if (data.alreadyPaid && data.registrationId) {
+          toast.success("आपली नोंदणी आधीच पूर्ण झालेली आहे! पावती डाउनलोड करण्यासाठी OTP पडताळणी करा.");
+          setTimeout(() => {
+            navigate('/payment');
+          }, 600);
+          return;
+        }
         toast.error(data.message || 'Registration failed.');
       }
     } catch (err) {
@@ -586,26 +876,48 @@ export default function RegistrationPage({ isCashier = false, isVolunteerForm = 
   };
 
   return (
-    <div className="min-h-screen bg-orange-50/50 p-4 md:p-8 flex flex-col items-center justify-start py-6 md:py-10 relative">
-      {/* Top Utility Bar (Language Selector & Home Link) */}
-      <div className="w-full max-w-4xl flex justify-between items-center mb-3 px-1">
+    <div className="min-h-screen bg-orange-50/50 p-4 md:p-8 flex flex-col items-center justify-start py-6 md:py-10 relative overscroll-y-contain">
+      {/* Top Utility Bar (Language Selector & Home Link & Instructions PDF) */}
+      <div className="w-full max-w-4xl flex flex-wrap justify-between items-center mb-3 px-1 gap-2">
         <button
           onClick={() => navigate('/')}
           className="text-xs font-semibold text-red-700 hover:text-red-900 flex items-center gap-1 cursor-pointer bg-white/80 px-3 py-1.5 rounded-full border border-orange-200 shadow-xs transition-colors"
         >
           ← {t('nav.home', 'मुख्य पृष्ठ (Home)')}
         </button>
-        <div className="flex items-center gap-2 bg-white border border-amber-200 px-3 py-1.5 rounded-full shadow-xs">
-          <span className="text-xs font-bold text-red-800">भाषा / Lang:</span>
-          <select 
-            value={i18n.language} 
-            onChange={(e) => i18n.changeLanguage(e.target.value)}
-            className="bg-transparent text-slate-800 text-xs font-bold focus:outline-none cursor-pointer"
+
+        <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => { setInstructionPdfLang('mr'); setShowInstructionModal(true); }}
+            className="text-xs font-bold text-red-700 hover:text-red-900 bg-white border border-red-300 hover:border-red-500 hover:bg-red-50 px-2.5 py-1.5 rounded-full shadow-xs flex items-center gap-1 transition-all cursor-pointer"
+            title="मराठी माहिती पुस्तिका PDF उघडा"
           >
-            <option value="mr">मराठी</option>
-            <option value="en">English</option>
-            <option value="hi">हिंदी</option>
-          </select>
+            <FileText className="w-3.5 h-3.5 text-red-600" />
+            <span>मराठी PDF</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => { setInstructionPdfLang('en'); setShowInstructionModal(true); }}
+            className="text-xs font-bold text-orange-700 hover:text-orange-900 bg-white border border-orange-300 hover:border-orange-500 hover:bg-orange-50 px-2.5 py-1.5 rounded-full shadow-xs flex items-center gap-1 transition-all cursor-pointer"
+            title="Open English Information Guide PDF"
+          >
+            <FileText className="w-3.5 h-3.5 text-orange-600" />
+            <span>English PDF</span>
+          </button>
+
+          <div className="flex items-center gap-2 bg-white border border-amber-200 px-3 py-1.5 rounded-full shadow-xs">
+            <span className="text-xs font-bold text-red-800">भाषा / Lang:</span>
+            <select 
+              value={i18n.language} 
+              onChange={(e) => i18n.changeLanguage(e.target.value)}
+              className="bg-transparent text-slate-800 text-xs font-bold focus:outline-none cursor-pointer"
+            >
+              <option value="mr">मराठी</option>
+              <option value="en">English</option>
+              <option value="hi">हिंदी</option>
+            </select>
+          </div>
         </div>
       </div>
 
@@ -719,6 +1031,69 @@ export default function RegistrationPage({ isCashier = false, isVolunteerForm = 
             </div>
           )}
         </CardHeader>
+
+        {/* PERSISTENT INSTRUCTION PDF BANNER (Always visible: Prebooked, Open, Closed) */}
+        <div className="mx-4 md:mx-6 mt-4 p-3.5 md:p-4 bg-gradient-to-r from-red-50 via-amber-50 to-orange-50 border-2 border-red-300 rounded-2xl shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-3.5">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-red-600 text-white flex items-center justify-center shrink-0 shadow-xs">
+              <FileText className="w-5 h-5" />
+            </div>
+            <div>
+              <div className="text-xs md:text-sm font-bold text-red-950 flex flex-wrap items-center gap-2">
+                <span>ऑनलाइन फॉर्म माहिती व नियम पुस्तिका</span>
+                <span className="bg-red-600 text-white text-[9px] font-black px-1.5 py-0.5 rounded-full uppercase">Official PDF</span>
+              </div>
+              <div className="text-[11px] md:text-xs text-slate-600 mt-0.5">
+                फॉर्म भरण्यापूर्वी आवश्यक कागदपत्रे व नियमांची माहिती येथे वाचा (Instructions & Guidelines)
+              </div>
+            </div>
+          </div>
+          <div className="flex flex-wrap sm:flex-nowrap items-center gap-2.5 shrink-0 self-stretch lg:self-auto justify-end">
+            {/* Marathi PDF Option */}
+            <div className="inline-flex items-center rounded-xl border border-red-300 bg-white p-1 shadow-xs flex-1 sm:flex-initial justify-between">
+              <Button
+                type="button"
+                onClick={() => { setInstructionPdfLang('mr'); setShowInstructionModal(true); }}
+                className="bg-red-600 hover:bg-red-700 text-white font-bold text-xs px-3 py-2 rounded-lg shadow-xs transition-all gap-1.5 cursor-pointer flex-1 sm:flex-initial"
+              >
+                <FileText className="w-3.5 h-3.5" />
+                <span>मराठी PDF पहा</span>
+              </Button>
+              <a
+                href="/docs/online_form_information_marathi.pdf"
+                target="_blank"
+                rel="noopener noreferrer"
+                download="Online_Form_Information_Marathi.pdf"
+                className="px-2.5 py-2 text-slate-600 hover:text-red-700 hover:bg-red-50 rounded-lg transition-colors cursor-pointer"
+                title="मराठी PDF डाउनलोड करा"
+              >
+                <Download className="w-3.5 h-3.5" />
+              </a>
+            </div>
+
+            {/* English PDF Option */}
+            <div className="inline-flex items-center rounded-xl border border-orange-300 bg-white p-1 shadow-xs flex-1 sm:flex-initial justify-between">
+              <Button
+                type="button"
+                onClick={() => { setInstructionPdfLang('en'); setShowInstructionModal(true); }}
+                className="bg-orange-600 hover:bg-orange-700 text-white font-bold text-xs px-3 py-2 rounded-lg shadow-xs transition-all gap-1.5 cursor-pointer flex-1 sm:flex-initial"
+              >
+                <FileText className="w-3.5 h-3.5" />
+                <span>English PDF</span>
+              </Button>
+              <a
+                href="/docs/online_form_information_english.pdf"
+                target="_blank"
+                rel="noopener noreferrer"
+                download="Online_Form_Information_English.pdf"
+                className="px-2.5 py-2 text-slate-600 hover:text-orange-700 hover:bg-orange-50 rounded-lg transition-colors cursor-pointer"
+                title="Download English PDF"
+              >
+                <Download className="w-3.5 h-3.5" />
+              </a>
+            </div>
+          </div>
+        </div>
         
         {loadingStatus ? (
           <div className="py-20 text-center text-slate-500 font-medium">Checking registration status...</div>
@@ -730,6 +1105,107 @@ export default function RegistrationPage({ isCashier = false, isVolunteerForm = 
                 The public registration form for the upcoming Padyatra is currently locked. 
                 Please check back later or contact the organizers for more information.
               </p>
+            </div>
+          </CardContent>
+        ) : !isCashier && !isSaiBaba && registrationStatus === 'PREBOOKED_ONLY' && !prebookingVerified ? (
+          <CardContent className="py-10 md:py-14 px-4 md:px-8 flex flex-col items-center justify-center">
+            <div className="w-full max-w-xl bg-gradient-to-b from-amber-50/90 to-white border-2 border-amber-300 rounded-2xl p-6 md:p-8 shadow-md space-y-5">
+              <div className="flex flex-col items-center text-center space-y-2">
+                <div className="w-14 h-14 rounded-2xl bg-red-100 text-red-700 flex items-center justify-center border border-red-200 shadow-xs">
+                  <ShieldCheck className="w-8 h-8" />
+                </div>
+                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-100 border border-amber-300 text-amber-900 text-xs font-bold">
+                  <Lock className="w-3.5 h-3.5" />
+                  <span>फक्त आरक्षित आधार क्रमांकांसाठीच नोंदणी (Reserved Aadhaar Only)</span>
+                </div>
+                <h2 className="text-xl md:text-2xl font-extrabold text-red-800 pt-1">
+                  आरक्षित आधार कार्ड पडताळणी
+                </h2>
+                <p className="text-xs md:text-sm text-slate-700 leading-relaxed">
+                  सध्या पदयात्रा २०२६ ची नोंदणी फक्त मंडळाकडे नोंदविलेल्या <strong>आरक्षित (Pre-booked) आधार क्रमांकांसाठीच</strong> सुरू आहे. पुढे जाण्यासाठी कृपया आपला १२ अंकी आधार क्रमांक प्रविष्ट करा.
+                  <span className="block text-slate-500 mt-1">
+                    (Registrations are currently open ONLY for reserved/pre-booked Aadhaar numbers. Please verify your 12-digit Aadhaar number to proceed.)
+                  </span>
+                </p>
+
+                {/* Direct Instruction PDF buttons inside Aadhaar verification box */}
+                <div className="mt-2 flex flex-wrap items-center justify-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => { setInstructionPdfLang('mr'); setShowInstructionModal(true); }}
+                    className="inline-flex items-center gap-1.5 text-xs font-bold text-red-700 hover:text-red-900 bg-red-50 hover:bg-red-100 border border-red-200 px-3.5 py-1.5 rounded-full shadow-xs transition-colors cursor-pointer"
+                  >
+                    <FileText className="w-3.5 h-3.5 text-red-600" />
+                    <span>📄 मराठी माहिती PDF (Marathi)</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => { setInstructionPdfLang('en'); setShowInstructionModal(true); }}
+                    className="inline-flex items-center gap-1.5 text-xs font-bold text-orange-700 hover:text-orange-900 bg-orange-50 hover:bg-orange-100 border border-orange-200 px-3.5 py-1.5 rounded-full shadow-xs transition-colors cursor-pointer"
+                  >
+                    <FileText className="w-3.5 h-3.5 text-orange-600" />
+                    <span>🌐 English Guide (English)</span>
+                  </button>
+                </div>
+              </div>
+
+              <div className="space-y-3 pt-1">
+                <Label htmlFor="prebookingAadhar" className="text-red-900 font-bold text-sm block">
+                  आधार कार्ड क्रमांक (12-Digit Aadhaar Number) *
+                </Label>
+                <Input
+                  id="prebookingAadhar"
+                  type="text"
+                  inputMode="numeric"
+                  autoComplete="off"
+                  maxLength={12}
+                  value={prebookingAadhar}
+                  onChange={(e) => {
+                    const digits = e.target.value.replace(/[^0-9]/g, '').slice(0, 12);
+                    setPrebookingAadhar(digits);
+                    if (prebookingError) setPrebookingError('');
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      e.preventDefault();
+                      verifyPrebookingAadhar();
+                    }
+                  }}
+                  placeholder="उदा. 123456789012"
+                  className="h-12 text-lg font-mono font-bold tracking-widest text-center bg-white border-2 border-red-200 focus-visible:ring-red-500"
+                />
+                <div className="flex justify-between items-center text-xs text-slate-500 px-1">
+                  <span>अचूक १२ अंकी आधार क्रमांक टाका</span>
+                  <span className="font-mono font-bold text-slate-700">{prebookingAadhar.length} / 12</span>
+                </div>
+
+                {prebookingError && (
+                  <div className="p-3.5 bg-red-50 border border-red-300 rounded-xl text-xs md:text-sm text-red-800 font-semibold leading-relaxed flex items-start gap-2">
+                    <AlertTriangle className="w-4 h-4 text-red-600 shrink-0 mt-0.5" />
+                    <span>{prebookingError}</span>
+                  </div>
+                )}
+
+                <Button
+                  type="button"
+                  onClick={() => verifyPrebookingAadhar()}
+                  disabled={checkingPrebooking || prebookingAadhar.length !== 12}
+                  className="w-full h-12 text-base font-bold bg-red-600 hover:bg-red-700 text-white shadow-md cursor-pointer"
+                >
+                  {checkingPrebooking ? 'आधार क्रमांक तपासत आहे...' : 'आधार क्रमांक तपासा व पुढे जा (Verify & Continue) →'}
+                </Button>
+              </div>
+
+              <div className="pt-3 border-t border-amber-200 text-center">
+                <p className="text-xs text-slate-600 mb-2">आधीच नोंदणी पूर्ण केली आहे का? (Already registered?)</p>
+                <button
+                  type="button"
+                  onClick={() => navigate('/payment')}
+                  className="text-xs font-bold text-red-700 hover:text-red-900 underline cursor-pointer"
+                >
+                  पावती / ओळखपत्र डाउनलोड किंवा शुल्क भरण्यासाठी येथे क्लिक करा →
+                </button>
+              </div>
             </div>
           </CardContent>
         ) : registrationSuccess ? (
@@ -786,6 +1262,97 @@ export default function RegistrationPage({ isCashier = false, isVolunteerForm = 
         ) : (
           <>
             <CardContent className="space-y-8 mt-6">
+              {!isCashier && !isSaiBaba && registrationStatus === 'PREBOOKED_ONLY' && prebookingVerified && (
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-emerald-50 border-2 border-emerald-300 rounded-2xl px-4 py-3 text-emerald-900 shadow-xs">
+                  <div className="flex items-center gap-2 text-xs md:text-sm font-bold">
+                    <ShieldCheck className="w-5 h-5 text-emerald-600 shrink-0" />
+                    <span>
+                      आरक्षित आधार क्रमांक सत्यापित: <span className="font-mono">XXXX XXXX {prebookingAadhar.slice(-4)}</span> (Verified Reserved Aadhaar)
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setPrebookingVerified(false);
+                      setPrebookingError('');
+                      setIsOtpVerified(false);
+                      setOtp('');
+                    }}
+                    className="text-xs font-bold text-emerald-800 hover:text-red-700 underline cursor-pointer self-start sm:self-auto"
+                  >
+                    आधार बदला (Change)
+                  </button>
+                </div>
+              )}
+
+              {/* Official Online Form Instruction PDF Notice & Action Banner */}
+              <div className="bg-gradient-to-r from-red-50 via-amber-50 to-orange-50 border-2 border-red-300 rounded-2xl p-4 md:p-5 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div className="flex items-start gap-3">
+                  <div className="w-10 h-10 rounded-xl bg-red-600 text-white flex items-center justify-center shrink-0 shadow-xs mt-0.5">
+                    <FileText className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <h3 className="text-sm md:text-base font-bold text-red-950 flex flex-wrap items-center gap-2">
+                      <span>ऑनलाइन फॉर्म माहिती व नियम पुस्तिका</span>
+                      <span className="bg-red-600 text-white text-[10px] font-black px-2 py-0.5 rounded-full uppercase tracking-wider">
+                        Official PDF
+                      </span>
+                    </h3>
+                    <p className="text-xs md:text-[13px] text-slate-700 mt-1 leading-relaxed">
+                      फॉर्म भरण्यापूर्वी आवश्यक कागदपत्रे, फोटो व सर्व नियमांची सविस्तर माहिती पाहण्यासाठी खालील <strong>मराठी किंवा English PDF</strong> निवडा.
+                      <span className="block text-slate-500 text-[11px] mt-0.5">
+                        (Please check the official instruction manual in Marathi or English before filling the form.)
+                      </span>
+                    </p>
+                  </div>
+                </div>
+                <div className="flex flex-wrap sm:flex-nowrap items-center gap-2.5 shrink-0 self-stretch lg:self-auto justify-end">
+                  {/* Marathi */}
+                  <div className="inline-flex items-center rounded-xl border border-red-300 bg-white p-1 shadow-xs flex-1 sm:flex-initial justify-between">
+                    <Button
+                      type="button"
+                      onClick={() => { setInstructionPdfLang('mr'); setShowInstructionModal(true); }}
+                      className="bg-red-600 hover:bg-red-700 text-white font-bold text-xs md:text-sm px-3.5 py-2 rounded-lg shadow-xs transition-all gap-1.5 cursor-pointer flex-1 sm:flex-initial"
+                    >
+                      <FileText className="w-4 h-4" />
+                      <span>मराठी PDF पहा</span>
+                    </Button>
+                    <a
+                      href="/docs/online_form_information_marathi.pdf"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      download="Online_Form_Information_Marathi.pdf"
+                      className="px-2.5 py-2 text-slate-600 hover:text-red-700 hover:bg-red-50 rounded-lg transition-colors cursor-pointer"
+                      title="मराठी PDF डाउनलोड करा"
+                    >
+                      <Download className="w-4 h-4" />
+                    </a>
+                  </div>
+
+                  {/* English */}
+                  <div className="inline-flex items-center rounded-xl border border-orange-300 bg-white p-1 shadow-xs flex-1 sm:flex-initial justify-between">
+                    <Button
+                      type="button"
+                      onClick={() => { setInstructionPdfLang('en'); setShowInstructionModal(true); }}
+                      className="bg-orange-600 hover:bg-orange-700 text-white font-bold text-xs md:text-sm px-3.5 py-2 rounded-lg shadow-xs transition-all gap-1.5 cursor-pointer flex-1 sm:flex-initial"
+                    >
+                      <FileText className="w-4 h-4" />
+                      <span>English PDF</span>
+                    </Button>
+                    <a
+                      href="/docs/online_form_information_english.pdf"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      download="Online_Form_Information_English.pdf"
+                      className="px-2.5 py-2 text-slate-600 hover:text-orange-700 hover:bg-orange-50 rounded-lg transition-colors cursor-pointer"
+                      title="Download English PDF"
+                    >
+                      <Download className="w-4 h-4" />
+                    </a>
+                  </div>
+                </div>
+              </div>
+
               {/* Vyasanmukti & Code of Conduct Notice - Displayed before Personal Information */}
               <div className="bg-gradient-to-r from-amber-50 via-orange-50 to-amber-50 border-2 border-amber-300 rounded-2xl p-5 md:p-6 shadow-sm space-y-3.5">
                 <div className="flex items-center gap-2.5 text-red-700 font-bold text-base md:text-lg border-b border-amber-200 pb-2.5">
@@ -843,16 +1410,23 @@ export default function RegistrationPage({ isCashier = false, isVolunteerForm = 
                         </Label>
                         
                         {field.type === 'select' ? (
-                          <Select onValueChange={(val) => { handleSelectChange(val, field); setErrors(prev => ({ ...prev, [field.name]: null })); }} value={value}>
-                            <SelectTrigger className={`${errors[field.name] ? 'border-red-500 ring-2 ring-red-500' : 'border-red-200 focus:ring-red-500'} bg-white`} onBlur={() => handleBlur(field)}>
-                              <SelectValue placeholder={`Select ${translatedLabel}`} />
-                            </SelectTrigger>
-                            <SelectContent>
-                              {field.options?.map((opt) => (
-                                <SelectItem key={opt} value={opt}>{opt}</SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
+                          /* Native <select> avoids Radix Portal scroll-lock / Samsung Internet auto-refresh bug on mobile browsers */
+                          <select
+                            id={field.name}
+                            name={field.name}
+                            value={value}
+                            onChange={(e) => {
+                              handleSelectChange(e.target.value, field);
+                              setErrors(prev => ({ ...prev, [field.name]: null }));
+                            }}
+                            onBlur={() => handleBlur(field)}
+                            className={`flex h-10 w-full rounded-md border px-3 py-2 text-sm text-slate-900 bg-white shadow-xs transition-colors focus:outline-none focus:ring-2 focus:ring-red-500 ${errors[field.name] ? 'border-red-500 ring-2 ring-red-500' : 'border-red-200'}`}
+                          >
+                            <option value="">{`Select ${translatedLabel}`}</option>
+                            {field.options?.map((opt) => (
+                              <option key={opt} value={opt}>{opt}</option>
+                            ))}
+                          </select>
                         ) : field.name === 'photoUrl' ? (
                           /* Item #9: Live camera capture only for Passport Photo; remove gallery picker */
                           <LiveCameraCapture 
@@ -878,11 +1452,12 @@ export default function RegistrationPage({ isCashier = false, isVolunteerForm = 
                               id={field.name} 
                               type={field.type} 
                               value={value} 
+                              readOnly={field.name === 'idNumber' && !isCashier && !isSaiBaba && registrationStatus === 'PREBOOKED_ONLY' && prebookingVerified}
                               onChange={(e) => { handleInputChange(e, field); setErrors(prev => ({ ...prev, [field.name]: null })); }} 
                               onBlur={() => handleBlur(field)}
                               onKeyDown={handleKeyDown}
                               placeholder={isSaiBaba && field.name === 'fullName' ? 'Shri Sainath Maharaj' : `Enter ${translatedLabel.toLowerCase()}`} 
-                              className={`${errors[field.name] ? 'border-red-500 ring-2 ring-red-500' : 'border-red-200 focus-visible:ring-red-500'} bg-white ${field.name === 'mobileNumber' ? 'flex-1' : ''}`}
+                              className={`${errors[field.name] ? 'border-red-500 ring-2 ring-red-500' : (field.name === 'idNumber' && !isCashier && !isSaiBaba && registrationStatus === 'PREBOOKED_ONLY' && prebookingVerified ? 'border-emerald-400 bg-emerald-50/70 text-emerald-950 font-mono font-bold cursor-not-allowed' : 'border-red-200 bg-white')} focus-visible:ring-red-500 ${field.name === 'mobileNumber' ? 'flex-1' : ''}`}
                             />
                           </div>
                         )}
@@ -901,30 +1476,68 @@ export default function RegistrationPage({ isCashier = false, isVolunteerForm = 
                           </p>
                         )}
                         
-                        {field.name === 'mobileNumber' && !isCashier && !isSaiBaba && (Boolean(formData.mobileNumber && formData.mobileNumber.length >= 10) || otpSent) && (
-                          <div className="mt-4 p-4 bg-red-50/70 rounded-xl border border-red-200">
-                            <Label htmlFor="otp" className="text-red-950 font-bold text-sm block mb-2">Enter OTP (ओटीपी टाका) *</Label>
-                            <Input 
-                              id="otp" 
-                              value={otp} 
-                              onChange={(e) => setOtp(e.target.value)} 
-                              onKeyDown={handleKeyDown}
-                              placeholder="Enter OTP" 
-                              className="border-red-300 focus-visible:ring-red-500 bg-white max-w-xs font-mono font-bold text-lg tracking-widest text-slate-900" 
-                            />
-                            <div className="flex items-center justify-between mt-2 pt-2 border-t border-red-100 text-xs">
-                              <span className="text-slate-600">
-                                {formData.mobileNumber ? `Sent to: ${formData.mobileNumber}` : 'Enter OTP'}
-                              </span>
-                              <button
-                                type="button"
-                                onClick={() => requestOTP(formData.mobileNumber)}
-                                className="text-amber-800 underline font-semibold hover:text-red-800 cursor-pointer"
-                              >
-                                Resend OTP
-                              </button>
+                        {field.name === 'mobileNumber' && !isCashier && !isSaiBaba && (
+                          isOtpVerified ? (
+                            <div className="flex items-center gap-2 mt-3 px-3.5 py-2.5 bg-emerald-50 border border-emerald-300 rounded-xl text-emerald-800 text-xs font-bold shadow-sm animate-in fade-in duration-300">
+                              <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                              <span>व्हॉट्सॲप नंबर पडताळणी पूर्ण झाली (+91 {formData.mobileNumber} Verified)</span>
                             </div>
-                          </div>
+                          ) : (Boolean(formData.mobileNumber && formData.mobileNumber.length >= 10) || otpSent) && (
+                            <div className="mt-4 p-4 bg-red-50/70 rounded-xl border border-red-200">
+                              <Label htmlFor="otp" className="text-red-950 font-bold text-sm block mb-2">Enter OTP (ओटीपी टाका) *</Label>
+                              <div className="flex items-center gap-2 max-w-sm">
+                                <Input 
+                                  id="otp" 
+                                  value={otp} 
+                                  onChange={(e) => {
+                                    const val = e.target.value.replace(/[^0-9]/g, '').slice(0, 6);
+                                    setOtp(val);
+                                    if (val.length === 6) {
+                                      verifyOTP(val);
+                                    }
+                                  }} 
+                                  onKeyDown={(e) => {
+                                    if (e.key === 'Enter') {
+                                      e.preventDefault();
+                                      verifyOTP();
+                                    } else {
+                                      handleKeyDown(e);
+                                    }
+                                  }}
+                                  placeholder="Enter 6-digit OTP" 
+                                  maxLength={6}
+                                  className="border-red-300 focus-visible:ring-red-500 bg-white font-mono font-bold text-lg tracking-widest text-slate-900" 
+                                />
+                                <Button
+                                  type="button"
+                                  onClick={() => verifyOTP()}
+                                  disabled={verifyingOtp || !otp || otp.length < 6}
+                                  className="bg-red-700 hover:bg-red-800 text-white font-semibold text-xs px-4 h-10 shrink-0 cursor-pointer"
+                                >
+                                  {verifyingOtp ? 'पडताळत आहे...' : 'पडताळणी करा'}
+                                </Button>
+                              </div>
+                              <div className="flex items-center justify-between mt-2 pt-2 border-t border-red-100 text-xs">
+                                <span className="text-emerald-700 font-semibold flex items-center gap-1.5">
+                                  <span className="inline-block w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                                  {formData.mobileNumber ? `व्हॉट्सॲपवर पाठवला: +91 ${formData.mobileNumber}` : 'Enter OTP'}
+                                </span>
+                                {cooldownPhone === formData.mobileNumber && otpCooldown > 0 ? (
+                                  <span className="text-slate-500 font-semibold bg-slate-100 px-3 py-1 rounded-md border border-slate-200 select-none cursor-not-allowed">
+                                    पुन्हा पाठवा ({formatCooldown(otpCooldown)})
+                                  </span>
+                                ) : (
+                                  <button
+                                    type="button"
+                                    onClick={() => requestOTP(formData.mobileNumber)}
+                                    className="text-amber-800 underline font-semibold hover:text-red-800 cursor-pointer"
+                                  >
+                                    Resend OTP (पुन्हा पाठवा)
+                                  </button>
+                                )}
+                              </div>
+                            </div>
+                          )
                         )}
                       </div>
                     );
@@ -948,7 +1561,7 @@ export default function RegistrationPage({ isCashier = false, isVolunteerForm = 
                   name="medicalHistory"
                   rows={2}
                   value={formData.medicalHistory || ''}
-                  onChange={(e) => handleInputChange('medicalHistory', e.target.value)}
+                  onChange={(e) => setFormData(prev => ({ ...prev, medicalHistory: e.target.value }))}
                   placeholder="उदा. बीपी, मधुमेह, दमा किंवा इतर कोणतीही शारीरिक अडचण असल्यास नमूद करा (e.g. BP, Diabetes, Asthma, or ongoing medication)"
                   className="w-full text-xs md:text-sm p-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-red-500 bg-white"
                 />
@@ -958,32 +1571,72 @@ export default function RegistrationPage({ isCashier = false, isVolunteerForm = 
               </div>
             )}
 
-            {/* Item #10: Single 'I Agree' checkbox directly on the form */}
+            {/* Item #10: Single 'I Agree' checkbox directly on the form - Clicking opens terms modal */}
             {!isSaiBaba && (
-              <div className="p-4 md:p-5 bg-red-50/80 border-2 border-red-200 rounded-2xl flex items-start space-x-3.5 shadow-xs">
-                <Checkbox 
-                  id="direct-terms" 
-                  checked={termsAccepted} 
-                  onCheckedChange={(checked) => setTermsAccepted(!!checked)}
-                  className="mt-1 w-5 h-5 border-red-500 data-[state=checked]:bg-red-600 data-[state=checked]:text-white"
-                />
-                <div className="flex-1">
-                  <label 
-                    htmlFor="direct-terms" 
-                    className="text-red-950 font-bold cursor-pointer text-sm md:text-base leading-snug block"
-                  >
-                    मी पदयात्रेचे सर्व नियम व अटी वाचल्या असून मला त्या पूर्णपणे मान्य आहेत.
-                    <span className="block font-normal text-xs text-slate-600 mt-1">
-                      (I agree to all Terms, Rules & Regulations of Padyatra)
-                    </span>
-                  </label>
-                  <button 
-                    type="button" 
-                    onClick={() => setShowTerms(true)}
-                    className="text-xs text-red-600 hover:text-red-800 underline font-bold mt-2 inline-block cursor-pointer"
-                  >
-                    प्रतिज्ञा व ९ नियम सविस्तर पहा (View 9 Rules & Terms)
-                  </button>
+              <div 
+                onClick={() => setShowTerms(true)}
+                className={`p-4 md:p-5 rounded-2xl border-2 transition-all shadow-xs cursor-pointer ${
+                  termsAccepted
+                    ? 'bg-emerald-50/80 border-emerald-300'
+                    : 'bg-red-50/80 border-red-200 hover:border-red-300'
+                }`}
+              >
+                <div className="flex items-start space-x-3.5">
+                  <Checkbox 
+                    id="direct-terms" 
+                    checked={termsAccepted} 
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      e.preventDefault();
+                      setShowTerms(true);
+                    }}
+                    onCheckedChange={() => {
+                      setShowTerms(true);
+                    }}
+                    className={`mt-1 w-5 h-5 cursor-pointer ${
+                      termsAccepted
+                        ? 'border-emerald-600 data-[state=checked]:bg-emerald-600 data-[state=checked]:text-white'
+                        : 'border-red-500'
+                    }`}
+                  />
+                  <div className="flex-1">
+                    <label 
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        e.preventDefault();
+                        setShowTerms(true);
+                      }}
+                      className="text-red-950 font-bold cursor-pointer text-sm md:text-base leading-snug block select-none"
+                    >
+                      मी पदयात्रेचे सर्व नियम व अटी वाचल्या असून मला त्या पूर्णपणे मान्य आहेत.
+                      <span className="block font-normal text-xs text-slate-600 mt-1">
+                        (I agree to all Terms, Rules & Regulations of Padyatra)
+                      </span>
+                    </label>
+
+                    <div className="flex items-center justify-between flex-wrap gap-2 mt-2">
+                      <button 
+                        type="button" 
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setShowTerms(true);
+                        }}
+                        className="text-xs text-red-700 hover:text-red-900 underline font-bold inline-flex items-center gap-1 cursor-pointer bg-red-100/60 hover:bg-red-100 px-2.5 py-1 rounded-md transition-colors"
+                      >
+                        📜 प्रतिज्ञा व ९ नियम सविस्तर पहा (View 9 Rules & Terms)
+                      </button>
+
+                      {!termsAccepted ? (
+                        <span className="text-[11px] font-bold text-amber-800 bg-amber-100 border border-amber-300 px-2.5 py-0.5 rounded-full flex items-center gap-1">
+                          🔒 नियम वाचणे आवश्यक (Click to Read)
+                        </span>
+                      ) : (
+                        <span className="text-[11px] font-bold text-emerald-800 bg-emerald-100 border border-emerald-300 px-2.5 py-0.5 rounded-full flex items-center gap-1">
+                          ✓ नियम वाचले व मान्य केले (Accepted)
+                        </span>
+                      )}
+                    </div>
+                  </div>
                 </div>
               </div>
             )}
@@ -993,7 +1646,7 @@ export default function RegistrationPage({ isCashier = false, isVolunteerForm = 
               <Button 
                 className={`w-full text-lg h-12 cursor-pointer ${isSaiBaba ? 'bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-700 hover:to-orange-700 shadow-md text-white font-bold' : 'bg-red-600 hover:bg-red-700'}`} 
                 onClick={handleInitialSubmit} 
-                disabled={!isCashier && !isSaiBaba && (!formData.mobileNumber || formData.mobileNumber.length < 10 || !otp)}
+                disabled={!isCashier && !isSaiBaba && (!formData.mobileNumber || formData.mobileNumber.length < 10 || (!isOtpVerified && !otp))}
               >
                 {isSaiBaba ? 'नोंदणी करा / Register Form ॐ' : (isCashier ? 'Review & Submit Cash Form' : `नोंदणी व शुल्क भरा ₹${currentFee} (Online Payment) / Register & Pay`)}
               </Button>
@@ -1052,41 +1705,199 @@ export default function RegistrationPage({ isCashier = false, isVolunteerForm = 
                 </>
               )}
               
-              <div className="mt-12 pt-6 border-t-2 border-red-100 flex items-start space-x-4 bg-red-50 p-6 rounded-xl">
-                <Checkbox 
-                  id="terms" 
-                  checked={termsAccepted} 
-                  onCheckedChange={setTermsAccepted}
-                  className="mt-1 w-6 h-6 border-red-500 data-[state=checked]:bg-red-600 data-[state=checked]:text-white"
-                />
-                <label 
-                  htmlFor="terms" 
-                  className="text-red-900 font-bold cursor-pointer leading-tight text-xl"
-                >
-                  वरील सर्व नियम मला मान्य आहेत. त्याचे जर उल्लंघन झाले तर उपरोक्त मंडळ जो निर्णय घेईल तो मला मान्य असेल.
-                  <span className="block font-normal text-base text-gray-600 mt-2">
-                    (I accept all the above rules. If violated, I accept whatever decision the mandal takes.)
+              <div className="mt-8 pt-4 border-t-2 border-red-200 bg-gradient-to-r from-red-50 to-amber-50 p-5 rounded-xl border border-red-300">
+                <p className="text-red-900 font-bold leading-relaxed text-sm md:text-base">
+                  मी वरील सर्व नियम व प्रतिज्ञा काळजीपूर्वक वाचली असून मला पूर्णपणे मान्य आहे. त्याचे जर उल्लंघन झाले तर उपरोक्त मंडळ जो निर्णय घेईल तो मला मान्य असेल.
+                  <span className="block font-normal text-xs text-stone-600 mt-1">
+                    (I have carefully read all the above 9 rules and regulations. If violated, I accept whatever decision the mandal takes.)
                   </span>
-                </label>
+                </p>
               </div>
             </div>
           </div>
           
-          <div className="bg-slate-50 border-t border-slate-200 p-6 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.1)] shrink-0">
-            <div className="max-w-4xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-4">
-              <Button variant="outline" size="lg" className="w-full sm:w-auto h-14 px-8 text-lg" onClick={() => setShowTerms(false)}>
-                Cancel
+          <div className="bg-slate-50 border-t border-slate-200 p-4 md:p-6 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.1)] shrink-0">
+            <div className="max-w-4xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-3">
+              <Button 
+                variant="outline" 
+                size="lg" 
+                className="w-full sm:w-auto h-12 px-6 text-sm text-stone-600 cursor-pointer" 
+                onClick={() => setShowTerms(false)}
+              >
+                बंद करा (Close)
               </Button>
               <Button 
                 size="lg"
-                onClick={submitRegistration} 
-                disabled={!termsAccepted || loading}
-                className="w-full sm:w-auto h-14 px-12 bg-red-600 hover:bg-red-700 text-white text-lg font-bold shadow-lg shadow-red-600/30"
+                onClick={() => {
+                  setHasReadTerms(true);
+                  setTermsAccepted(true);
+                  setShowTerms(false);
+                  toast.success("पदयात्रेचे सर्व नियम व अटी वाचून मान्य केल्या! (Terms & Rules Read & Accepted) ✓");
+                }}
+                className="w-full sm:w-auto h-12 px-8 bg-emerald-600 hover:bg-emerald-700 text-white text-sm md:text-base font-bold shadow-md cursor-pointer flex items-center justify-center gap-2"
               >
-                {loading ? 'Submitting...' : 'Confirm & Register'}
+                ✓ मी वरील सर्व नियम वाचले व मला मान्य आहेत (I Have Read & Accept All Rules)
               </Button>
             </div>
           </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Smart Auto-Resume Dialog */}
+      {existingRegModal && (
+        <Dialog open={!!existingRegModal} onOpenChange={() => setExistingRegModal(null)}>
+          <DialogContent className="max-w-md bg-white rounded-2xl p-6 shadow-2xl border border-orange-200">
+            <DialogHeader className="text-center pb-2 border-b border-orange-100">
+              <div className="w-12 h-12 rounded-full bg-orange-100 text-orange-600 flex items-center justify-center mx-auto mb-2">
+                {existingRegModal.alreadyPaid ? <CheckCircle2 size={24} className="text-emerald-600" /> : <Clock size={24} className="text-orange-600" />}
+              </div>
+              <DialogTitle className="text-xl font-serif font-bold text-slate-900">
+                {existingRegModal.alreadyPaid ? 'नोंदणी आधीच पूर्ण झाली आहे!' : 'आपला फॉर्म आधीच जतन केलेला आहे!'}
+              </DialogTitle>
+              <DialogDescription className="text-xs text-slate-500">
+                {existingRegModal.alreadyPaid ? 'या मोबाईल नंबरवर अधिकृत प्रवेश पास उपलब्ध आहे.' : 'आपल्याला पुन्हा नव्याने फॉर्म भरण्याची गरज नाही.'}
+              </DialogDescription>
+            </DialogHeader>
+
+            <div className="py-4 space-y-3 text-sm">
+              <div className="bg-orange-50/80 border border-orange-200 rounded-xl p-3.5 space-y-2">
+                <div className="flex justify-between items-center text-xs text-slate-600">
+                  <span>भाविकाचे नाव (Devotee):</span>
+                  <span className="font-bold text-slate-900">{existingRegModal.fullName || '—'}</span>
+                </div>
+                <div className="flex justify-between items-center text-xs text-slate-600">
+                  <span>अधिकृत फॉर्म क्र. (Form No):</span>
+                  <span className="font-mono font-bold text-indigo-700 bg-white px-2 py-0.5 rounded border border-orange-200">
+                    #{existingRegModal.formNumber || '—'}
+                  </span>
+                </div>
+                <div className="flex justify-between items-center text-xs text-slate-600">
+                  <span>पेमेंट स्थिती (Status):</span>
+                  <span className={`font-semibold ${existingRegModal.alreadyPaid ? 'text-emerald-700' : 'text-amber-700'}`}>
+                    {existingRegModal.alreadyPaid ? '✓ भरणा पूर्ण (Paid)' : '⏳ शुल्क भरणे बाकी (Pending)'}
+                  </span>
+                </div>
+              </div>
+
+              <p className="text-xs text-slate-600 text-center leading-relaxed">
+                {existingRegModal.alreadyPaid 
+                  ? 'आपले नोंदणी शुल्क भरलेले आहे. आपला अधिकृत प्रवेश पास पाहण्यासाठी खालील बटनावर क्लिक करा.' 
+                  : 'आपली माहिती व कागदपत्रे आधीच सुरक्षित जतन आहेत. नोंदणी पूर्ण करण्यासाठी फक्त शुल्क भरून अधिकृत पावती मिळवा.'}
+              </p>
+            </div>
+
+            <DialogFooter className="flex-col sm:flex-row gap-2">
+              <Button 
+                variant="outline" 
+                onClick={() => setExistingRegModal(null)}
+                className="w-full sm:w-auto text-xs border-slate-200 text-slate-600 hover:bg-slate-100"
+              >
+                रद्द करा (Close)
+              </Button>
+              <Button 
+                onClick={() => {
+                  if (existingRegModal.alreadyPaid) {
+                    navigate('/payment');
+                  } else {
+                    navigate(`/payment?id=${existingRegModal.registrationId}`);
+                  }
+                }}
+                className={`w-full sm:flex-1 text-xs font-bold text-white shadow-md ${existingRegModal.alreadyPaid ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-gradient-to-r from-orange-600 to-red-600 hover:from-orange-700 hover:to-red-700'}`}
+              >
+                {existingRegModal.alreadyPaid ? 'पावती / ओळखपत्र डाउनलोड (OTP) →' : 'पेमेंट पूर्ण करा (Proceed to Payment) →'}
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+      )}
+
+      {/* Online Form Information & Guidelines Dialog Modal */}
+      <Dialog open={showInstructionModal} onOpenChange={setShowInstructionModal}>
+        <DialogContent className="max-w-4xl w-[96vw] max-h-[92vh] flex flex-col p-4 md:p-6 bg-white rounded-2xl shadow-2xl border border-orange-200">
+          <DialogHeader className="border-b border-slate-100 pb-3">
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 pr-6">
+              <div>
+                <DialogTitle className="text-lg md:text-xl font-bold text-red-800 flex items-center gap-2">
+                  <FileText className="w-5 h-5 text-red-600 shrink-0" />
+                  <span>
+                    {instructionPdfLang === 'mr' ? 'ऑनलाइन फॉर्म माहिती व नियम पुस्तिका' : 'Online Form Information & Guidelines'}
+                  </span>
+                </DialogTitle>
+                <DialogDescription className="text-xs text-slate-500 mt-0.5">
+                  Shree Sai Bhajan Sanskrutik Mandal • {instructionPdfLang === 'mr' ? 'मराठी आवृत्ती (Marathi Edition)' : 'English Edition'}
+                </DialogDescription>
+              </div>
+
+              {/* Language Switcher Tabs & Quick Actions */}
+              <div className="flex flex-wrap items-center gap-2 self-start md:self-auto">
+                <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200">
+                  <button
+                    type="button"
+                    onClick={() => setInstructionPdfLang('mr')}
+                    className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                      instructionPdfLang === 'mr'
+                        ? 'bg-red-600 text-white shadow-xs'
+                        : 'text-slate-600 hover:text-red-700 hover:bg-white'
+                    }`}
+                  >
+                    🚩 मराठी (Marathi)
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setInstructionPdfLang('en')}
+                    className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                      instructionPdfLang === 'en'
+                        ? 'bg-orange-600 text-white shadow-xs'
+                        : 'text-slate-600 hover:text-orange-700 hover:bg-white'
+                    }`}
+                  >
+                    🌐 English
+                  </button>
+                </div>
+
+                <a
+                  href={instructionPdfLang === 'mr' ? '/docs/online_form_information_marathi.pdf' : '/docs/online_form_information_english.pdf'}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 text-xs font-bold text-red-700 hover:text-red-900 bg-red-50 hover:bg-red-100 px-3 py-1.5 rounded-lg border border-red-200 transition-colors"
+                >
+                  <ExternalLink className="w-3.5 h-3.5" />
+                  <span className="hidden sm:inline">मोठ्या स्क्रीनवर</span>
+                </a>
+                <a
+                  href={instructionPdfLang === 'mr' ? '/docs/online_form_information_marathi.pdf' : '/docs/online_form_information_english.pdf'}
+                  download={instructionPdfLang === 'mr' ? 'Online_Form_Information_Marathi.pdf' : 'Online_Form_Information_English.pdf'}
+                  className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-700 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-lg border border-slate-200 transition-colors"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  <span>डाउनलोड</span>
+                </a>
+              </div>
+            </div>
+          </DialogHeader>
+
+          <div className="flex-1 w-full overflow-hidden rounded-xl bg-slate-100 border border-slate-200 my-2 relative min-h-[55vh] md:min-h-[68vh] flex flex-col">
+            <iframe
+              key={instructionPdfLang}
+              src={instructionPdfLang === 'mr' ? '/docs/online_form_information_marathi.pdf#toolbar=1&navpanes=0' : '/docs/online_form_information_english.pdf#toolbar=1&navpanes=0'}
+              className="w-full flex-1 border-0 rounded-xl"
+              title={instructionPdfLang === 'mr' ? 'Online Form Information Marathi PDF' : 'Online Form Information English PDF'}
+            />
+          </div>
+
+          <DialogFooter className="border-t border-slate-100 pt-3 flex flex-row items-center justify-between">
+            <span className="text-[11px] text-slate-500">
+              * PDF दिसण्यास अडचण येत असल्यास वर दिलेल्या 'मोठ्या स्क्रीनवर' किंवा 'डाउनलोड' वर क्लिक करा.
+            </span>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setShowInstructionModal(false)}
+              className="px-5 py-2 text-xs font-bold rounded-xl"
+            >
+              बंद करा (Close)
+            </Button>
+          </DialogFooter>
         </DialogContent>
       </Dialog>
     </div>

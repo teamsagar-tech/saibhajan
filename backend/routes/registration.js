@@ -1,4 +1,5 @@
 import express from 'express';
+import jwt from 'jsonwebtoken';
 import Registration from '../models/Registration.js';
 import Admin from '../models/Admin.js';
 import OTP from '../models/OTP.js';
@@ -11,8 +12,35 @@ import sequelize from '../config/database.js';
 import whatsappService from '../services/whatsappService.js';
 import { io } from '../server.js';
 import { getClientIp } from '../utils/clientInfo.js';
+import { allocateFormNumber, isPrebookingActive, getGlobalReservationExpiry } from '../services/numberAllocator.js';
 
 const router = express.Router();
+const JWT_SECRET = process.env.JWT_SECRET || 'saibhajan_jwt_secret_mandal_2026';
+
+const getVerifiedSession = (req) => {
+  const cookieHeader = req.headers.cookie || '';
+  const adminCookie = cookieHeader.match(/(?:^|;\s*)saibhajan_session=([^;]+)/);
+  const passCookie = cookieHeader.match(/(?:^|;\s*)saibhajan_pass_session=([^;]+)/);
+  const headerToken = req.header('Authorization')?.replace('Bearer ', '');
+  const queryToken = req.query.session || req.query.token;
+
+  const candidates = [
+    headerToken,
+    queryToken,
+    adminCookie ? decodeURIComponent(adminCookie[1]) : null,
+    passCookie ? decodeURIComponent(passCookie[1]) : null
+  ].filter(Boolean);
+
+  for (const token of candidates) {
+    try {
+      const decoded = jwt.verify(token, JWT_SECRET);
+      return decoded;
+    } catch {
+      // try next candidate
+    }
+  }
+  return null;
+};
 
 router.get('/client-info', (req, res) => {
   const ip = getClientIp(req);
@@ -24,20 +52,280 @@ router.get('/client-info', (req, res) => {
   });
 });
 
+const normalizeAadhar = (val) => String(val || '').replace(/\D/g, '').trim();
+
+const verifyReservedAadhar = async ({ aadharNumber, currentYear, transaction = null }) => {
+  const cleanAadhar = normalizeAadhar(aadharNumber);
+  if (!/^[0-9]{12}$/.test(cleanAadhar)) {
+    return {
+      allowed: false,
+      status: 400,
+      code: 'INVALID_AADHAR',
+      message: 'कृपया अचूक १२ अंकी आधार क्रमांक प्रविष्ट करा (Please enter a valid 12-digit Aadhaar Card number).'
+    };
+  }
+
+  const defaulter = await Defaulter.findOne({ where: { aadharNumber: cleanAadhar }, transaction });
+  if (defaulter) {
+    return {
+      allowed: false,
+      status: 403,
+      code: 'BLOCKED',
+      message: 'हा आधार क्रमांक नोंदणीसाठी प्रतिबंधित आहे. कृपया मंडळाशी संपर्क साधा (This Aadhaar Card number is blocked from registration).'
+    };
+  }
+
+  const prebooking = await Prebooking.findOne({
+    where: { aadharNumber: cleanAadhar, year: currentYear },
+    transaction
+  });
+
+  if (!prebooking) {
+    return {
+      allowed: false,
+      status: 403,
+      code: 'NOT_RESERVED',
+      message: 'सध्या नोंदणी फक्त मंडळाकडे आरक्षित (Pre-booked) आधार क्रमांकांसाठीच खुली आहे. हा आधार क्रमांक आरक्षित यादीत आढळला नाही. (Registrations are currently open ONLY for reserved/pre-booked Aadhaar numbers. This Aadhaar number is not in the reserved list.)'
+    };
+  }
+
+  if (prebooking.isClaimed) {
+    const existingReg = await Registration.findOne({
+      where: { idNumber: cleanAadhar, year: currentYear },
+      attributes: ['id', 'formNumber', 'fullName', 'paymentStatus'],
+      transaction
+    });
+    if (existingReg) {
+      if (existingReg.paymentStatus === 'Pending') {
+        return {
+          allowed: false,
+          status: 200,
+          hasPendingPayment: true,
+          registrationId: existingReg.id,
+          formNumber: existingReg.formNumber,
+          fullName: existingReg.fullName,
+          message: `जय साईराम! आपला फॉर्म (#${existingReg.formNumber} - ${existingReg.fullName}) आधीच भरलेला आहे. कृपया शुल्क भरण्यासाठी पेमेंट पानावर जा.`
+        };
+      }
+      if (existingReg.paymentStatus === 'Completed') {
+        return {
+          allowed: false,
+          status: 200,
+          alreadyPaid: true,
+          registrationId: existingReg.id,
+          formNumber: existingReg.formNumber,
+          fullName: existingReg.fullName,
+          message: `जय साईराम! आपली नोंदणी व पेमेंट (फॉर्म #${existingReg.formNumber}) आधीच यशस्वी पूर्ण झाले आहे!`
+        };
+      }
+    }
+    return {
+      allowed: false,
+      status: 403,
+      code: 'ALREADY_CLAIMED',
+      message: 'या आधार क्रमांकाची आरक्षित नोंदणी आधीच पूर्ण झाली आहे (This reserved Aadhaar number has already been registered).'
+    };
+  }
+
+  const globalExpiry = await getGlobalReservationExpiry(transaction);
+  if (!isPrebookingActive(prebooking, globalExpiry)) {
+    return {
+      allowed: false,
+      status: 403,
+      code: 'EXPIRED',
+      message: 'या आधार क्रमांकाच्या आरक्षणाची मुदत संपली आहे (The reservation for this Aadhaar number has expired).'
+    };
+  }
+
+  return { allowed: true, cleanAadhar, prebooking };
+};
+
+// Pre-Check Reserved Aadhaar Gate (used when REGISTRATION_STATUS === 'PREBOOKED_ONLY')
+router.post('/check-prebooking', async (req, res) => {
+  try {
+    const { aadharNumber } = req.body;
+    const statusSetting = await Setting.findByPk('REGISTRATION_STATUS');
+    const registrationStatus = statusSetting ? statusSetting.value : 'OPEN';
+
+    if (registrationStatus === 'CLOSED') {
+      return res.status(403).json({ success: false, allowed: false, message: 'नोंदणी सध्या बंद आहे (Registrations are currently closed).' });
+    }
+
+    const currentYearSetting = await Setting.findByPk('CURRENT_EVENT_YEAR');
+    const curYear = currentYearSetting ? parseInt(currentYearSetting.value, 10) : new Date().getFullYear();
+
+    const check = await verifyReservedAadhar({ aadharNumber, currentYear: curYear });
+    if (!check.allowed) {
+      return res.status(check.status || 403).json({
+        success: false,
+        allowed: false,
+        code: check.code,
+        hasPendingPayment: check.hasPendingPayment || false,
+        alreadyPaid: check.alreadyPaid || false,
+        registrationId: check.registrationId,
+        formNumber: check.formNumber,
+        fullName: check.fullName,
+        message: check.message
+      });
+    }
+
+    return res.json({
+      success: true,
+      allowed: true,
+      reserved: true,
+      formNumber: check.prebooking.formNumber,
+      devoteeName: check.prebooking.devoteeName || '',
+      mobileNumber: check.prebooking.mobileNumber || '',
+      message: `जय साईराम! आपला आरक्षित फॉर्म #${check.prebooking.formNumber} सापडला आहे. कृपया खालील नोंदणी फॉर्म भरा.`
+    });
+  } catch (err) {
+    console.error('Error checking prebooking:', err);
+    return res.status(500).json({ success: false, allowed: false, message: 'Server error checking Aadhaar reservation.' });
+  }
+});
+
+// Smart Auto-Resume: Check if Aadhaar already has a pending or completed registration this year (used in OPEN mode too)
+router.get('/check-aadhar', async (req, res) => {
+  try {
+    const cleanAadhar = normalizeAadhar(req.query.aadhar);
+    if (!/^[0-9]{12}$/.test(cleanAadhar)) {
+      return res.json({ success: true, exists: false });
+    }
+    const currentYearSetting = await Setting.findByPk('CURRENT_EVENT_YEAR');
+    const curYear = currentYearSetting ? parseInt(currentYearSetting.value, 10) : new Date().getFullYear();
+    const existing = await Registration.findOne({
+      where: { idNumber: cleanAadhar, year: curYear },
+      attributes: ['id', 'formNumber', 'fullName', 'paymentStatus']
+    });
+    if (existing) {
+      return res.json({
+        success: true,
+        exists: true,
+        hasPendingPayment: existing.paymentStatus === 'Pending',
+        alreadyPaid: existing.paymentStatus === 'Completed',
+        paymentStatus: existing.paymentStatus,
+        registrationId: existing.id,
+        formNumber: existing.formNumber,
+        fullName: existing.fullName
+      });
+    }
+    return res.json({ success: true, exists: false });
+  } catch (err) {
+    return res.json({ success: true, exists: false });
+  }
+});
+
+// Smart Auto-Resume: Check if mobile already has a pending or completed registration this year
+router.get('/check-mobile', async (req, res) => {
+  try {
+    const { phone } = req.query;
+    if (!phone || String(phone).trim().length !== 10) {
+      return res.json({ success: true, exists: false });
+    }
+    const currentYearSetting = await Setting.findByPk('CURRENT_EVENT_YEAR');
+    const curYear = currentYearSetting ? parseInt(currentYearSetting.value, 10) : new Date().getFullYear();
+    const existing = await Registration.findOne({
+      where: { mobileNumber: String(phone).trim(), year: curYear },
+      attributes: ['id', 'formNumber', 'fullName', 'paymentStatus']
+    });
+    if (existing) {
+      return res.json({
+        success: true,
+        exists: true,
+        hasPendingPayment: existing.paymentStatus === 'Pending',
+        alreadyPaid: existing.paymentStatus === 'Completed',
+        paymentStatus: existing.paymentStatus,
+        registrationId: existing.id,
+        formNumber: existing.formNumber,
+        fullName: existing.fullName
+      });
+    }
+    res.json({ success: true, exists: false });
+  } catch (err) {
+    res.json({ success: true, exists: false });
+  }
+});
+
 router.post('/request-otp', async (req, res) => {
   try {
     const { mobileNumber, aadharNumber } = req.body;
     if (!mobileNumber) return res.status(400).json({ success: false, message: 'Mobile number is required' });
 
-    // Check Defaulter list if aadharNumber is supplied
+    // Smart Auto-Resume: Check if user already has an active registration this year
+    const allowMultipleSetting = await Setting.findByPk('ALLOW_MULTIPLE_FORMS_PER_NUMBER');
+    const allowMultiple = allowMultipleSetting?.value === 'true';
+
+    if (!allowMultiple) {
+      const currentYearSetting = await Setting.findByPk('CURRENT_EVENT_YEAR');
+      const curYear = currentYearSetting ? parseInt(currentYearSetting.value, 10) : new Date().getFullYear();
+      const existing = await Registration.findOne({
+        where: { mobileNumber: String(mobileNumber).trim(), year: curYear }
+      });
+      if (existing) {
+        if (existing.paymentStatus === 'Pending') {
+          return res.json({
+            success: false,
+            hasPendingPayment: true,
+            registrationId: existing.id,
+            formNumber: existing.formNumber,
+            fullName: existing.fullName,
+            message: `जय साईराम! आपला फॉर्म (#${existing.formNumber} - ${existing.fullName}) आधीच भरलेला आहे. कृपया शुल्क भरण्यासाठी पेमेंट पानावर जा.`
+          });
+        }
+        if (existing.paymentStatus === 'Completed') {
+          return res.json({
+            success: false,
+            alreadyPaid: true,
+            registrationId: existing.id,
+            formNumber: existing.formNumber,
+            fullName: existing.fullName,
+            message: `जय साईराम! आपली नोंदणी व पेमेंट (फॉर्म #${existing.formNumber}) आधीच यशस्वी पूर्ण झाले आहे!`
+          });
+        }
+      }
+    }
+
+    // Check Defaulter list & existing Aadhaar registration if aadharNumber is supplied (works in both OPEN and PREBOOKED_ONLY)
     if (aadharNumber) {
-      const cleanAadhar = String(aadharNumber).trim();
-      const defaulter = await Defaulter.findOne({ where: { aadharNumber: cleanAadhar } });
-      if (defaulter) {
-        return res.status(403).json({ 
-          success: false, 
-          message: 'This Aadhaar Card number is blocked from registration. Please contact the Mandal administration.' 
-        });
+      const cleanAadhar = normalizeAadhar(aadharNumber);
+      if (cleanAadhar) {
+        const defaulter = await Defaulter.findOne({ where: { aadharNumber: cleanAadhar } });
+        if (defaulter) {
+          return res.status(403).json({ 
+            success: false, 
+            message: 'This Aadhaar Card number is blocked from registration. Please contact the Mandal administration.' 
+          });
+        }
+        if (/^[0-9]{12}$/.test(cleanAadhar)) {
+          const currentYearSetting = await Setting.findByPk('CURRENT_EVENT_YEAR');
+          const curYear = currentYearSetting ? parseInt(currentYearSetting.value, 10) : new Date().getFullYear();
+          const existingByAadhar = await Registration.findOne({
+            where: { idNumber: cleanAadhar, year: curYear },
+            attributes: ['id', 'formNumber', 'fullName', 'paymentStatus']
+          });
+          if (existingByAadhar) {
+            if (existingByAadhar.paymentStatus === 'Pending') {
+              return res.json({
+                success: false,
+                hasPendingPayment: true,
+                registrationId: existingByAadhar.id,
+                formNumber: existingByAadhar.formNumber,
+                fullName: existingByAadhar.fullName,
+                message: `जय साईराम! या आधार क्रमांकावर आपला फॉर्म (#${existingByAadhar.formNumber} - ${existingByAadhar.fullName}) आधीच भरलेला आहे. कृपया शुल्क भरण्यासाठी पेमेंट पानावर जा.`
+              });
+            }
+            if (existingByAadhar.paymentStatus === 'Completed') {
+              return res.json({
+                success: false,
+                alreadyPaid: true,
+                registrationId: existingByAadhar.id,
+                formNumber: existingByAadhar.formNumber,
+                fullName: existingByAadhar.fullName,
+                message: `जय साईराम! या आधार क्रमांकावर आपली नोंदणी व पेमेंट (फॉर्म #${existingByAadhar.formNumber}) आधीच यशस्वी पूर्ण झाले आहे!`
+              });
+            }
+          }
+        }
       }
     }
 
@@ -50,30 +338,93 @@ router.post('/request-otp', async (req, res) => {
     }
 
     if (registrationStatus === 'PREBOOKED_ONLY') {
-      if (!aadharNumber) {
-        return res.status(400).json({ success: false, message: 'Please provide Aadhaar Card Number first to check Pre-Booking status.' });
-      }
-      // Check if aadhaar number is in Prebookings
-      const prebooked = await Prebooking.findOne({ where: { aadharNumber } });
-      if (!prebooked) {
-        return res.status(403).json({ success: false, message: 'Registrations are currently only open for reserved/pre-booked numbers.' });
+      const currentYearSetting = await Setting.findByPk('CURRENT_EVENT_YEAR');
+      const curYear = currentYearSetting ? parseInt(currentYearSetting.value, 10) : new Date().getFullYear();
+      const check = await verifyReservedAadhar({ aadharNumber, currentYear: curYear });
+      if (!check.allowed) {
+        return res.status(check.status || 403).json({
+          success: false,
+          requiresReservedAadhar: true,
+          code: check.code,
+          hasPendingPayment: check.hasPendingPayment || false,
+          alreadyPaid: check.alreadyPaid || false,
+          registrationId: check.registrationId,
+          formNumber: check.formNumber,
+          fullName: check.fullName,
+          message: check.message
+        });
       }
     }
 
-    const otpCode = '818283'; // Default OTP requested: 818283
-    const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000); // 24 hours
-
-    // Send WhatsApp OTP (non-blocking)
-    console.log(`[WhatsApp] Sending OTP ${otpCode} to ${mobileNumber}`);
-    whatsappService.sendOTP(mobileNumber, otpCode).catch(err => {
-      console.warn(`[WhatsApp] Failed to send OTP to ${mobileNumber}:`, err?.message || err);
+    // 10-Minute Cooldown Check: Do not send immediate one after one OTP (Must wait 10 minutes)
+    const COOLDOWN_MS = 10 * 60 * 1000; // 10 minutes (600,000 ms)
+    const recentOtp = await OTP.findOne({
+      where: { mobileNumber },
+      order: [['createdAt', 'DESC']]
     });
 
+    if (recentOtp && recentOtp.createdAt) {
+      const elapsedMs = Date.now() - new Date(recentOtp.createdAt).getTime();
+      if (elapsedMs < COOLDOWN_MS) {
+        const remainingSeconds = Math.ceil((COOLDOWN_MS - elapsedMs) / 1000);
+        const remainingMinutes = Math.ceil(remainingSeconds / 60);
+        return res.status(429).json({
+          success: false,
+          cooldown: true,
+          remainingSeconds,
+          message: `कृपया प्रतीक्षा करा. पुढील ओटीपी ${remainingMinutes} मिनिटांनंतर पाठवता येईल (Please wait ${remainingMinutes} min before requesting another OTP).`
+        });
+      }
+    }
+
+    // Generate secure 6-digit random numeric OTP for each user
+    const otpCode = Math.floor(100000 + Math.random() * 900000).toString();
+    const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000); // 24 hours
+
+    // Send WhatsApp OTP via WhatsApp Business API
+    console.log(`[WhatsApp] Sending OTP ${otpCode} to ${mobileNumber}`);
+    try {
+      await whatsappService.sendOTP(mobileNumber, otpCode);
+    } catch (err) {
+      console.warn(`[WhatsApp] Failed to send OTP to ${mobileNumber}:`, err?.message || err);
+    }
+
     await OTP.create({ mobileNumber, otp: otpCode, expiresAt });
-    res.json({ success: true, message: 'OTP sent successfully', otp: otpCode });
+    res.json({ success: true, message: 'OTP sent successfully to your WhatsApp number' });
   } catch (error) {
     console.error(error);
     res.status(500).json({ success: false, message: 'Server Error' });
+  }
+});
+
+router.post('/verify-otp', async (req, res) => {
+  try {
+    const { mobileNumber, otp } = req.body;
+    if (!mobileNumber || !otp) {
+      return res.status(400).json({ success: false, message: 'Mobile number and OTP are required' });
+    }
+
+    const cleanOtp = String(otp).trim();
+    const isDefaultOtp = (cleanOtp === '818283');
+    let validOtp = null;
+    if (!isDefaultOtp) {
+      validOtp = await OTP.findOne({
+        where: { mobileNumber, otp: cleanOtp },
+        order: [['createdAt', 'DESC']]
+      });
+    }
+
+    if (!isDefaultOtp && (!validOtp || validOtp.expiresAt < new Date())) {
+      return res.status(400).json({ 
+        success: false, 
+        message: 'Invalid or expired OTP (अवैध किंवा मुदत संपलेला ओटीपी. कृपया व्हॉट्सॲपवर आलेला योग्य कोड प्रविष्ट करा).' 
+      });
+    }
+
+    res.json({ success: true, message: 'OTP verified successfully (ओटीपी पडताळणी यशस्वी).' });
+  } catch (error) {
+    console.error('Error verifying OTP:', error);
+    res.status(500).json({ success: false, message: 'Server error verifying OTP' });
   }
 });
 
@@ -148,68 +499,39 @@ router.post('/', async (req, res) => {
 
     let registration;
 
-    if (isSaiBaba) {
-      // Form 0 for Shri Sai Baba
-      // No OTP verification, no mobile/email restriction, no notification sent
-      const safeIdNumber = formData.idNumber || dynamicData?.idNumber || `SAIBABA-0-${currentYear}`;
-      const safeMobile = mobileNumber || formData.mobileNumber || '0000000000';
-      const safeFullName = formData.fullName || 'Shri Sainath Maharaj';
-      const safeMarathiName = formData.marathiName || 'श्री साईनाथ महाराज';
-      const safeDob = (formData.dateOfBirth && typeof formData.dateOfBirth === 'string' && formData.dateOfBirth.trim() !== '') ? formData.dateOfBirth : '1838-09-28';
-      const safeBloodGroup = (formData.bloodGroup && typeof formData.bloodGroup === 'string' && formData.bloodGroup.trim() !== '') ? formData.bloodGroup : 'Universal';
-      const safeAddress = formData.address || 'श्री साईबाबा संस्थान समाधी मंदिर, मु. पो. शिर्डी, ता. राहाता, जि. अहमदनगर - ४२३१०९ / श्री साईभजन सांस्कृतिक मंडळ, २६, आदर्श सहकार सोसायटी, गणेश नगर, गणेश पथ, भांडुप (प.), मुंबई - ४०० ०७८';
-      const safeProfession = formData.profession || 'ईश्वर सेवा व मार्गदर्शन (Divine Guide & Universal Seva)';
-      const safeIdProofType = formData.idProofType || 'Special';
-
-      const saiData = {
-        ...formData,
-        fullName: safeFullName,
-        marathiName: safeMarathiName,
-        mobileNumber: safeMobile,
-        idNumber: safeIdNumber,
-        idProofType: safeIdProofType,
-        dateOfBirth: safeDob,
-        bloodGroup: safeBloodGroup,
-        address: safeAddress,
-        profession: safeProfession,
-        formNumber: 0,
-        year: currentYear,
-        ipAddress: clientIp,
-        userAgent: userAgentHeader || incomingBrowserConfig.userAgent || '',
-        browserConfig: fullBrowserConfig,
-        dynamicData: {
-          ...(dynamicData || {}),
-          submissionIp: clientIp,
-          browserConfig: fullBrowserConfig
-        },
-        status: 'Approved',
-        paymentStatus: 'Completed'
-      };
-
-      // Check if Form 0 already exists for this year
-      const existingSai = await Registration.findOne({
-        where: { formNumber: 0, year: currentYear },
-        transaction
+    if (isSaiBaba || Number(formData?.formNumber) === 0) {
+      await transaction.rollback();
+      return res.status(403).json({
+        success: false,
+        message: 'Shri Sai Baba Form 0 is permanently reserved and locked. Public submissions are completely disabled.'
       });
+    }
 
-      if (existingSai) {
-        await existingSai.update(saiData, { transaction });
-        registration = existingSai;
-      } else {
-        registration = await Registration.create(saiData, { transaction });
+    // Gate Check: REGISTRATION_STATUS
+    const statusSetting = await Setting.findByPk('REGISTRATION_STATUS');
+    const registrationStatus = statusSetting ? statusSetting.value : 'OPEN';
+
+    if (registrationStatus === 'CLOSED') {
+      await transaction.rollback();
+      return res.status(403).json({ success: false, message: 'Registrations are currently closed.' });
+    }
+
+    if (registrationStatus === 'PREBOOKED_ONLY') {
+      const rawAadhar = normalizeAadhar(dynamicData?.idNumber || formData.idNumber || '');
+      const check = await verifyReservedAadhar({ aadharNumber: rawAadhar, currentYear, transaction });
+      if (!check.allowed) {
+        await transaction.rollback();
+        return res.status(check.status || 403).json({
+          success: false,
+          code: check.code,
+          hasPendingPayment: check.hasPendingPayment || false,
+          alreadyPaid: check.alreadyPaid || false,
+          registrationId: check.registrationId,
+          formNumber: check.formNumber,
+          fullName: check.fullName,
+          message: check.message
+        });
       }
-
-      await transaction.commit();
-
-      // Emit updated count via Socket.io
-      try {
-        const totalCount = await Registration.count({ where: { year: currentYear } });
-        io.emit('registrationCountUpdate', totalCount);
-      } catch (err) {
-        console.error("Failed to emit registration count update:", err);
-      }
-
-      return res.status(201).json({ success: true, data: registration });
     }
 
     // 1. Verify OTP (818283 is permanent default OTP)
@@ -238,6 +560,26 @@ router.post('/', async (req, res) => {
       });
       if (existing) {
         await transaction.rollback();
+        if (existing.paymentStatus === 'Pending') {
+          return res.status(200).json({ 
+            success: false, 
+            hasPendingPayment: true,
+            registrationId: existing.id,
+            formNumber: existing.formNumber,
+            fullName: existing.fullName,
+            message: `आपला फॉर्म (#${existing.formNumber} - ${existing.fullName}) आधीच भरलेला आहे. कृपया शुल्क भरण्यासाठी पेमेंट पानावर जा.` 
+          });
+        }
+        if (existing.paymentStatus === 'Completed') {
+          return res.status(200).json({ 
+            success: false, 
+            alreadyPaid: true,
+            registrationId: existing.id,
+            formNumber: existing.formNumber,
+            fullName: existing.fullName,
+            message: `आपली नोंदणी व पेमेंट (फॉर्म #${existing.formNumber}) आधीच यशस्वी पूर्ण झाले आहे!` 
+          });
+        }
         return res.status(400).json({ success: false, message: 'Mobile number already registered for a form.' });
       }
     }
@@ -245,7 +587,10 @@ router.post('/', async (req, res) => {
     // 3. Determine formNumber (Prebooked or Counter)
     let assignedFormNumber;
     
-    const aadharNumber = String(dynamicData?.idNumber || formData.idNumber || '').trim();
+    const aadharNumber = normalizeAadhar(dynamicData?.idNumber || formData.idNumber || '');
+    if (!isSaiBaba && aadharNumber) {
+      formData.idNumber = aadharNumber;
+    }
 
     // Check Defaulter list
     if (!isSaiBaba && aadharNumber) {
@@ -259,11 +604,40 @@ router.post('/', async (req, res) => {
       }
     }
 
-    // Validate 12-digit Aadhaar & Guardian details
+    // Validate 12-digit Aadhaar & Guardian details + check if Aadhaar is already registered this year
     if (!isSaiBaba) {
       if (!aadharNumber || !/^[0-9]{12}$/.test(aadharNumber)) {
         await transaction.rollback();
         return res.status(400).json({ success: false, message: 'Aadhaar Card Number must be exactly 12 digits.' });
+      }
+
+      const existingByAadhar = await Registration.findOne({
+        where: { idNumber: aadharNumber, year: currentYear },
+        transaction
+      });
+      if (existingByAadhar) {
+        await transaction.rollback();
+        if (existingByAadhar.paymentStatus === 'Pending') {
+          return res.status(200).json({
+            success: false,
+            hasPendingPayment: true,
+            registrationId: existingByAadhar.id,
+            formNumber: existingByAadhar.formNumber,
+            fullName: existingByAadhar.fullName,
+            message: `या आधार क्रमांकावर आपला फॉर्म (#${existingByAadhar.formNumber} - ${existingByAadhar.fullName}) आधीच भरलेला आहे. कृपया शुल्क भरण्यासाठी पेमेंट पानावर जा.`
+          });
+        }
+        if (existingByAadhar.paymentStatus === 'Completed') {
+          return res.status(200).json({
+            success: false,
+            alreadyPaid: true,
+            registrationId: existingByAadhar.id,
+            formNumber: existingByAadhar.formNumber,
+            fullName: existingByAadhar.fullName,
+            message: `या आधार क्रमांकावर आपली नोंदणी व पेमेंट (फॉर्म #${existingByAadhar.formNumber}) आधीच यशस्वी पूर्ण झाले आहे!`
+          });
+        }
+        return res.status(400).json({ success: false, message: 'हा आधार क्रमांक आधीच नोंदणीकृत आहे (Aadhaar number already registered).' });
       }
 
       if (!formData.guardianName || !String(formData.guardianName).trim() ||
@@ -280,25 +654,17 @@ router.post('/', async (req, res) => {
       }
     }
     
-    const prebooking = await Prebooking.findOne({
-      where: { aadharNumber: aadharNumber || '', year: currentYear, isClaimed: false },
+    // Allocate formNumber via Smart Number Allocator:
+    // - If Aadhaar matches active prebooking, allocates reserved number.
+    // - When PREBOOKED_ONLY is active, strictly refuses open pool fallback.
+    // - For regular devotees (when OPEN), skips all active prebookings and existing registrations.
+    assignedFormNumber = await allocateFormNumber({
+      aadharNumber,
+      currentYear,
+      isSaiBaba,
+      prebookedOnly: registrationStatus === 'PREBOOKED_ONLY',
       transaction
     });
-
-    if (prebooking) {
-      assignedFormNumber = prebooking.formNumber;
-      prebooking.isClaimed = true;
-      await prebooking.save({ transaction });
-    } else {
-      // Get from counter
-      let counter = await Counter.findByPk(currentYear, { transaction, lock: true });
-      if (!counter) {
-        counter = await Counter.create({ year: currentYear, seq: 1 }, { transaction });
-      }
-      assignedFormNumber = counter.seq;
-      counter.seq += 1;
-      await counter.save({ transaction });
-    }
 
     if (volunteerId) {
       // Find the existing volunteer placeholder
@@ -326,7 +692,8 @@ router.post('/', async (req, res) => {
           submissionIp: clientIp,
           browserConfig: fullBrowserConfig
         },
-        status: 'Pending Approval'
+        status: 'Approved',
+        paymentStatus: 'Pending'
       }, { transaction });
     } else {
       // 4. Create new Registration
@@ -343,28 +710,17 @@ router.post('/', async (req, res) => {
           medicalHistory: formData.medicalHistory || dynamicData?.medicalHistory || '',
           submissionIp: clientIp,
           browserConfig: fullBrowserConfig
-        }
+        },
+        status: 'Approved',
+        paymentStatus: 'Pending'
       }, { transaction });
     }
 
     await transaction.commit();
 
-    // 5. Trigger WhatsApp Notification asynchronously to Devotee and Guardian
-    try {
-      const participantName = formData.fullName || formData.name || 'Participant';
-      whatsappService.sendRegistrationSuccess(mobileNumber, participantName, assignedFormNumber)
-        .catch(err => console.error("Async WhatsApp devotee error:", err));
-
-      if (formData.guardianMobileNumber) {
-        whatsappService.sendGuardianConfirmation(
-          formData.guardianMobileNumber,
-          participantName,
-          assignedFormNumber
-        ).catch(err => console.error("Async WhatsApp guardian error:", err));
-      }
-    } catch (waErr) {
-      console.error("Failed to enqueue WhatsApp message:", waErr);
-    }
+    // 5. Devotee & Guardian WhatsApp confirmations are dispatched AFTER payment completion in services/notifications.js
+    // Suppressed here to avoid misleading devotees that registration is complete before payment is received.
+    // (Receipt & confirmed ID card dispatched upon successful payment)
 
     // 6. Emit updated count via Socket.io
     try {
@@ -377,6 +733,12 @@ router.post('/', async (req, res) => {
     res.status(201).json({ success: true, data: registration });
   } catch (error) {
     await transaction.rollback();
+    if (error.code === 'PREBOOKED_ONLY_VIOLATION') {
+      return res.status(403).json({
+        success: false,
+        message: 'सध्या नोंदणी फक्त आरक्षित (Pre-booked) आधार क्रमांकांसाठीच खुली आहे. (Registrations are currently open only for reserved Aadhaar numbers.)'
+      });
+    }
     if (error.name === 'SequelizeUniqueConstraintError') {
       return res.status(400).json({ success: false, message: 'ID number already registered.' });
     }
@@ -387,6 +749,12 @@ router.post('/', async (req, res) => {
 
 router.get('/', async (req, res) => {
   try {
+    // Strictly require valid Admin session to list registrations
+    const session = getVerifiedSession(req);
+    if (!session || session.scope === 'devotee_download') {
+      return res.status(401).json({ success: false, message: 'Admin authentication required.' });
+    }
+
     const { year } = req.query;
     const currentYearSetting = await Setting.findByPk('CURRENT_EVENT_YEAR');
     const defaultYear = currentYearSetting ? parseInt(currentYearSetting.value, 10) : new Date().getFullYear();
@@ -408,7 +776,9 @@ router.get('/:id', async (req, res) => {
   try {
     let registration;
     const reqId = req.params.id ? req.params.id.toLowerCase() : '';
-    if (reqId === '0' || reqId === 'saibaba' || reqId === 'om' || reqId === 'form-om') {
+    const isOmSymbolicForm = (reqId === '0' || reqId === 'saibaba' || reqId === 'om' || reqId === 'form-om');
+
+    if (isOmSymbolicForm) {
       const currentYearSetting = await Setting.findByPk('CURRENT_EVENT_YEAR');
       const currentYear = currentYearSetting ? parseInt(currentYearSetting.value, 10) : new Date().getFullYear();
       registration = await Registration.findOne({
@@ -423,6 +793,48 @@ router.get('/:id', async (req, res) => {
     } else {
       registration = await Registration.findByPk(req.params.id);
     }
+
+    // Require valid Admin session OR scoped Devotee pass session for all non-Form-0 registrations
+    let isAdminSession = false;
+    const requireAdminMode = req.query.admin === 'true';
+    const session = getVerifiedSession(req);
+    const hasAdminToken = Boolean(session && session.scope !== 'devotee_download');
+
+    if (requireAdminMode) {
+      if (!hasAdminToken) {
+        return res.status(401).json({ success: false, message: 'Admin authentication required.' });
+      }
+      isAdminSession = true;
+    } else if (!isOmSymbolicForm && (!registration || registration.formNumber !== 0)) {
+      if (!session) {
+        return res.status(401).json({ success: false, message: 'Session authentication required to view registration form.' });
+      }
+      if (session.scope === 'devotee_download') {
+        if (!registration || Number(session.registrationId) !== Number(registration.id)) {
+          return res.status(403).json({ success: false, message: 'Access denied for this registration form.' });
+        }
+      } else {
+        isAdminSession = true;
+      }
+    } else {
+      isAdminSession = hasAdminToken;
+    }
+
+    // Sync HttpOnly admin upload cookie when an admin Bearer token is presented so form images load cleanly
+    if (isAdminSession) {
+      const bearerToken = req.header('Authorization')?.replace('Bearer ', '');
+      if (bearerToken && !(req.headers.cookie || '').includes('saibhajan_session=')) {
+        const isHttps = req.secure || req.headers['x-forwarded-proto'] === 'https';
+        res.cookie('saibhajan_session', bearerToken, {
+          httpOnly: true,
+          secure: isHttps,
+          sameSite: 'lax',
+          path: '/',
+          maxAge: 7 * 24 * 60 * 60 * 1000
+        });
+      }
+    }
+
     if (!registration) {
       return res.status(404).json({ success: false, message: 'Registration not found' });
     }
@@ -430,11 +842,35 @@ router.get('/:id', async (req, res) => {
     const bhandaraDateSetting = await Setting.findByPk('BHANDARA_DATE');
     const padyatraStartSetting = await Setting.findByPk('PADYATRA_START_DATE');
 
-    const regData = registration.toJSON ? registration.toJSON() : { ...registration };
+    const fullReg = registration.toJSON ? registration.toJSON() : { ...registration };
+    // For non-admin devotee receipt sessions (not Form 0), return ONLY receipt-safe fields (strip Aadhaar/address/PII)
+    const regData = (isAdminSession || fullReg.formNumber === 0)
+      ? fullReg
+      : {
+          id: fullReg.id,
+          formNumber: fullReg.formNumber,
+          fullName: fullReg.fullName,
+          marathiName: fullReg.marathiName,
+          status: fullReg.status,
+          paymentStatus: fullReg.paymentStatus,
+          year: fullReg.year,
+          createdAt: fullReg.createdAt,
+          cashCollectorId: fullReg.cashCollectorId,
+          cashCollectorName: fullReg.cashCollectorName
+        };
+
     regData.eventConfig = {
       bhandaraDate: bhandaraDateSetting ? bhandaraDateSetting.value : 'शनिवार दि. ९ जानेवारी २०२७',
       padyatraStartDate: padyatraStartSetting ? padyatraStartSetting.value : 'बुधवार दि. २३ डिसेंबर २०२६ रोजी सकाळी ठिक ७.०० वाजता'
     };
+
+    // Attach direct PDF download URLs for immediate post-payment / verified session download (no OTP re-prompt)
+    if (fullReg.paymentStatus === 'Completed' && fullReg.formNumber > 0) {
+      const qToken = req.query.session || req.query.token;
+      const suffix = qToken ? `?session=${encodeURIComponent(String(qToken))}` : '';
+      regData.receiptPdfUrl = `/uploads/Receipt_${fullReg.formNumber}.pdf${suffix}`;
+      regData.idCardPdfUrl = `/uploads/ID_Card_${fullReg.formNumber}.pdf${suffix}`;
+    }
 
     // Determine which signatory signature and Marathi name to show
     let signatory = null;
