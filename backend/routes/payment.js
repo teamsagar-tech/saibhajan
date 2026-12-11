@@ -249,10 +249,14 @@ const reconcilePendingRazorpayOrders = async (req, res, registration) => {
     const razorpayOrders = pendingPayments.filter(
       (p) => p.razorpayOrderId && String(p.razorpayOrderId).startsWith('order_')
     );
-    if (razorpayOrders.length === 0) return null;
+    const iciciAttempts = pendingPayments.filter(
+      (p) => p.razorpayOrderId && String(p.razorpayOrderId).startsWith('REG')
+    );
+    if (razorpayOrders.length === 0 && iciciAttempts.length === 0) return null;
 
-    const rzp = await getRazorpayInstance();
-    for (const payRow of razorpayOrders) {
+    if (razorpayOrders.length > 0) {
+      const rzp = await getRazorpayInstance();
+      for (const payRow of razorpayOrders) {
       try {
         const order = await rzp.orders.fetch(payRow.razorpayOrderId);
         if (order && order.status === 'paid') {
@@ -323,12 +327,10 @@ const reconcilePendingRazorpayOrders = async (req, res, registration) => {
       } catch (orderErr) {
         console.warn(`[AutoReconcile] Order check skipped for ${payRow.razorpayOrderId}:`, orderErr.message);
       }
+      }
     }
 
     // Also reconcile any pending ICICI transactions (merchantTxnNo starting with REG)
-    const iciciAttempts = pendingPayments.filter(
-      (p) => p.razorpayOrderId && String(p.razorpayOrderId).startsWith('REG')
-    );
     if (iciciAttempts.length > 0) {
       for (const payRow of iciciAttempts) {
         try {
@@ -348,10 +350,9 @@ const reconcilePendingRazorpayOrders = async (req, res, registration) => {
               },
               { where: { id: payRow.id } }
             );
-            await Payment.update(
-              { status: 'failed' },
-              { where: { registrationId: registration.id, status: 'created', id: { [Op.ne]: payRow.id } } }
-            ).catch(() => {});
+            await Payment.destroy({
+              where: { registrationId: registration.id, status: 'created', id: { [Op.ne]: payRow.id } }
+            }).catch(() => {});
             await registration.reload();
             const updatedPayment = await Payment.findByPk(payRow.id);
 
@@ -1325,16 +1326,6 @@ router.post('/icici/initiate', async (req, res) => {
 
     const merchantTxnNo = `REG${registration.id}T${Date.now().toString().slice(-6)}`;
 
-    // Create pending payment record
-    await Payment.create({
-      registrationId: registration.id,
-      amount,
-      year: currentYear,
-      paymentMode: 'ICICI Payment Gateway',
-      razorpayOrderId: merchantTxnNo,
-      status: 'created'
-    });
-
     const saleResult = await iciciPaymentService.initiateSale({
       merchantTxnNo,
       amount,
@@ -1347,8 +1338,43 @@ router.post('/icici/initiate', async (req, res) => {
     });
 
     if (!saleResult.success) {
-      await Payment.update({ status: 'failed' }, { where: { razorpayOrderId: merchantTxnNo } }).catch(() => {});
       return res.status(500).json({ success: false, message: saleResult.message || 'ICICI Bank Gateway initiation failed' });
+    }
+
+    // Keep strictly ONE pending ('created') payment row per registration to prevent duplicate rows in Admin panel
+    const existingPendingList = await Payment.findAll({
+      where: {
+        registrationId: registration.id,
+        status: 'created',
+        year: currentYear
+      },
+      order: [['id', 'DESC']]
+    });
+
+    if (existingPendingList.length > 0) {
+      const primaryPending = existingPendingList[0];
+      primaryPending.amount = amount;
+      primaryPending.paymentMode = 'ICICI Payment Gateway';
+      primaryPending.razorpayOrderId = merchantTxnNo;
+      primaryPending.updatedAt = new Date();
+      await primaryPending.save();
+
+      // Remove any extra stale duplicate 'created' rows for this registration
+      if (existingPendingList.length > 1) {
+        const extraIds = existingPendingList.slice(1).map((p) => p.id);
+        await Payment.destroy({ where: { id: extraIds, status: 'created' } }).catch(() => {});
+      }
+      console.log(`[ICICI PG] Updated single pending payment #${primaryPending.id} with latest txn ${merchantTxnNo} for Reg #${registration.id} (₹${amount})`);
+    } else {
+      const createdPay = await Payment.create({
+        registrationId: registration.id,
+        amount,
+        year: currentYear,
+        paymentMode: 'ICICI Payment Gateway',
+        razorpayOrderId: merchantTxnNo,
+        status: 'created'
+      });
+      console.log(`[ICICI PG] Created single pending payment #${createdPay.id} with txn ${merchantTxnNo} for Reg #${registration.id} (₹${amount})`);
     }
 
     return res.json({
@@ -1437,7 +1463,7 @@ const handleGatewayCallback = async (req, res) => {
           await registration.reload();
           assignedFormNumber = registration.formNumber;
 
-          await Payment.update(
+          const [updatedPayRows] = await Payment.update(
             {
               status: 'paid',
               razorpayPaymentId: verifiedTxnId || `ICICI-${Date.now()}`,
@@ -1446,16 +1472,45 @@ const handleGatewayCallback = async (req, res) => {
             { where: { razorpayOrderId: merchantTxnNo } }
           );
 
-          await Payment.update(
-            { status: 'failed' },
-            {
-              where: {
-                registrationId: registration.id,
-                status: 'created',
-                razorpayOrderId: { [Op.ne]: merchantTxnNo }
+          // If user paid on an earlier open ICICI tab whose merchantTxnNo was replaced in the single pending row,
+          // update that pending row (or create a paid record) so payment history is always captured cleanly.
+          if (updatedPayRows === 0) {
+            const fallbackPending = await Payment.findOne({
+              where: { registrationId: registration.id, status: 'created' },
+              order: [['id', 'DESC']]
+            });
+            if (fallbackPending) {
+              await fallbackPending.update({
+                razorpayOrderId: merchantTxnNo,
+                razorpayPaymentId: verifiedTxnId || `ICICI-${Date.now()}`,
+                paymentMode: `ICICI (${paymentMode})`,
+                status: 'paid'
+              });
+            } else {
+              const alreadyRecorded = await Payment.findOne({
+                where: { registrationId: registration.id, status: 'paid' }
+              });
+              if (!alreadyRecorded) {
+                await Payment.create({
+                  registrationId: registration.id,
+                  amount: Number(paidAmount) || 1700,
+                  year: registration.year || new Date().getFullYear(),
+                  razorpayOrderId: merchantTxnNo,
+                  razorpayPaymentId: verifiedTxnId || `ICICI-${Date.now()}`,
+                  paymentMode: `ICICI (${paymentMode})`,
+                  status: 'paid'
+                });
               }
             }
-          ).catch(() => {});
+          }
+
+          await Payment.destroy({
+            where: {
+              registrationId: registration.id,
+              status: 'created',
+              razorpayOrderId: { [Op.ne]: merchantTxnNo }
+            }
+          }).catch(() => {});
 
           issuedPassToken = issueDevoteePassSession(req, res, registration);
 
