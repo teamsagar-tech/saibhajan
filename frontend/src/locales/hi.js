@@ -120,6 +120,11 @@ const hi = {
     openHours: "खुलने का समय",
     formTitle: "एक संदेश भेजें",
     btnSend: "संदेश भेजें"
+  },
+  registration: {
+    totalDevotees: "कुल पंजीकृत भक्त",
+    closesIn: "पंजीकरण समाप्ति का समय (Registration Closes In)",
+    closesOn: "पंजीकरण अंतिम मुदत (Closes On)"
   }
 };
 

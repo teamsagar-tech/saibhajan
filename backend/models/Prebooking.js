@@ -15,6 +15,14 @@ const Prebooking = sequelize.define('Prebooking', {
     type: DataTypes.INTEGER, 
     allowNull: false 
   },
+  devoteeName: {
+    type: DataTypes.STRING,
+    allowNull: true
+  },
+  mobileNumber: {
+    type: DataTypes.STRING,
+    allowNull: true
+  },
   year: {
     type: DataTypes.INTEGER,
     allowNull: false
@@ -22,6 +30,14 @@ const Prebooking = sequelize.define('Prebooking', {
   isClaimed: {
     type: DataTypes.BOOLEAN,
     defaultValue: false
+  },
+  claimedAt: {
+    type: DataTypes.DATE,
+    allowNull: true
+  },
+  expiresAt: {
+    type: DataTypes.DATE,
+    allowNull: true
   }
 }, {
   timestamps: true,

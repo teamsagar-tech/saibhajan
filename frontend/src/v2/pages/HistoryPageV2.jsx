@@ -205,7 +205,7 @@ const HistoryPageV2 = () => {
                 </p>
               </div>
               <Link
-                to="/v2/gallery"
+                to="/gallery"
                 className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-stone-900 hover:bg-stone-800 text-white font-bold text-xs uppercase tracking-wider transition-all"
               >
                 <span>{lang === 'mr' ? 'फोटो गॅलरी पहा' : 'View Gallery'}</span>

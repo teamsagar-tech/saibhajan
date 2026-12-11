@@ -1,4 +1,6 @@
 import express from 'express';
+import { Op } from 'sequelize';
+import sequelize from '../config/database.js';
 import Admin from '../models/Admin.js';
 import Registration from '../models/Registration.js';
 import Setting from '../models/Setting.js';
@@ -19,6 +21,8 @@ import dailyReportService from '../services/dailyReportService.js';
 import { getCurrentRegistrationFee } from '../services/feeService.js';
 import { sendKitDeliveryConfirmation } from '../services/kitDeliveryService.js';
 import { getClientIp } from '../utils/clientInfo.js';
+import { allocateFormNumber, assignFormNumberOnPayment } from '../services/numberAllocator.js';
+import { getUnpaidAutoCancelHours, getPaymentExpiryMeta, cancelSingleExpiredRegistration } from './payment.js';
 
 const router = express.Router();
 const JWT_SECRET = process.env.JWT_SECRET || 'saibhajan_jwt_secret_mandal_2026';
@@ -263,16 +267,79 @@ router.get('/stats', authenticate, async (req, res) => {
 
     const totalRegistrations = await Registration.count({ where: { year: filterYear } });
     const approvedRegistrations = await Registration.count({ where: { status: 'Approved', year: filterYear } });
-    const pendingRegistrations = await Registration.count({ where: { status: 'Pending Approval', year: filterYear } });
-    
+    const pendingApprovalRegistrations = await Registration.count({ where: { status: 'Pending Approval', year: filterYear } });
+
+    // Paid registrations count (Excluding Form 0 and Free book 1801-2100 so paid count matches actual revenue)
+    const paidRegistrations = await Registration.count({
+      where: {
+        paymentStatus: { [Op.in]: ['Completed', 'Paid'] },
+        formNumber: {
+          [Op.and]: [
+            { [Op.gt]: 0 },
+            { [Op.notBetween]: [1801, 2100] }
+          ]
+        },
+        year: filterYear
+      }
+    });
+
+    // Free / Om registrations count (Form 0 Om + Free book 1801-2100 + paymentStatus Free)
+    const freeRegistrations = await Registration.count({
+      where: {
+        [Op.or]: [
+          { formNumber: 0 },
+          { formNumber: { [Op.between]: [1801, 2100] } },
+          { paymentStatus: 'Free' }
+        ],
+        year: filterYear
+      }
+    });
+
+    // Pending payment registrations count (paymentStatus Pending or null, including Payment-First unassigned formNumber=NULL, excluding Form 0 and Free book)
+    const pendingPaymentRegistrations = await Registration.count({
+      where: {
+        [Op.and]: [
+          {
+            [Op.or]: [
+              { paymentStatus: 'Pending' },
+              { paymentStatus: null }
+            ]
+          },
+          {
+            [Op.or]: [
+              { formNumber: { [Op.is]: null } },
+              {
+                formNumber: {
+                  [Op.and]: [
+                    { [Op.ne]: 0 },
+                    { [Op.notBetween]: [1801, 2100] }
+                  ]
+                }
+              }
+            ]
+          }
+        ],
+        year: filterYear
+      }
+    });
+
     const successfulPayments = await Payment.findAll({ where: { status: 'paid', year: filterYear } });
     const totalRevenue = successfulPayments.reduce((sum, p) => sum + p.amount, 0);
 
     res.json({
       success: true,
-      stats: { totalRegistrations, approvedRegistrations, pendingRegistrations, totalRevenue }
+      stats: {
+        totalRegistrations,
+        approvedRegistrations,
+        pendingRegistrations: pendingPaymentRegistrations,
+        paidRegistrations,
+        freeRegistrations,
+        pendingPaymentRegistrations,
+        totalRevenue
+      }
     });
   } catch (err) {
+    console.error('Fetch stats error:', err);
     res.status(500).json({ success: false, message: 'Server Error' });
   }
 });
@@ -283,7 +350,17 @@ router.get('/registrations', authenticate, async (req, res) => {
     const filterYear = await getFilterYear(req.query.year);
 
     const registrations = await Registration.findAll({ where: { year: filterYear }, order: [['createdAt', 'DESC']] });
-    res.json({ success: true, data: registrations });
+
+    // Ensure otherUrl dynamically points to the current official 2026 ID card PDF for paid registrations
+    const mapped = registrations.map(r => {
+      const plain = r.toJSON ? r.toJSON() : { ...r };
+      if (plain.paymentStatus === 'Completed' && plain.formNumber) {
+        plain.otherUrl = `/uploads/ID_Card_${plain.formNumber}.pdf`;
+      }
+      return plain;
+    });
+
+    res.json({ success: true, data: mapped });
   } catch (err) {
     res.status(500).json({ success: false, message: 'Server Error' });
   }
@@ -293,13 +370,14 @@ import { generateBatchIDCards } from '../services/pdf.js';
 
 router.post('/print-ids', authenticate, async (req, res) => {
   try {
-    const { registrationIds } = req.body;
+    const { registrationIds, markAsPrinted = false } = req.body;
     if (!registrationIds || registrationIds.length === 0) {
       return res.status(400).json({ success: false, message: 'No registrations provided' });
     }
 
     const registrations = await Registration.findAll({
-      where: { id: registrationIds, status: 'Approved' }
+      where: { id: registrationIds, status: 'Approved' },
+      order: [['formNumber', 'ASC']]
     });
 
     if (registrations.length === 0) {
@@ -307,7 +385,31 @@ router.post('/print-ids', authenticate, async (req, res) => {
     }
 
     const pdfUrl = await generateBatchIDCards(registrations);
-    res.json({ success: true, url: pdfUrl });
+    const shouldMarkPrinted = markAsPrinted === true || markAsPrinted === 'true';
+    const printedAt = new Date();
+    const printedBy = req.admin?.name || req.admin?.email || 'Admin';
+
+    if (shouldMarkPrinted) {
+      await Registration.update(
+        {
+          idCardPrinted: true,
+          idCardPrintedAt: printedAt,
+          idCardPrintedBy: printedBy
+        },
+        {
+          where: { id: registrations.map((r) => r.id) }
+        }
+      );
+    }
+
+    res.json({
+      success: true,
+      url: pdfUrl,
+      markedAsPrinted: shouldMarkPrinted,
+      printedIds: shouldMarkPrinted ? registrations.map((r) => r.id) : [],
+      printedAt: shouldMarkPrinted ? printedAt.toISOString() : null,
+      printedBy: shouldMarkPrinted ? printedBy : null
+    });
   } catch (err) {
     console.error('Batch Print Error:', err);
     res.status(500).json({ success: false, message: 'Server Error' });
@@ -319,9 +421,19 @@ router.get('/payments', authenticate, async (req, res) => {
   try {
     const filterYear = await getFilterYear(req.query.year);
 
-    const payments = await Payment.findAll({ where: { year: filterYear }, order: [['createdAt', 'DESC']] });
+    const payments = await Payment.findAll({
+      where: { year: filterYear },
+      include: [
+        {
+          model: Registration,
+          attributes: ['id', 'formNumber', 'fullName', 'marathiName', 'mobileNumber']
+        }
+      ],
+      order: [['createdAt', 'DESC']]
+    });
     res.json({ success: true, data: payments });
   } catch (err) {
+    console.error('Fetch payments error:', err);
     res.status(500).json({ success: false, message: 'Server Error' });
   }
 });
@@ -331,7 +443,7 @@ router.put('/registrations/:id/status', authenticate, async (req, res) => {
     const { status } = req.body;
     await Registration.update({ status }, { where: { id: req.params.id } });
     const registration = await Registration.findByPk(req.params.id);
-    
+
     if (status === 'Approved' && registration.mobileNumber) {
       const appUrlSetting = await Setting.findByPk('APP_URL');
       const origin = req.get('origin') || (req.headers.referer ? new URL(req.headers.referer).origin : null);
@@ -354,6 +466,19 @@ router.post('/registrations/:id/resend-payment-link', authenticate, async (req, 
   try {
     const registration = await Registration.findByPk(req.params.id);
     if (!registration) return res.status(404).json({ success: false, message: 'Registration not found' });
+    if (registration.paymentStatus !== 'Completed' && registration.formNumber !== 0) {
+      const expiryHours = await getUnpaidAutoCancelHours();
+      if (getPaymentExpiryMeta(registration, expiryHours).isExpired) {
+        const outcome = await cancelSingleExpiredRegistration(registration);
+        if (outcome.status !== 'reconciled') {
+          return res.status(410).json({
+            success: false,
+            expired: true,
+            message: `This unpaid registration exceeded ${expiryHours} hours and has been auto-cancelled. Devotee must submit a new registration.`
+          });
+        }
+      }
+    }
     if (registration.status !== 'Approved') {
       return res.status(400).json({ success: false, message: 'Registration must be approved before sending payment link' });
     }
@@ -375,13 +500,98 @@ router.post('/registrations/:id/resend-payment-link', authenticate, async (req, 
   }
 });
 
-import { generateIDCardAndReceipt } from '../services/pdf.js';
+import { generateDevoteeIDCard, generateReceiptPDF } from '../services/receiptEmailService.js';
+
+// Helper to regenerate official 2026 Devotee ID Card & Receipt PDFs
+async function refreshDevoteePdfs(reg, oldFormNo = null) {
+  if (!reg) return;
+  const uploadsDir = path.join(process.cwd(), 'uploads');
+  const newFormNo = reg.formNumber;
+
+  // 1. If oldFormNo is provided and different, remove old PDFs
+  if (oldFormNo && Number(oldFormNo) !== Number(newFormNo)) {
+    const oldFiles = [
+      path.join(uploadsDir, `ID_Card_${oldFormNo}.pdf`),
+      path.join(uploadsDir, `ID_Card_Single_${oldFormNo}.pdf`),
+      path.join(uploadsDir, `Receipt_${oldFormNo}.pdf`),
+      path.join(uploadsDir, `ID_Receipt_${oldFormNo}.pdf`)
+    ];
+    for (const f of oldFiles) {
+      try {
+        if (fs.existsSync(f)) fs.unlinkSync(f);
+      } catch (e) {
+        console.warn(`Could not remove old PDF ${f}:`, e.message);
+      }
+    }
+
+    // Also move/copy document folder if it was /uploads/${oldFormNo}
+    const oldDir = path.join(uploadsDir, String(oldFormNo));
+    const newDir = path.join(uploadsDir, String(newFormNo));
+    if (fs.existsSync(oldDir) && !fs.existsSync(newDir)) {
+      try {
+        fs.renameSync(oldDir, newDir);
+        const updates = {};
+        if (reg.photoUrl && reg.photoUrl.includes(`/uploads/${oldFormNo}/`)) {
+          updates.photoUrl = reg.photoUrl.replace(`/uploads/${oldFormNo}/`, `/uploads/${newFormNo}/`);
+          reg.photoUrl = updates.photoUrl;
+        }
+        if (reg.idProofUrl && reg.idProofUrl.includes(`/uploads/${oldFormNo}/`)) {
+          updates.idProofUrl = reg.idProofUrl.replace(`/uploads/${oldFormNo}/`, `/uploads/${newFormNo}/`);
+          reg.idProofUrl = updates.idProofUrl;
+        }
+        if (Object.keys(updates).length > 0) {
+          await reg.update(updates);
+        }
+      } catch (mvErr) {
+        console.warn(`Could not move folder ${oldDir} to ${newDir}:`, mvErr.message);
+      }
+    }
+  }
+
+  // 2. Generate new PDFs if payment is completed
+  if (reg.paymentStatus === 'Completed') {
+    try {
+      const newIdCard = path.join(uploadsDir, `ID_Card_${newFormNo}.pdf`);
+      const newIdSingle = path.join(uploadsDir, `ID_Card_Single_${newFormNo}.pdf`);
+      const newReceipt = path.join(uploadsDir, `Receipt_${newFormNo}.pdf`);
+      if (fs.existsSync(newIdCard)) {
+        try { fs.unlinkSync(newIdCard); } catch { }
+      }
+      if (fs.existsSync(newIdSingle)) {
+        try { fs.unlinkSync(newIdSingle); } catch { }
+      }
+      if (fs.existsSync(newReceipt)) {
+        try { fs.unlinkSync(newReceipt); } catch { }
+      }
+
+      await generateDevoteeIDCard(reg, { singlePage: false });
+      await generateDevoteeIDCard(reg, { singlePage: true });
+
+      const payment = await Payment.findOne({
+        where: { registrationId: reg.id, status: 'paid' },
+        order: [['id', 'DESC']]
+      });
+      await generateReceiptPDF(reg, payment || { amount: 1700, paymentMode: 'Online' });
+
+      // Persist the updated official 2026 ID card URL in registration.otherUrl
+      const expectedOtherUrl = `/uploads/ID_Card_${newFormNo}.pdf`;
+      if (reg.otherUrl !== expectedOtherUrl) {
+        await reg.update({ otherUrl: expectedOtherUrl });
+        reg.otherUrl = expectedOtherUrl;
+      }
+
+      console.log(`[PDF Refresh] Successfully regenerated ID Card & Receipt for Form #${newFormNo} (${reg.fullName})`);
+    } catch (pdfErr) {
+      console.error(`[PDF Refresh Error] Form #${newFormNo}:`, pdfErr);
+    }
+  }
+}
 
 router.put('/registrations/:id/pay-cash', authenticate, async (req, res) => {
   try {
     const registration = await Registration.findByPk(req.params.id);
     if (!registration) return res.status(404).json({ success: false, message: 'Registration not found' });
-    
+
     if (registration.paymentStatus === 'Completed') {
       return res.status(400).json({ success: false, message: 'Payment already completed' });
     }
@@ -402,7 +612,7 @@ router.put('/registrations/:id/pay-cash', authenticate, async (req, res) => {
     const collectorName = adminUser.name || 'Admin Collector';
 
     const feeInfo = await getCurrentRegistrationFee();
-    const isFreeBook = registration.formNumber >= 1801 && registration.formNumber <= 2100;
+    const isFreeBook = Boolean(registration.formNumber && registration.formNumber >= 1801 && registration.formNumber <= 2100);
     const amount = isFreeBook ? 0 : feeInfo.amount;
     const paymentMode = isFreeBook ? 'Free Form (Book 1801-2100)' : 'Cash';
 
@@ -418,15 +628,19 @@ router.put('/registrations/:id/pay-cash', authenticate, async (req, res) => {
     });
 
     // Update Registration Status
-    await registration.update({ 
-      status: 'Approved', 
+    await registration.update({
+      status: 'Approved',
       paymentStatus: 'Completed',
       cashCollectorId: collectorId,
       cashCollectorName: collectorName
     });
 
-    // Generate ID Card
-    await generateIDCardAndReceipt(registration, payment);
+    // Payment-First ID Allocation: assign formNumber & move pending uploads if not yet assigned
+    await assignFormNumberOnPayment(registration.id);
+    await registration.reload();
+
+    // Generate Official 2026 ID Card & Receipt PDFs
+    await refreshDevoteePdfs(registration);
 
     // Send WhatsApp Receipt to Padyatri
     whatsappService.sendPaymentSuccess(registration.mobileNumber, registration.fullName, amount, payment.id)
@@ -441,12 +655,12 @@ router.put('/registrations/:id/pay-cash', authenticate, async (req, res) => {
       ).catch(err => console.warn("Failed to send guardian WhatsApp cash receipt:", err));
     }
 
-    res.json({ 
-      success: true, 
-      message: isFreeBook 
-        ? `Approved as Free Form (Book 1801-2100) by ${collectorName}` 
-        : `Marked as Paid via Cash by ${collectorName}`, 
-      data: registration 
+    res.json({
+      success: true,
+      message: isFreeBook
+        ? `Approved as Free Form (Book 1801-2100) by ${collectorName}`
+        : `Marked as Paid via Cash by ${collectorName}`,
+      data: registration
     });
   } catch (err) {
     console.error('Cash Payment Error:', err);
@@ -454,7 +668,6 @@ router.put('/registrations/:id/pay-cash', authenticate, async (req, res) => {
   }
 });
 
-import sequelize from '../config/database.js';
 import Counter from '../models/Counter.js';
 
 router.post('/registrations/cash', authenticate, async (req, res) => {
@@ -486,14 +699,25 @@ router.post('/registrations/cash', authenticate, async (req, res) => {
     let assignedFormNumber;
     if (customFormNumber && !isNaN(customFormNumber)) {
       assignedFormNumber = parseInt(customFormNumber, 10);
-    } else {
-      let counter = await Counter.findByPk(currentYear, { transaction, lock: true });
-      if (!counter) {
-        counter = await Counter.create({ year: currentYear, seq: 1 }, { transaction });
+      const existingWithForm = await Registration.findOne({
+        where: { formNumber: assignedFormNumber, year: currentYear },
+        transaction
+      });
+      if (existingWithForm) {
+        await transaction.rollback();
+        return res.status(400).json({
+          success: false,
+          message: `फॉर्म क्रमांक #${assignedFormNumber} आधीच नोंदणीकृत आहे (${existingWithForm.fullName}). कृपया दुसरा फॉर्म क्रमांक वापरा.`
+        });
       }
-      assignedFormNumber = counter.seq;
-      counter.seq += 1;
-      await counter.save({ transaction });
+    } else {
+      assignedFormNumber = await allocateFormNumber({
+        aadharNumber: dynamicData?.idNumber || formData.idNumber || '',
+        currentYear,
+        isSaiBaba: false,
+        prebookedOnly: false,
+        transaction
+      });
     }
 
     const registration = await Registration.create({
@@ -522,6 +746,391 @@ router.post('/registrations/cash', authenticate, async (req, res) => {
     await transaction.rollback();
     console.error('Cash Registration Error:', error);
     res.status(500).json({ success: false, message: 'Server error' });
+  }
+});
+
+// Lookup Form Number Details (Check who is registered/prebooked at this form number)
+router.get('/registrations/lookup-form-number', authenticate, async (req, res) => {
+  try {
+    const { formNumber, year } = req.query;
+    const cleanFormNo = parseInt(formNumber, 10);
+    if (isNaN(cleanFormNo) || cleanFormNo < 0) {
+      return res.status(400).json({ success: false, message: 'Invalid form number' });
+    }
+    const filterYear = year ? parseInt(year, 10) : 2026;
+
+    const registration = await Registration.findOne({
+      where: { formNumber: cleanFormNo, year: filterYear },
+      attributes: ['id', 'formNumber', 'fullName', 'marathiName', 'mobileNumber', 'idNumber', 'bloodGroup', 'photoUrl', 'status', 'paymentStatus']
+    });
+
+    const prebooking = await Prebooking.findOne({
+      where: { formNumber: cleanFormNo, year: filterYear },
+      attributes: ['id', 'formNumber', 'devoteeName', 'aadharNumber', 'mobileNumber', 'isClaimed']
+    });
+
+    return res.json({
+      success: true,
+      formNumber: cleanFormNo,
+      isRegistered: !!registration,
+      registration: registration || null,
+      prebooking: prebooking || null
+    });
+  } catch (err) {
+    console.error('Error looking up form number:', err);
+    res.status(500).json({ success: false, message: 'Server error while checking form number' });
+  }
+});
+
+// Change / Shift / Swap Form Number
+router.post('/registrations/change-form-number', authenticate, async (req, res) => {
+  const t = await sequelize.transaction();
+  try {
+    const { sourceFormNumber, targetFormNumber, year } = req.body;
+    const sourceFormNo = parseInt(sourceFormNumber, 10);
+    const targetFormNo = parseInt(targetFormNumber, 10);
+
+    if (isNaN(sourceFormNo) || isNaN(targetFormNo) || sourceFormNo < 0 || targetFormNo < 0) {
+      await t.rollback();
+      return res.status(400).json({ success: false, message: 'Valid positive form numbers are required.' });
+    }
+
+    if (sourceFormNo === targetFormNo) {
+      await t.rollback();
+      return res.status(400).json({ success: false, message: 'Source and Target form numbers cannot be the same.' });
+    }
+
+    const filterYear = year ? parseInt(year, 10) : 2026;
+
+    // 1. Fetch Source Registration
+    const sourceReg = await Registration.findOne({
+      where: { formNumber: sourceFormNo, year: filterYear },
+      transaction: t,
+      lock: t.LOCK.UPDATE
+    });
+
+    if (!sourceReg) {
+      await t.rollback();
+      return res.status(404).json({
+        success: false,
+        message: `फॉर्म क्र. #${sourceFormNo} ची नोंदणी सापडली नाही. (Form #${sourceFormNo} is not registered yet.)`
+      });
+    }
+
+    // 2. Fetch Target Registration
+    const targetReg = await Registration.findOne({
+      where: { formNumber: targetFormNo, year: filterYear },
+      transaction: t,
+      lock: t.LOCK.UPDATE
+    });
+
+    // Devotee A Prebooking
+    const cleanSourceAadhaar = String(sourceReg.idNumber || '').replace(/\D/g, '').trim();
+    const pbSource = await Prebooking.findOne({
+      where: {
+        [Op.or]: [
+          { aadharNumber: cleanSourceAadhaar },
+          { formNumber: sourceFormNo }
+        ],
+        year: filterYear
+      },
+      transaction: t,
+      lock: t.LOCK.UPDATE
+    });
+
+    if (!targetReg) {
+      // ------------------------------------------------------------------------
+      // SCENARIO A: SHIFT (Target is vacant / not registered)
+      // ------------------------------------------------------------------------
+      const pbTarget = await Prebooking.findOne({
+        where: { formNumber: targetFormNo, year: filterYear },
+        transaction: t,
+        lock: t.LOCK.UPDATE
+      });
+
+      const TEMP_FORM_NO = -99999;
+
+      if (pbTarget && pbSource && pbTarget.id !== pbSource.id) {
+        // Swap prebooking numbers so target reservation is preserved at source
+        await pbTarget.update({ formNumber: TEMP_FORM_NO }, { transaction: t });
+        await pbSource.update({ formNumber: targetFormNo, isClaimed: true, claimedAt: pbSource.claimedAt || new Date() }, { transaction: t });
+        await pbTarget.update({ formNumber: sourceFormNo }, { transaction: t });
+      } else if (pbSource) {
+        await pbSource.update({ formNumber: targetFormNo, isClaimed: true, claimedAt: pbSource.claimedAt || new Date() }, { transaction: t });
+      } else if (pbTarget) {
+        await pbTarget.update({
+          aadharNumber: cleanSourceAadhaar || pbTarget.aadharNumber,
+          devoteeName: sourceReg.fullName,
+          mobileNumber: sourceReg.mobileNumber,
+          isClaimed: true,
+          claimedAt: new Date()
+        }, { transaction: t });
+      }
+
+      // Update Registration
+      await sourceReg.update({ formNumber: targetFormNo }, { transaction: t });
+
+      await t.commit();
+
+      // Regenerate Official 2026 ID Cards & Receipts and clean up old PDFs
+      await refreshDevoteePdfs(sourceReg, sourceFormNo);
+
+      return res.json({
+        success: true,
+        mode: 'SHIFT',
+        message: `फॉर्म यशस्वीरित्या स्थलांतरित केला: ${sourceReg.fullName} (#${sourceFormNo} ➔ #${targetFormNo})`,
+        data: {
+          devotee: sourceReg.fullName,
+          oldFormNumber: sourceFormNo,
+          newFormNumber: targetFormNo
+        }
+      });
+    } else {
+      // ------------------------------------------------------------------------
+      // SCENARIO B: SWAP (Target is already registered by targetReg)
+      // ------------------------------------------------------------------------
+      const cleanTargetAadhaar = String(targetReg.idNumber || '').replace(/\D/g, '').trim();
+      const pbTarget = await Prebooking.findOne({
+        where: {
+          [Op.or]: [
+            { aadharNumber: cleanTargetAadhaar },
+            { formNumber: targetFormNo }
+          ],
+          year: filterYear
+        },
+        transaction: t,
+        lock: t.LOCK.UPDATE
+      });
+
+      const TEMP_FORM_NO = -99999;
+
+      // Swap Registrations using temporary form number to prevent any constraint conflict
+      await sourceReg.update({ formNumber: TEMP_FORM_NO }, { transaction: t });
+      await targetReg.update({ formNumber: sourceFormNo }, { transaction: t });
+      await sourceReg.update({ formNumber: targetFormNo }, { transaction: t });
+
+      // Swap Prebookings if they exist
+      if (pbSource && pbTarget && pbSource.id !== pbTarget.id) {
+        await pbSource.update({ formNumber: TEMP_FORM_NO }, { transaction: t });
+        await pbTarget.update({ formNumber: sourceFormNo }, { transaction: t });
+        await pbSource.update({ formNumber: targetFormNo }, { transaction: t });
+      } else if (pbSource) {
+        await pbSource.update({ formNumber: targetFormNo }, { transaction: t });
+      } else if (pbTarget) {
+        await pbTarget.update({ formNumber: sourceFormNo }, { transaction: t });
+      }
+
+      await t.commit();
+
+      // Regenerate Official 2026 ID Cards & Receipts for both devotees
+      await refreshDevoteePdfs(sourceReg, sourceFormNo);
+      await refreshDevoteePdfs(targetReg, targetFormNo);
+
+      return res.json({
+        success: true,
+        mode: 'SWAP',
+        message: `फॉर्म क्रमांक अदलाबदल (Swap) यशस्वी: ${sourceReg.fullName} (#${sourceFormNo} ➔ #${targetFormNo}) आणि ${targetReg.fullName} (#${targetFormNo} ➔ #${sourceFormNo})`,
+        data: {
+          devotee1: { name: sourceReg.fullName, oldFormNumber: sourceFormNo, newFormNumber: targetFormNo },
+          devotee2: { name: targetReg.fullName, oldFormNumber: targetFormNo, newFormNumber: sourceFormNo }
+        }
+      });
+    }
+  } catch (error) {
+    if (t) await t.rollback();
+    console.error("Error in change-form-number:", error);
+    return res.status(500).json({ success: false, message: error.message || 'फॉर्म क्रमांक बदलताना त्रुटी आली.' });
+  }
+});
+
+const memoryDocUpload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 15 * 1024 * 1024 }
+});
+
+// Admin Direct Upload / Change Document or Photo
+router.post('/registrations/:id/upload-documents', authenticate, (req, res, next) => {
+  memoryDocUpload.any()(req, res, (err) => {
+    if (err) {
+      console.error('Admin Document Upload Multer Error:', err);
+      const status = err.code === 'LIMIT_FILE_SIZE' ? 413 : 400;
+      return res.status(status).json({ success: false, message: err.message || 'File upload failed' });
+    }
+    next();
+  });
+}, async (req, res) => {
+  try {
+    const reg = await Registration.findByPk(req.params.id);
+    if (!reg) return res.status(404).json({ success: false, message: 'Registration not found' });
+
+    if (!req.files || req.files.length === 0) {
+      return res.status(400).json({ success: false, message: 'अपलोड करण्यासाठी कोणतीही फाइल निवडली नाही (No file selected).' });
+    }
+
+    const formFolder = String(reg.formNumber ?? reg.id);
+    const uploadDir = path.join(process.cwd(), 'uploads', formFolder);
+    if (!fs.existsSync(uploadDir)) {
+      fs.mkdirSync(uploadDir, { recursive: true });
+    }
+
+    const updates = {};
+    for (const file of req.files) {
+      const fn = String(file.fieldname || '').toLowerCase();
+      let rawExt = path.extname(file.originalname || '').toLowerCase();
+      if (!['.jpg', '.jpeg', '.png', '.webp', '.pdf'].includes(rawExt)) {
+        rawExt = file.mimetype === 'application/pdf' ? '.pdf' : '.jpg';
+      }
+
+      if (fn.includes('photo') || fn === 'photourl') {
+        const photoExt = rawExt === '.pdf' ? '.jpg' : rawExt;
+        const outName = `photoUrl_${Date.now()}${photoExt}`;
+        fs.writeFileSync(path.join(uploadDir, outName), file.buffer);
+        updates.photoUrl = `/uploads/${formFolder}/${outName}`;
+      } else if (fn.includes('idproof') || fn.includes('aadhaar') || fn.includes('proof')) {
+        const outName = `idProofUrl_${Date.now()}${rawExt}`;
+        fs.writeFileSync(path.join(uploadDir, outName), file.buffer);
+        updates.idProofUrl = `/uploads/${formFolder}/${outName}`;
+      }
+    }
+
+    // Update dynamicData to mark verified by admin
+    let existingDyn = typeof reg.dynamicData === 'string'
+      ? (() => { try { return JSON.parse(reg.dynamicData); } catch { return {}; } })()
+      : (reg.dynamicData || {});
+
+    existingDyn.docVerification = {
+      ...(existingDyn.docVerification || {}),
+      status: 'verified',
+      verifiedAt: new Date().toISOString(),
+      verifiedBy: req.admin?.name || 'Admin',
+      updatedDirectlyByAdmin: true,
+      updatedFields: Object.keys(updates)
+    };
+
+    updates.dynamicData = existingDyn;
+
+    await Registration.update(updates, { where: { id: reg.id } });
+    await reg.reload();
+
+    // Regenerate Official 2026 ID Card & Receipt PDFs
+    await refreshDevoteePdfs(reg);
+
+    return res.json({
+      success: true,
+      message: 'कागदपत्र / फोटो यशस्वीरित्या अपडेट केले!',
+      data: {
+        id: reg.id,
+        formNumber: reg.formNumber,
+        photoUrl: reg.photoUrl,
+        idProofUrl: reg.idProofUrl,
+        dynamicData: reg.dynamicData
+      }
+    });
+  } catch (err) {
+    console.error('Admin Upload documents error:', err);
+    res.status(500).json({ success: false, message: 'Server error uploading documents', error: err.message });
+  }
+});
+
+// Request Devotee to Re-upload Document via WhatsApp
+router.post('/registrations/:id/request-reupload', authenticate, async (req, res) => {
+  try {
+    const { docType } = req.body; // 'aadhar', 'photo', or 'both'
+    const reg = await Registration.findByPk(req.params.id);
+    if (!reg) return res.status(404).json({ success: false, message: 'Registration not found' });
+
+    if (!reg.mobileNumber) {
+      return res.status(400).json({ success: false, message: 'या भाविकाचा मोबाईल नंबर उपलब्ध नाही.' });
+    }
+
+    // Generate reupload token (valid for 48 hours)
+    const token = jwt.sign(
+      { s: 'reupload', rid: reg.id, d: docType || 'aadhar' },
+      JWT_SECRET,
+      { expiresIn: '48h' }
+    );
+
+    const docLabelMr = docType === 'photo'
+      ? 'पासपोर्ट फोटो'
+      : (docType === 'both' ? 'आधार कार्ड व फोटो' : 'आधार कार्ड');
+
+    const participantName = reg.marathiName
+      ? `${reg.fullName} (${reg.marathiName})`
+      : reg.fullName;
+
+    // Send via WhatsApp
+    let waRes = null;
+    try {
+      waRes = await whatsappService.sendDocumentReuploadRequest(
+        reg.mobileNumber,
+        participantName,
+        reg.formNumber,
+        docLabelMr,
+        token
+      );
+    } catch (waErr) {
+      console.warn('WhatsApp reupload request send error:', waErr.message);
+    }
+
+    // Update dynamicData
+    let existingDyn = typeof reg.dynamicData === 'string'
+      ? (() => { try { return JSON.parse(reg.dynamicData); } catch { return {}; } })()
+      : (reg.dynamicData || {});
+
+    existingDyn.docVerification = {
+      ...(existingDyn.docVerification || {}),
+      status: 'rejected',
+      docType: docType || 'aadhar',
+      requestedAt: new Date().toISOString(),
+      requestedBy: req.admin?.name || 'Admin'
+    };
+
+    await Registration.update({ dynamicData: existingDyn }, { where: { id: reg.id } });
+
+    const baseUrl = process.env.PUBLIC_BASE_URL || 'https://shrisaibhajansanskrutikmandal.com';
+    const reuploadUrl = `${baseUrl}/reupload?token=${token}`;
+
+    return res.json({
+      success: true,
+      message: `${docLabelMr} पुन्हा अपलोड करण्यासाठी मराठी व्हॉट्सॲप संदेश पाठवला!`,
+      reuploadUrl,
+      whatsappResult: waRes
+    });
+  } catch (err) {
+    console.error('Request reupload error:', err);
+    res.status(500).json({ success: false, message: 'Server error requesting re-upload' });
+  }
+});
+
+// Verify Devotee Documents (STRICTLY INTERNAL: Zero WhatsApp / Email dispatched)
+router.post('/registrations/:id/verify-documents', authenticate, async (req, res) => {
+  try {
+    const reg = await Registration.findByPk(req.params.id);
+    if (!reg) return res.status(404).json({ success: false, message: 'Registration not found' });
+
+    let existingDyn = typeof reg.dynamicData === 'string'
+      ? (() => { try { return JSON.parse(reg.dynamicData); } catch { return {}; } })()
+      : (reg.dynamicData || {});
+
+    existingDyn.docVerification = {
+      ...(existingDyn.docVerification || {}),
+      status: 'verified',
+      verifiedAt: new Date().toISOString(),
+      verifiedBy: req.admin?.name || 'Admin'
+    };
+
+    // Use direct Registration.update to write to MySQL JSON field reliably
+    await Registration.update({ dynamicData: existingDyn }, { where: { id: reg.id } });
+
+    // Internal only - do NOT send any WhatsApp or Email!
+    return res.json({
+      success: true,
+      message: `Form #${reg.formNumber} कागदपत्रे यशस्वीरित्या पडताळली (Verified)!`,
+      data: { id: reg.id, dynamicData: existingDyn }
+    });
+  } catch (err) {
+    console.error('Verify documents error:', err);
+    res.status(500).json({ success: false, message: 'Server error verifying documents' });
   }
 });
 
@@ -573,8 +1182,8 @@ router.post('/registrations/:id/request-edit', authenticate, async (req, res) =>
     console.log(`[DEV OTP] Applicant (${registration.mobileNumber}): ${applicantOtp}`);
     console.log(`[DEV OTP] Admin (${admin.mobileNumber}): ${adminOtp}`);
 
-    res.json({ 
-      success: true, 
+    res.json({
+      success: true,
       message: 'OTPs sent to applicant and admin.',
       devOtps: { applicantOtp, adminOtp }
     });
@@ -587,10 +1196,10 @@ router.post('/registrations/:id/request-edit', authenticate, async (req, res) =>
 router.put('/registrations/:id/edit', authenticate, async (req, res) => {
   try {
     const { applicantOtp, adminOtp, updatedFields } = req.body;
-    
+
     const registration = await Registration.findByPk(req.params.id);
     if (!registration) return res.status(404).json({ success: false, message: 'Registration not found' });
-    
+
     const admin = await Admin.findByPk(req.admin.id);
 
     // Verify Applicant OTP
@@ -607,13 +1216,109 @@ router.put('/registrations/:id/edit', authenticate, async (req, res) => {
 
     // Ensure we don't update critical non-editable fields if they shouldn't be edited
     // You can filter `updatedFields` here if necessary.
-    
+
     await registration.update(updatedFields);
+    await registration.reload();
+
+    // Auto-regenerate official ID card & receipt PDFs with updated data (e.g. corrected Marathi name)
+    await refreshDevoteePdfs(registration);
 
     res.json({ success: true, message: 'Registration updated successfully', data: registration });
   } catch (err) {
     console.error(err);
     res.status(500).json({ success: false, message: 'Server Error' });
+  }
+});
+
+// Force refresh devotee ID Card & Receipt PDF
+router.post('/registrations/:id/refresh-pdf', authenticate, async (req, res) => {
+  try {
+    const registration = await Registration.findByPk(req.params.id);
+    if (!registration) return res.status(404).json({ success: false, message: 'Registration not found' });
+
+    await refreshDevoteePdfs(registration);
+
+    res.json({
+      success: true,
+      message: `ID Card and Receipt refreshed for Form #${registration.formNumber}`,
+      otherUrl: registration.otherUrl
+    });
+  } catch (err) {
+    console.error('Refresh PDF error:', err);
+    res.status(500).json({ success: false, message: 'Failed to refresh PDF', error: err.message });
+  }
+});
+
+// --- EXCEL REPORTS ENDPOINTS ---
+
+// Send Registration Excel Report (to saibhajan.tech@gmail.com by default)
+router.post('/reports/send-registration-excel', authenticate, async (req, res) => {
+  try {
+    const { email, year } = req.body;
+    const result = await dailyReportService.sendRegistrationReport(email, year);
+    if (result.success) {
+      res.json({ success: true, message: `Registration Excel report dispatched to ${result.recipients}`, data: result });
+    } else {
+      res.status(500).json({ success: false, message: result.error });
+    }
+  } catch (err) {
+    console.error('Send registration report error:', err);
+    res.status(500).json({ success: false, message: 'Server error sending registration report', error: err.message });
+  }
+});
+
+// Send Transaction Excel Report (to saibhajan1999@gmail.com by default)
+router.post('/reports/send-transaction-excel', authenticate, async (req, res) => {
+  try {
+    const { email, year } = req.body;
+    const result = await dailyReportService.sendTransactionReport(email, year);
+    if (result.success) {
+      res.json({ success: true, message: `Transaction Excel report dispatched to ${result.recipients}`, data: result });
+    } else {
+      res.status(500).json({ success: false, message: result.error });
+    }
+  } catch (err) {
+    console.error('Send transaction report error:', err);
+    res.status(500).json({ success: false, message: 'Server error sending transaction report', error: err.message });
+  }
+});
+
+// Trigger Both Reports Immediately
+router.post('/reports/trigger-daily-reports', authenticate, async (req, res) => {
+  try {
+    const result = await dailyReportService.sendDailyMidnightReport();
+    res.json({ success: true, message: 'Daily reports triggered successfully', data: result });
+  } catch (err) {
+    console.error('Trigger daily reports error:', err);
+    res.status(500).json({ success: false, message: 'Failed to trigger daily reports', error: err.message });
+  }
+});
+
+// Direct Download Registration Excel
+router.get('/reports/download-registration-excel', authenticate, async (req, res) => {
+  try {
+    const year = req.query.year ? parseInt(req.query.year, 10) : null;
+    const data = await dailyReportService.buildRegistrationExcel(year);
+    res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+    res.setHeader('Content-Disposition', `attachment; filename="${data.filename}"`);
+    res.send(data.buffer);
+  } catch (err) {
+    console.error('Download registration excel error:', err);
+    res.status(500).json({ success: false, message: 'Error generating Excel file' });
+  }
+});
+
+// Direct Download Transaction Excel
+router.get('/reports/download-transaction-excel', authenticate, async (req, res) => {
+  try {
+    const year = req.query.year ? parseInt(req.query.year, 10) : null;
+    const data = await dailyReportService.buildTransactionExcel(year);
+    res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+    res.setHeader('Content-Disposition', `attachment; filename="${data.filename}"`);
+    res.send(data.buffer);
+  } catch (err) {
+    console.error('Download transaction excel error:', err);
+    res.status(500).json({ success: false, message: 'Error generating Excel file' });
   }
 });
 
@@ -653,10 +1358,10 @@ const upload = multer({ storage });
 router.post('/upload-background', authenticate, upload.single('file'), async (req, res) => {
   try {
     if (!req.file) return res.status(400).json({ success: false, message: 'No file uploaded' });
-    
+
     const bgUrl = `/uploads/system/${req.file.filename}`;
     await Setting.upsert({ key: 'ID_CARD_BACKGROUND_URL', value: bgUrl });
-    
+
     res.json({ success: true, url: bgUrl });
   } catch (err) {
     console.error(err);
@@ -703,47 +1408,452 @@ router.delete('/coupons/:id', authenticate, async (req, res) => {
   }
 });
 
+// Helper to parse datetime-local (IST) or ISO date strings safely
+const parseExpiryDate = (raw) => {
+  if (raw === null || raw === undefined) return null;
+  const str = String(raw).trim();
+  if (!str) return null;
+  // If datetime-local without timezone (YYYY-MM-DDTHH:mm or YYYY-MM-DDTHH:mm:ss), treat as IST (+05:30)
+  let normalized = str;
+  if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(str)) {
+    normalized = `${str}:00+05:30`;
+  } else if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$/.test(str)) {
+    normalized = `${str}+05:30`;
+  }
+  const d = new Date(normalized);
+  return isNaN(d.getTime()) ? null : d;
+};
+
 // --- PREBOOKINGS ---
 router.get('/prebookings', authenticate, async (req, res) => {
   try {
     const filterYear = await getFilterYear(req.query.year);
 
-    const prebookings = await Prebooking.findAll({ where: { year: filterYear } });
-    res.json({ success: true, data: prebookings });
+    const [prebookings, expirySetting] = await Promise.all([
+      Prebooking.findAll({
+        where: { year: filterYear },
+        order: [['formNumber', 'ASC']]
+      }),
+      Setting.findByPk('RESERVATION_EXPIRY_DATE')
+    ]);
+
+    const globalExpiry = expirySetting?.value ? String(expirySetting.value).trim() : '';
+    const globalExpiryDate = parseExpiryDate(globalExpiry);
+    const now = new Date();
+
+    const enriched = prebookings.map((pb) => {
+      const json = pb.toJSON();
+      const effectiveExp = json.expiresAt ? new Date(json.expiresAt) : globalExpiryDate;
+      json.isExpired = !json.isClaimed && Boolean(effectiveExp && now > effectiveExp);
+      return json;
+    });
+
+    res.json({ success: true, data: enriched, globalExpiry });
   } catch (err) {
+    console.error('Error fetching prebookings:', err);
     res.status(500).json({ success: false, message: 'Server Error' });
+  }
+});
+
+router.post('/prebookings/expiry', authenticate, async (req, res) => {
+  try {
+    const { expiryDate } = req.body;
+    const raw = expiryDate ? String(expiryDate).trim() : '';
+    let valueToStore = '';
+    if (raw) {
+      const parsed = parseExpiryDate(raw);
+      if (!parsed) {
+        return res.status(400).json({ success: false, message: 'अवैध तारीख किंवा वेळ (Invalid expiry date format).' });
+      }
+      // Store ISO format with explicit IST offset if datetime-local was sent
+      valueToStore = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(raw)
+        ? `${raw}:00+05:30`
+        : (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$/.test(raw) ? `${raw}+05:30` : raw);
+    }
+
+    await Setting.upsert({ key: 'RESERVATION_EXPIRY_DATE', value: valueToStore });
+    res.json({ success: true, globalExpiry: valueToStore, message: valueToStore ? 'Global reservation expiry updated' : 'Global reservation expiry cleared' });
+  } catch (err) {
+    console.error('Error updating global reservation expiry:', err);
+    res.status(500).json({ success: false, message: err.message || 'Server Error' });
   }
 });
 
 router.post('/prebookings', authenticate, async (req, res) => {
   try {
-    const { aadharNumber, formNumber } = req.body;
-    const year = new Date().getFullYear();
-    const prebooking = await Prebooking.create({ aadharNumber, formNumber, year });
+    const { aadharNumber, formNumber, devoteeName, mobileNumber, expiresAt } = req.body;
+    const targetYear = await getFilterYear(req.body.year);
+
+    const cleanFormNo = parseInt(formNumber, 10);
+    if (!cleanFormNo || isNaN(cleanFormNo) || cleanFormNo <= 0) {
+      return res.status(400).json({ success: false, message: 'वैध फॉर्म क्रमांक प्रविष्ट करा (Valid positive Form Number required).' });
+    }
+
+    const cleanAadhar = String(aadharNumber || '').trim();
+    if (!cleanAadhar) {
+      return res.status(400).json({ success: false, message: 'आधार क्रमांक आवश्यक आहे (Aadhaar number is required).' });
+    }
+
+    // 1. Check if formNumber already exists in Prebooking for this year
+    const existingPbForm = await Prebooking.findOne({
+      where: { formNumber: cleanFormNo, year: targetYear }
+    });
+    if (existingPbForm) {
+      return res.status(400).json({
+        success: false,
+        message: `फॉर्म क्रमांक #${cleanFormNo} आधीच प्री-बुकिंगमध्ये नोंदणीकृत आहे (${existingPbForm.devoteeName || 'नाव उपलब्ध नाही'} - आधार: ${existingPbForm.aadharNumber}). एका क्रमांकावर दोन व्यक्तींची नोंदणी करता येणार नाही.`
+      });
+    }
+
+    // 2. Check if formNumber already exists in Registration for this year
+    const existingRegForm = await Registration.findOne({
+      where: { formNumber: cleanFormNo, year: targetYear }
+    });
+    if (existingRegForm) {
+      return res.status(400).json({
+        success: false,
+        message: `फॉर्म क्रमांक #${cleanFormNo} आधीच प्रत्यक्ष नोंदणीमध्ये वापरला गेला आहे (${existingRegForm.fullName}).`
+      });
+    }
+
+    // 3. Check if aadharNumber already exists in Prebooking for this year
+    const existingPbAadhar = await Prebooking.findOne({
+      where: { aadharNumber: cleanAadhar, year: targetYear }
+    });
+    if (existingPbAadhar) {
+      return res.status(400).json({
+        success: false,
+        message: `आधार क्रमांक ${cleanAadhar} आधीच फॉर्म क्रमांक #${existingPbAadhar.formNumber} (${existingPbAadhar.devoteeName || ''}) साठी प्री-बुक केलेला आहे.`
+      });
+    }
+
+    // 4. Check if aadharNumber already exists in Registration for this year
+    const existingRegAadhar = await Registration.findOne({
+      where: { idNumber: cleanAadhar, year: targetYear }
+    });
+    if (existingRegAadhar) {
+      return res.status(400).json({
+        success: false,
+        message: `आधार क्रमांक ${cleanAadhar} आधीच प्रत्यक्ष नोंदणीमध्ये नोंदणीकृत आहे (फॉर्म क्रमांक #${existingRegAadhar.formNumber} - ${existingRegAadhar.fullName}).`
+      });
+    }
+
+    const prebooking = await Prebooking.create({
+      aadharNumber: cleanAadhar,
+      formNumber: cleanFormNo,
+      devoteeName: devoteeName ? String(devoteeName).trim() : null,
+      mobileNumber: mobileNumber ? String(mobileNumber).trim() : null,
+      year: targetYear,
+      isClaimed: false,
+      expiresAt: parseExpiryDate(expiresAt)
+    });
     res.json({ success: true, data: prebooking });
   } catch (err) {
-    res.status(500).json({ success: false, message: 'Server Error' });
+    console.error('Error adding prebooking:', err);
+    res.status(500).json({ success: false, message: err.message || 'Server Error' });
   }
 });
 
 router.post('/prebookings/bulk', authenticate, async (req, res) => {
   try {
-    const { records } = req.body;
-    const year = new Date().getFullYear();
-    
-    // Add year to each record
-    const recordsWithYear = records.map(r => ({
-      aadharNumber: String(r.aadharNumber).trim(),
-      formNumber: parseInt(r.formNumber, 10),
-      year,
-      isClaimed: false
-    }));
+    const { records, skipDuplicates = false } = req.body;
+    if (!Array.isArray(records) || records.length === 0) {
+      return res.status(400).json({ success: false, message: 'कोणताही डेटा सापडला नाही (No records provided).' });
+    }
 
-    await Prebooking.bulkCreate(recordsWithYear, { ignoreDuplicates: true });
-    res.json({ success: true });
+    const targetYear = await getFilterYear(req.body.year);
+
+    // Fetch existing prebookings and registrations for this year
+    const existingPbs = await Prebooking.findAll({
+      where: { year: targetYear },
+      attributes: ['id', 'formNumber', 'aadharNumber', 'devoteeName', 'mobileNumber']
+    });
+
+    const existingRegs = await Registration.findAll({
+      where: { year: targetYear, formNumber: { [Op.ne]: null } },
+      attributes: ['id', 'formNumber', 'idNumber', 'fullName', 'mobileNumber']
+    });
+
+    const pbFormMap = new Map();
+    const pbAadharMap = new Map();
+    for (const pb of existingPbs) {
+      pbFormMap.set(Number(pb.formNumber), pb);
+      if (pb.aadharNumber) pbAadharMap.set(String(pb.aadharNumber).trim(), pb);
+    }
+
+    const regFormMap = new Map();
+    const regAadharMap = new Map();
+    for (const reg of existingRegs) {
+      regFormMap.set(Number(reg.formNumber), reg);
+      if (reg.idNumber) regAadharMap.set(String(reg.idNumber).trim(), reg);
+    }
+
+    const validToInsert = [];
+    const conflicts = [];
+    const batchForms = new Map();   // formNumber -> row index
+    const batchAadhars = new Map(); // aadharNumber -> row index
+
+    for (let i = 0; i < records.length; i++) {
+      const r = records[i];
+      const rowNum = i + 1;
+      const rawFormNo = r.formNumber || r.FormNumber;
+      const formNo = parseInt(rawFormNo, 10);
+      const rawAadhar = r.aadharNumber || r.AadhaarNumber || r.mobileNumber || r.MobileNumber;
+      const aadhar = String(rawAadhar || '').trim();
+      const rawName = r.devoteeName || r.DevoteeName || r.name || r.Name || '';
+      const name = String(rawName).trim();
+      const rawMobile = r.mobileNumber || r.MobileNumber || r.mobile || r.Mobile || '';
+      const mobile = String(rawMobile).trim() || null;
+      const expiresAt = r.expiresAt || r.ExpiresAt || null;
+
+      if (!formNo || isNaN(formNo) || formNo <= 0) {
+        conflicts.push({
+          row: rowNum,
+          formNumber: rawFormNo || 'N/A',
+          aadharNumber: aadhar,
+          devoteeName: name,
+          reason: 'अवैध फॉर्म क्रमांक (Invalid form number)'
+        });
+        continue;
+      }
+
+      if (!aadhar) {
+        conflicts.push({
+          row: rowNum,
+          formNumber: formNo,
+          aadharNumber: 'N/A',
+          devoteeName: name,
+          reason: 'आधार क्रमांक रिकामा आहे (Aadhaar number missing)'
+        });
+        continue;
+      }
+
+      // 1. Check duplicate within uploaded batch
+      if (batchForms.has(formNo)) {
+        conflicts.push({
+          row: rowNum,
+          formNumber: formNo,
+          aadharNumber: aadhar,
+          devoteeName: name,
+          reason: `CSV फाइलमध्ये फॉर्म #${formNo} डबल आला आहे (Row ${batchForms.get(formNo)} आणि Row ${rowNum})`
+        });
+        continue;
+      }
+
+      if (batchAadhars.has(aadhar)) {
+        conflicts.push({
+          row: rowNum,
+          formNumber: formNo,
+          aadharNumber: aadhar,
+          devoteeName: name,
+          reason: `CSV फाइलमध्ये आधार ${aadhar} डबल आला आहे (Row ${batchAadhars.get(aadhar)} आणि Row ${rowNum})`
+        });
+        continue;
+      }
+
+      // 2. Check already in Prebookings table
+      if (pbFormMap.has(formNo)) {
+        const existing = pbFormMap.get(formNo);
+        conflicts.push({
+          row: rowNum,
+          formNumber: formNo,
+          aadharNumber: aadhar,
+          devoteeName: name,
+          reason: `फॉर्म #${formNo} आधीच सिस्टीममध्ये प्री-बुक आहे (${existing.devoteeName || 'नाव नाही'} - आधार: ${existing.aadharNumber})`
+        });
+        continue;
+      }
+
+      if (pbAadharMap.has(aadhar)) {
+        const existing = pbAadharMap.get(aadhar);
+        conflicts.push({
+          row: rowNum,
+          formNumber: formNo,
+          aadharNumber: aadhar,
+          devoteeName: name,
+          reason: `आधार ${aadhar} आधीच फॉर्म #${existing.formNumber} (${existing.devoteeName || ''}) साठी प्री-बुक आहे`
+        });
+        continue;
+      }
+
+      // 3. Check already in Registration table
+      if (regFormMap.has(formNo)) {
+        const existing = regFormMap.get(formNo);
+        conflicts.push({
+          row: rowNum,
+          formNumber: formNo,
+          aadharNumber: aadhar,
+          devoteeName: name,
+          reason: `फॉर्म #${formNo} आधीच प्रत्यक्ष नोंदणीमध्ये नोंदणीकृत आहे (${existing.fullName})`
+        });
+        continue;
+      }
+
+      if (regAadharMap.has(aadhar)) {
+        const existing = regAadharMap.get(aadhar);
+        conflicts.push({
+          row: rowNum,
+          formNumber: formNo,
+          aadharNumber: aadhar,
+          devoteeName: name,
+          reason: `आधार ${aadhar} आधीच प्रत्यक्ष नोंदणीमध्ये नोंदणीकृत आहे (फॉर्म #${existing.formNumber} - ${existing.fullName})`
+        });
+        continue;
+      }
+
+      batchForms.set(formNo, rowNum);
+      batchAadhars.set(aadhar, rowNum);
+      validToInsert.push({
+        formNumber: formNo,
+        aadharNumber: aadhar,
+        devoteeName: name || null,
+        mobileNumber: mobile || null,
+        year: targetYear,
+        isClaimed: false,
+        expiresAt: parseExpiryDate(expiresAt)
+      });
+    }
+
+    // If conflicts exist and skipDuplicates is not explicitly approved
+    if (conflicts.length > 0 && !skipDuplicates) {
+      return res.status(400).json({
+        success: false,
+        hasDuplicates: true,
+        message: `इम्पोर्ट अडवले: ${conflicts.length} डुप्लिकेट क्रमांक / त्रुटी आढळल्या (उदा. फॉर्म #${conflicts[0].formNumber}: ${conflicts[0].reason}). एकाच क्रमांकावर अनेक व्यक्तींची नोंदणी करता येणार नाही.`,
+        conflicts: conflicts.slice(0, 100),
+        totalConflicts: conflicts.length,
+        validCount: validToInsert.length
+      });
+    }
+
+    if (validToInsert.length === 0) {
+      return res.status(400).json({
+        success: false,
+        message: 'कोणताही नवीन वैध रेकॉर्ड शिल्लक नाही. सर्व क्रमांक आधीच सिस्टीममध्ये अस्तित्वात आहेत किंवा डुप्लिकेट आहेत.'
+      });
+    }
+
+    await Prebooking.bulkCreate(validToInsert);
+
+    res.json({
+      success: true,
+      count: validToInsert.length,
+      skippedCount: conflicts.length,
+      message: conflicts.length > 0
+        ? `यशस्वी! ${validToInsert.length} नवीन प्री-बुकिंग्स जोडल्या. ${conflicts.length} डुप्लिकेट क्रमांक वगळले.`
+        : `यशस्वी! सर्व ${validToInsert.length} प्री-बुकिंग्स जोडल्या.`
+    });
   } catch (err) {
-    console.error(err);
-    res.status(500).json({ success: false, message: 'Server Error' });
+    console.error('Error in prebookings bulk import:', err);
+    res.status(500).json({ success: false, message: err.message || 'Server Error' });
+  }
+});
+
+router.put('/prebookings/:id', authenticate, async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { aadharNumber, devoteeName, mobileNumber, formNumber, expiresAt } = req.body;
+
+    const prebooking = await Prebooking.findByPk(id);
+    if (!prebooking) {
+      return res.status(404).json({ success: false, message: 'Prebooking record not found' });
+    }
+
+    if (formNumber !== undefined) {
+      const cleanFormNo = parseInt(formNumber, 10);
+      if (!cleanFormNo || isNaN(cleanFormNo) || cleanFormNo <= 0) {
+        return res.status(400).json({ success: false, message: 'Valid positive form number required' });
+      }
+
+      if (cleanFormNo !== prebooking.formNumber) {
+        // Check other prebookings
+        const existingPbForm = await Prebooking.findOne({
+          where: {
+            formNumber: cleanFormNo,
+            year: prebooking.year,
+            id: { [Op.ne]: prebooking.id }
+          }
+        });
+        if (existingPbForm) {
+          return res.status(400).json({
+            success: false,
+            message: `फॉर्म क्रमांक #${cleanFormNo} आधीच इतर प्री-बुकिंगमध्ये नोंदणीकृत आहे (${existingPbForm.devoteeName || 'नाव उपलब्ध नाही'} - आधार: ${existingPbForm.aadharNumber}).`
+          });
+        }
+
+        // Check registrations
+        const existingRegForm = await Registration.findOne({
+          where: {
+            formNumber: cleanFormNo,
+            year: prebooking.year
+          }
+        });
+        if (existingRegForm && existingRegForm.idNumber !== prebooking.aadharNumber) {
+          return res.status(400).json({
+            success: false,
+            message: `फॉर्म क्रमांक #${cleanFormNo} आधीच प्रत्यक्ष नोंदणीमध्ये इतर भक्ताकडे नोंदणीकृत आहे (${existingRegForm.fullName}).`
+          });
+        }
+        prebooking.formNumber = cleanFormNo;
+      }
+    }
+
+    if (aadharNumber !== undefined) {
+      const cleanAadhar = String(aadharNumber).trim();
+      if (!cleanAadhar) {
+        return res.status(400).json({ success: false, message: 'Aadhaar number cannot be empty' });
+      }
+
+      if (cleanAadhar !== prebooking.aadharNumber) {
+        // Check other prebookings
+        const existingPbAadhar = await Prebooking.findOne({
+          where: {
+            aadharNumber: cleanAadhar,
+            year: prebooking.year,
+            id: { [Op.ne]: prebooking.id }
+          }
+        });
+        if (existingPbAadhar) {
+          return res.status(400).json({
+            success: false,
+            message: `आधार क्रमांक ${cleanAadhar} आधीच फॉर्म क्रमांक #${existingPbAadhar.formNumber} (${existingPbAadhar.devoteeName || ''}) साठी नोंदणीकृत आहे.`
+          });
+        }
+
+        // Check registrations
+        const existingRegAadhar = await Registration.findOne({
+          where: {
+            idNumber: cleanAadhar,
+            year: prebooking.year
+          }
+        });
+        if (existingRegAadhar && existingRegAadhar.formNumber !== prebooking.formNumber) {
+          return res.status(400).json({
+            success: false,
+            message: `आधार क्रमांक ${cleanAadhar} आधीच प्रत्यक्ष नोंदणीमध्ये नोंदणीकृत आहे (फॉर्म क्रमांक #${existingRegAadhar.formNumber} - ${existingRegAadhar.fullName}).`
+          });
+        }
+        prebooking.aadharNumber = cleanAadhar;
+      }
+    }
+
+    if (devoteeName !== undefined) {
+      prebooking.devoteeName = devoteeName ? String(devoteeName).trim() : null;
+    }
+
+    if (mobileNumber !== undefined) {
+      prebooking.mobileNumber = mobileNumber ? String(mobileNumber).trim() : null;
+    }
+
+    if (expiresAt !== undefined) {
+      prebooking.expiresAt = parseExpiryDate(expiresAt);
+    }
+
+    await prebooking.save();
+    res.json({ success: true, message: 'Prebooking updated successfully', data: prebooking });
+  } catch (err) {
+    console.error('Error updating prebooking:', err);
+    res.status(500).json({ success: false, message: err.message || 'Server Error' });
   }
 });
 
@@ -752,6 +1862,68 @@ router.delete('/prebookings/:id', authenticate, async (req, res) => {
     await Prebooking.destroy({ where: { id: req.params.id } });
     res.json({ success: true });
   } catch (err) {
+    res.status(500).json({ success: false, message: 'Server Error' });
+  }
+});
+
+// --- EXPORT PREBOOKING CONTACTS (REGISTERED VS NON-REGISTERED) ---
+router.get('/prebookings/export-contacts', authenticate, async (req, res) => {
+  try {
+    const { type = 'non-registered' } = req.query;
+    const filterYear = await getFilterYear(req.query.year);
+
+    if (type === 'registered') {
+      const regs = await Registration.findAll({
+        where: { year: filterYear },
+        attributes: ['fullName', 'mobileNumber', 'formNumber'],
+        order: [['formNumber', 'ASC']]
+      });
+
+      const lines = ['name,mobile(with 91)'];
+      const seen = new Set();
+      for (const r of regs) {
+        const name = (r.fullName || '').trim();
+        let rawMobile = String(r.mobileNumber || '').replace(/\D/g, '');
+        if (rawMobile.startsWith('91') && rawMobile.length === 12) rawMobile = rawMobile.slice(2);
+        const mobile = rawMobile.length === 10 ? `91${rawMobile}` : (rawMobile ? `91${rawMobile}` : '');
+        if (name && mobile && !seen.has(mobile)) {
+          seen.add(mobile);
+          lines.push(`"${name.replace(/"/g, '""')}",${mobile}`);
+        }
+      }
+
+      const csv = lines.join('\n');
+      res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+      res.setHeader('Content-Disposition', `attachment; filename=registered_devotees_${filterYear}_${Date.now()}.csv`);
+      return res.send(csv);
+    } else {
+      const pbs = await Prebooking.findAll({
+        where: { year: filterYear, isClaimed: false },
+        order: [['formNumber', 'ASC']]
+      });
+
+      const lines = ['name,mobile(with 91)'];
+      const seen = new Set();
+      for (const pb of pbs) {
+        const name = (pb.devoteeName || '').trim();
+        if (!name || name.startsWith('Reserved Slot #')) continue;
+
+        let rawMobile = String(pb.mobileNumber || '').replace(/\D/g, '');
+        if (rawMobile.startsWith('91') && rawMobile.length === 12) rawMobile = rawMobile.slice(2);
+        const mobile = rawMobile.length === 10 ? `91${rawMobile}` : (rawMobile ? `91${rawMobile}` : '');
+        if (name && mobile && !seen.has(mobile)) {
+          seen.add(mobile);
+          lines.push(`"${name.replace(/"/g, '""')}",${mobile}`);
+        }
+      }
+
+      const csv = lines.join('\n');
+      res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+      res.setHeader('Content-Disposition', `attachment; filename=non_registered_devotees_${filterYear}_${Date.now()}.csv`);
+      return res.send(csv);
+    }
+  } catch (err) {
+    console.error('Error exporting contacts CSV:', err);
     res.status(500).json({ success: false, message: 'Server Error' });
   }
 });
@@ -790,7 +1962,7 @@ router.delete('/form-fields/:id', authenticate, async (req, res) => {
     const field = await FormField.findByPk(req.params.id);
     if (!field) return res.status(404).json({ success: false, message: 'Not found' });
     if (field.isCore) return res.status(400).json({ success: false, message: 'Cannot delete core system fields' });
-    
+
     await field.destroy();
     res.json({ success: true });
   } catch (err) {
@@ -897,7 +2069,7 @@ router.get('/attendance', authenticate, async (req, res) => {
   try {
     const filterYear = await getFilterYear(req.query.year);
     const day = req.query.day ? parseInt(req.query.day, 10) : 1;
-    
+
     // Auto-detect current session if not specified: before 14:00 is Morning, 14:00+ is Evening
     const currentHour = new Date().getHours();
     const session = req.query.session || (currentHour < 14 ? 'Morning' : 'Evening');
@@ -950,9 +2122,9 @@ const handleSaveAttendance = async (req, res) => {
     const filterYear = year || (await getFilterYear());
 
     const [record, created] = await Attendance.findOrCreate({
-      where: { 
-        registrationId: parseInt(registrationId, 10), 
-        year: filterYear, 
+      where: {
+        registrationId: parseInt(registrationId, 10),
+        year: filterYear,
         day: parseInt(day, 10),
         session
       },
@@ -1251,9 +2423,9 @@ router.post('/send-test-report', authenticate, async (req, res) => {
     res.json({ success: true, message: `Test report dispatched successfully via Resend to ${firstEmail}` });
   } catch (err) {
     console.error('Error sending test report:', err.response?.data || err.message);
-    res.status(500).json({ 
-      success: false, 
-      message: err.response?.data?.message || err.message || 'Failed to dispatch test report via Resend' 
+    res.status(500).json({
+      success: false,
+      message: err.response?.data?.message || err.message || 'Failed to dispatch test report via Resend'
     });
   }
 });
@@ -1267,9 +2439,9 @@ router.get('/kit-distribution', authenticate, async (req, res) => {
     const registrations = await Registration.findAll({
       where: { year: filterYear, status: 'Approved' },
       attributes: [
-        'id', 'formNumber', 'fullName', 'marathiName', 'mobileNumber', 
-        'email', 'idNumber', 'bloodGroup', 'kitDelivered', 'kitDeliveredAt', 
-        'kitDeliveredBy', 'kitDeliveryChannel', 'profilePhotoUrl'
+        'id', 'formNumber', 'fullName', 'marathiName', 'mobileNumber',
+        'email', 'idNumber', 'bloodGroup', 'kitDelivered', 'kitDeliveredAt',
+        'kitDeliveredBy', 'kitDeliveryChannel', 'photoUrl'
       ],
       order: [['formNumber', 'ASC']]
     });
@@ -1329,7 +2501,7 @@ router.post('/kit-delivery/scan', authenticate, async (req, res) => {
         if (parsed.Mobile) targetMobile = parsed.Mobile;
         else if (parsed.mobileNumber) targetMobile = parsed.mobileNumber;
       }
-    } catch (e) {}
+    } catch (e) { }
 
     // Check URLs or plain numbers
     if (targetFormNo === null && targetId === null) {
@@ -1380,7 +2552,7 @@ router.post('/kit-delivery/scan', authenticate, async (req, res) => {
 
     // Check if already delivered
     if (registration.kitDelivered) {
-      const deliveredDateStr = registration.kitDeliveredAt 
+      const deliveredDateStr = registration.kitDeliveredAt
         ? new Date(registration.kitDeliveredAt).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })
         : 'Previously';
 
@@ -1474,7 +2646,7 @@ router.get('/kit-delivery/export-csv', authenticate, async (req, res) => {
       const aadhaar = r.idNumber || '';
       const bloodGroup = r.bloodGroup || '';
       const status = r.kitDelivered ? 'DELIVERED' : 'PENDING';
-      const deliveredTime = r.kitDeliveredAt 
+      const deliveredTime = r.kitDeliveredAt
         ? `"${new Date(r.kitDeliveredAt).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })}"`
         : '""';
       const deliveredBy = `"${(r.kitDeliveredBy || '').replace(/"/g, '""')}"`;

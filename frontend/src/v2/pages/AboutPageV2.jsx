@@ -79,7 +79,7 @@ const AboutPageV2 = () => {
           </div>
           
           <div className="grid md:grid-cols-2 gap-8">
-            <Link to="/v2/gallery?group=धार्मिक" className="bg-white p-8 rounded-3xl shadow-sm border border-stone-100 flex gap-6 items-start hover:shadow-md hover:border-orange-200 transition-all group">
+            <Link to="/gallery?group=धार्मिक" className="bg-white p-8 rounded-3xl shadow-sm border border-stone-100 flex gap-6 items-start hover:shadow-md hover:border-orange-200 transition-all group">
               <div className="w-12 h-12 rounded-full bg-orange-100 text-orange-600 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
                 <Heart size={24} />
               </div>
@@ -92,7 +92,7 @@ const AboutPageV2 = () => {
               </div>
             </Link>
 
-            <Link to="/v2/gallery?group=शैक्षणिक" className="bg-white p-8 rounded-3xl shadow-sm border border-stone-100 flex gap-6 items-start hover:shadow-md hover:border-orange-200 transition-all group">
+            <Link to="/gallery?group=शैक्षणिक" className="bg-white p-8 rounded-3xl shadow-sm border border-stone-100 flex gap-6 items-start hover:shadow-md hover:border-orange-200 transition-all group">
               <div className="w-12 h-12 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
                 <BookOpen size={24} />
               </div>
@@ -105,7 +105,7 @@ const AboutPageV2 = () => {
               </div>
             </Link>
 
-            <Link to="/v2/gallery?group=आरोग्य" className="bg-white p-8 rounded-3xl shadow-sm border border-stone-100 flex gap-6 items-start hover:shadow-md hover:border-orange-200 transition-all group">
+            <Link to="/gallery?group=आरोग्य" className="bg-white p-8 rounded-3xl shadow-sm border border-stone-100 flex gap-6 items-start hover:shadow-md hover:border-orange-200 transition-all group">
               <div className="w-12 h-12 rounded-full bg-green-100 text-green-600 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
                 <Activity size={24} />
               </div>
@@ -118,7 +118,7 @@ const AboutPageV2 = () => {
               </div>
             </Link>
 
-            <Link to="/v2/gallery?group=पर्यावरण" className="bg-white p-8 rounded-3xl shadow-sm border border-stone-100 flex gap-6 items-start hover:shadow-md hover:border-orange-200 transition-all group">
+            <Link to="/gallery?group=पर्यावरण" className="bg-white p-8 rounded-3xl shadow-sm border border-stone-100 flex gap-6 items-start hover:shadow-md hover:border-orange-200 transition-all group">
               <div className="w-12 h-12 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
                 <Leaf size={24} />
               </div>
@@ -131,7 +131,7 @@ const AboutPageV2 = () => {
               </div>
             </Link>
 
-            <Link to="/v2/gallery?group=अन्नदान" className="bg-white p-8 rounded-3xl shadow-sm border border-stone-100 flex gap-6 items-start hover:shadow-md hover:border-orange-200 transition-all group">
+            <Link to="/gallery?group=अन्नदान" className="bg-white p-8 rounded-3xl shadow-sm border border-stone-100 flex gap-6 items-start hover:shadow-md hover:border-orange-200 transition-all group">
               <div className="w-12 h-12 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
                 <Utensils size={24} />
               </div>
@@ -144,7 +144,7 @@ const AboutPageV2 = () => {
               </div>
             </Link>
 
-            <Link to="/v2/gallery?group=सामाजिक" className="bg-white p-8 rounded-3xl shadow-sm border border-stone-100 flex gap-6 items-start hover:shadow-md hover:border-orange-200 transition-all group">
+            <Link to="/gallery?group=सामाजिक" className="bg-white p-8 rounded-3xl shadow-sm border border-stone-100 flex gap-6 items-start hover:shadow-md hover:border-orange-200 transition-all group">
               <div className="w-12 h-12 rounded-full bg-purple-100 text-purple-600 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
                 <Users size={24} />
               </div>
@@ -157,7 +157,7 @@ const AboutPageV2 = () => {
               </div>
             </Link>
 
-            <Link to="/v2/gallery?group=सांस्कृतिक" className="bg-white p-8 rounded-3xl shadow-sm border border-stone-100 flex gap-6 items-start hover:shadow-md hover:border-orange-200 transition-all group">
+            <Link to="/gallery?group=सांस्कृतिक" className="bg-white p-8 rounded-3xl shadow-sm border border-stone-100 flex gap-6 items-start hover:shadow-md hover:border-orange-200 transition-all group">
               <div className="w-12 h-12 rounded-full bg-pink-100 text-pink-600 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
                 <Music size={24} />
               </div>

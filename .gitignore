@@ -2,3 +2,5 @@ temp/
 scratch/
 *.tmp
 .DS_Store
+
+backend/temp/

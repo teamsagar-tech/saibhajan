@@ -153,7 +153,7 @@ const SahkaryaPageV2 = () => {
         {/* Bottom Navigation CTAs */}
         <div className="mt-12 flex flex-wrap items-center justify-center gap-4 text-center">
           <Link
-            to="/v2/padyatra"
+            to="/padyatra"
             className="px-6 py-3 rounded-full bg-white text-stone-800 border border-stone-300 hover:border-stone-400 font-semibold text-sm shadow-sm transition"
           >
             ← पदयात्रा माहिती (Padyatra Info)

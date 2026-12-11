@@ -5,13 +5,22 @@ import { Button } from './ui/button';
 import { Input } from './ui/input';
 import { Label } from './ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
-import { X, Lock, KeyRound, Save, Loader2 } from 'lucide-react';
+import { X, Lock, KeyRound, Save, Loader2, Upload, Camera, CheckCircle2 } from 'lucide-react';
+import { compressImageFile } from '../utils/imageCompress';
 
 export default function EditRegistrationModal({ registration, token, onClose, onRefresh }) {
   const [requestSent, setRequestSent] = useState(false);
   const [loading, setLoading] = useState(false);
   const [applicantOtp, setApplicantOtp] = useState('');
   const [adminOtp, setAdminOtp] = useState('');
+
+  // Direct Admin Photo / ID Proof upload (no double-OTP required for fixing missing/corrupt uploads)
+  const [photoFile, setPhotoFile] = useState(null);
+  const [idProofFile, setIdProofFile] = useState(null);
+  const [resendEmailAfterUpload, setResendEmailAfterUpload] = useState(registration.paymentStatus === 'Completed');
+  const [uploadingDocs, setUploadingDocs] = useState(false);
+  const [currentPhotoUrl, setCurrentPhotoUrl] = useState(registration.photoUrl || '');
+  const [currentIdProofUrl, setCurrentIdProofUrl] = useState(registration.idProofUrl || '');
 
   // Dynamic form fields
   const [formFields, setFormFields] = useState([]);
@@ -57,6 +66,51 @@ export default function EditRegistrationModal({ registration, token, onClose, on
       toast.error('Could not load dynamic form fields.');
     } finally {
       setLoadingFields(false);
+    }
+  };
+
+  const handleAdminUploadDocs = async () => {
+    if (!photoFile && !idProofFile) {
+      toast.error('Please select a Passport Photo or ID Proof file first.');
+      return;
+    }
+    setUploadingDocs(true);
+    try {
+      const fd = new FormData();
+      if (photoFile) {
+        const compressedPhoto = await compressImageFile(photoFile, { maxDimension: 1000, quality: 0.85 });
+        fd.append('photoUrl', compressedPhoto);
+      }
+      if (idProofFile) {
+        const compressedId = await compressImageFile(idProofFile, { maxDimension: 1400, quality: 0.85 });
+        fd.append('idProofUrl', compressedId);
+      }
+      fd.append('resendEmail', resendEmailAfterUpload ? 'true' : 'false');
+
+      const res = await fetch(`/api/admin/registrations/${registration.id}/upload-documents`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}` },
+        body: fd
+      });
+      const data = await res.json();
+      if (res.ok && data.success) {
+        if (data.data?.photoUrl) setCurrentPhotoUrl(`${data.data.photoUrl}?t=${Date.now()}`);
+        if (data.data?.idProofUrl) setCurrentIdProofUrl(`${data.data.idProofUrl}?t=${Date.now()}`);
+        setPhotoFile(null);
+        setIdProofFile(null);
+        const extra = data.emailResent
+          ? ` • ID Card regenerated & ${data.emailStatus}`
+          : (data.idCardRegenerated ? ' • ID Card PDF regenerated!' : '');
+        toast.success(`Documents updated!${extra}`);
+        onRefresh();
+      } else {
+        toast.error(data.message || 'Document upload failed.');
+      }
+    } catch (err) {
+      console.error(err);
+      toast.error('Error uploading documents.');
+    } finally {
+      setUploadingDocs(false);
     }
   };
 
@@ -177,6 +231,96 @@ export default function EditRegistrationModal({ registration, token, onClose, on
         </CardHeader>
 
         <CardContent className="p-6 overflow-y-auto space-y-6">
+          {/* Direct Admin Photo & ID Proof Upload Panel (works immediately without double-OTP) */}
+          <div className="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <Camera size={18} className="text-red-600" />
+                <div>
+                  <h4 className="text-sm font-bold text-slate-800">
+                    Passport Photo &amp; ID Proof (Direct Admin Upload)
+                  </h4>
+                  <p className="text-[11px] text-slate-500">
+                    Upload or replace missing devotee photo / Aadhaar directly and auto-regenerate the 2026 ID Card PDF.
+                  </p>
+                </div>
+              </div>
+              {currentPhotoUrl ? (
+                <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800">
+                  <CheckCircle2 size={12} /> Photo Available
+                </span>
+              ) : (
+                <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-full bg-red-100 text-red-700">
+                  Photo Missing
+                </span>
+              )}
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div className="bg-white border border-slate-200 rounded-xl p-3 flex items-center gap-3">
+                <div className="w-12 h-14 rounded-lg bg-slate-100 border border-slate-200 overflow-hidden shrink-0 flex items-center justify-center">
+                  {photoFile ? (
+                    <img src={URL.createObjectURL(photoFile)} alt="New Photo" className="w-full h-full object-cover" />
+                  ) : currentPhotoUrl ? (
+                    <img src={currentPhotoUrl} alt="Current Photo" className="w-full h-full object-cover" />
+                  ) : (
+                    <Camera size={18} className="text-slate-400" />
+                  )}
+                </div>
+                <div className="flex-1 min-w-0">
+                  <label className="text-xs font-bold text-slate-700 block mb-1">Passport Photo</label>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={(e) => setPhotoFile(e.target.files?.[0] || null)}
+                    className="block w-full text-xs text-slate-600 file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-red-50 file:text-red-700 hover:file:bg-red-100 cursor-pointer"
+                  />
+                </div>
+              </div>
+
+              <div className="bg-white border border-slate-200 rounded-xl p-3 flex items-center gap-3">
+                <div className="w-12 h-14 rounded-lg bg-slate-100 border border-slate-200 overflow-hidden shrink-0 flex items-center justify-center text-[10px] text-slate-400 font-semibold">
+                  {idProofFile ? 'NEW' : currentIdProofUrl ? (
+                    <a href={currentIdProofUrl} target="_blank" rel="noreferrer" className="text-blue-600 underline text-[10px]">View</a>
+                  ) : 'NONE'}
+                </div>
+                <div className="flex-1 min-w-0">
+                  <label className="text-xs font-bold text-slate-700 block mb-1">ID Proof (Aadhaar / PDF)</label>
+                  <input
+                    type="file"
+                    accept="image/*,application/pdf"
+                    onChange={(e) => setIdProofFile(e.target.files?.[0] || null)}
+                    className="block w-full text-xs text-slate-600 file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-slate-100 file:text-slate-700 hover:file:bg-slate-200 cursor-pointer"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+              {registration.paymentStatus === 'Completed' ? (
+                <label className="flex items-center gap-2 text-xs text-slate-700 font-medium cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={resendEmailAfterUpload}
+                    onChange={(e) => setResendEmailAfterUpload(e.target.checked)}
+                    className="rounded border-slate-300 text-red-600 focus:ring-red-500"
+                  />
+                  <span>Auto-regenerate &amp; resend updated ID Card + Receipt Email to devotee</span>
+                </label>
+              ) : <div />}
+
+              <Button
+                type="button"
+                onClick={handleAdminUploadDocs}
+                disabled={uploadingDocs || (!photoFile && !idProofFile)}
+                className="bg-red-600 hover:bg-red-700 text-white text-xs font-bold px-4 h-9 rounded-xl flex items-center gap-1.5 cursor-pointer"
+              >
+                {uploadingDocs ? <Loader2 size={14} className="animate-spin" /> : <Upload size={14} />}
+                <span>{uploadingDocs ? 'Uploading...' : 'Upload & Update ID Card'}</span>
+              </Button>
+            </div>
+          </div>
+
           {!requestSent ? (
             <div className="flex flex-col items-center justify-center py-12 text-center">
               <div className="h-16 w-16 bg-amber-100 text-amber-600 rounded-full flex items-center justify-center mb-4 shadow-inner">

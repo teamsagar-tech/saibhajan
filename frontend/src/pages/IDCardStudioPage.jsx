@@ -65,14 +65,19 @@ export default function IDCardStudioPage() {
         if (studioSetting && studioSetting.value) {
           try {
             const parsed = JSON.parse(studioSetting.value);
-            loadedConfig = {
-              ...DEFAULT_ID_CARD_CONFIG,
-              ...parsed,
-              elements: {
-                ...DEFAULT_ID_CARD_CONFIG.elements,
-                ...(parsed.elements || {})
-              }
-            };
+            // If the saved config in DB was the obsolete 2025 cream template, automatically upgrade to official 2026 template
+            if (parsed.backgroundUrl === '/id_card_template_2025.jpg') {
+              loadedConfig = { ...DEFAULT_ID_CARD_CONFIG };
+            } else {
+              loadedConfig = {
+                ...DEFAULT_ID_CARD_CONFIG,
+                ...parsed,
+                elements: {
+                  ...DEFAULT_ID_CARD_CONFIG.elements,
+                  ...(parsed.elements || {})
+                }
+              };
+            }
           } catch (e) {
             console.warn('Failed to parse studio config from DB, using defaults');
           }
@@ -263,8 +268,8 @@ export default function IDCardStudioPage() {
               <Sparkles size={16} className="text-amber-400" />
               ओळखपत्र स्टुडिओ (ID Card Studio)
             </span>
-            <span className="hidden md:inline-flex text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-950/80 text-amber-300 border border-amber-800/60 font-mono">
-              2010 × 2600 px
+            <span className="hidden md:inline-flex text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-950/80 text-emerald-300 border border-emerald-800/60 font-mono">
+              {config.canvasWidth || 1007} × {config.canvasHeight || 1538} px
             </span>
             {hasUnsavedChanges && (
               <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/40">
@@ -466,7 +471,7 @@ export default function IDCardStudioPage() {
             style={{
               width: '85mm',
               height: '110mm',
-              backgroundImage: `url(${config.backgroundUrl || '/id_card_template_2025.jpg'})`,
+              backgroundImage: `url(${config.backgroundUrl || '/id_2026_front.jpg'})`,
               backgroundSize: '100% 100%',
               backgroundRepeat: 'no-repeat',
               backgroundPosition: 'center',

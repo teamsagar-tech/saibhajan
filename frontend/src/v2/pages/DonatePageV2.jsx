@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import useSEO from '../../hooks/useSEO';
 import NavbarV2 from '../components/NavbarV2';
 import FooterV2 from '../components/FooterV2';
@@ -29,6 +29,18 @@ const DonatePageV2 = () => {
 
   const [copiedField, setCopiedField] = useState(null);
   const [submitting, setSubmitting] = useState(false);
+  const [activeGateway, setActiveGateway] = useState('RAZORPAY');
+
+  useEffect(() => {
+    fetch('/api/payment/price')
+      .then((r) => r.json())
+      .then((d) => {
+        if (d.success && d.activeGateway) {
+          setActiveGateway(String(d.activeGateway).toUpperCase());
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   // Form State
   const [donorName, setDonorName] = useState('');
@@ -125,6 +137,40 @@ const DonatePageV2 = () => {
       return;
     }
 
+    if (activeGateway === 'ICICI') {
+      setSubmitting(true);
+      try {
+        const res = await fetch('/api/payment/icici/initiate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            donationData: {
+              donorName,
+              mobileNumber,
+              email,
+              panNumber,
+              address,
+              sevaType,
+              amount: finalAmount
+            }
+          })
+        });
+        const data = await res.json();
+        if (data.success && data.paymentURL) {
+          toast.success('ICICI Bank सुरक्षित पेमेंट पेजवर नेत आहे...');
+          window.location.href = data.paymentURL;
+          return;
+        }
+        toast.error(data.message || 'ICICI Bank देणगी प्रक्रियेत त्रुटी आली.');
+      } catch (err) {
+        console.error(err);
+        toast.error('सर्व्हर त्रुटी. कृपया पुन्हा प्रयत्न करा.');
+      } finally {
+        setSubmitting(false);
+      }
+      return;
+    }
+
     const isLoaded = await loadRazorpay();
     if (!isLoaded) {
       toast.error('Razorpay SDK failed to load. Are you online?');
@@ -160,7 +206,7 @@ const DonatePageV2 = () => {
         currency: data.order.currency,
         name: "श्री साईभजन सांस्कृतिक मंडळ",
         description: `देणगी - ${sevaType || 'श्री साई सेवा'}`,
-        image: "/logo.png",
+        image: "/shri_saibhajan_logo.png",
         order_id: data.order.id,
         prefill: {
           name: donorName,
@@ -262,7 +308,7 @@ const DonatePageV2 = () => {
             <div>
               <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/20 text-white text-xs font-bold uppercase tracking-wider mb-2">
                 <CreditCard size={14} />
-                <span>Razorpay Secure Payment Gateway • UPI & Cards</span>
+                <span>{activeGateway === 'ICICI' ? 'ICICI Bank Secure Payment Gateway • UPI & Cards' : 'Razorpay Secure Payment Gateway • UPI & Cards'}</span>
               </div>
               <h2 className="text-2xl md:text-3xl font-serif font-bold">
                 {lang === 'mr' ? 'ऑनलाइन देणगी अर्ज' : lang === 'hi' ? 'ऑनलाइन दान प्रपत्र' : 'Online Donation Form'}
@@ -459,7 +505,7 @@ const DonatePageV2 = () => {
               <div className="flex flex-wrap items-center justify-center gap-4 text-xs text-stone-500 text-center">
                 <span className="flex items-center gap-1">
                   <ShieldCheck size={14} className="text-emerald-600" />
-                  Razorpay 256-Bit SSL Encrypted
+                  {activeGateway === 'ICICI' ? 'ICICI Bank 256-Bit SSL Encrypted' : 'Razorpay 256-Bit SSL Encrypted'}
                 </span>
                 <span>•</span>
                 <span>All UPI (GPay/PhonePe/Paytm), Cards & Net Banking</span>

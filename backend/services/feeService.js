@@ -5,7 +5,7 @@ export const DEFAULT_FEE_SLABS = [
     id: 'slab-1',
     label: 'पहिली मुदत (Till 21 Dec, 6:00 AM)',
     until: '2026-12-21T06:00',
-    fee: 10
+    fee: 1700
   },
   {
     id: 'slab-2',

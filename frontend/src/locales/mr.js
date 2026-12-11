@@ -166,6 +166,11 @@ const mr = {
     openHours: "वेळ",
     formTitle: "संदेश पाठवा",
     btnSend: "संदेश पाठवा"
+  },
+  registration: {
+    totalDevotees: "एकूण नोंदणीकृत भाविक",
+    closesIn: "नोंदणी समाप्तीची वेळ (Registration Closes In)",
+    closesOn: "नोंदणी अंतिम मुदत (Closes On)"
   }
 };
 

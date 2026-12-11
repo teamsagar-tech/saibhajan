@@ -12,10 +12,29 @@ import sequelize from '../config/database.js';
 import whatsappService from '../services/whatsappService.js';
 import { io } from '../server.js';
 import { getClientIp } from '../utils/clientInfo.js';
-import { allocateFormNumber, isPrebookingActive, getGlobalReservationExpiry } from '../services/numberAllocator.js';
+import { allocateFormNumber, claimPrebookingFormNumberIfAny, isPrebookingActive, getGlobalReservationExpiry } from '../services/numberAllocator.js';
+import { getUnpaidAutoCancelHours, getPaymentExpiryMeta, cancelSingleExpiredRegistration } from './payment.js';
 
 const router = express.Router();
 const JWT_SECRET = process.env.JWT_SECRET || 'saibhajan_jwt_secret_mandal_2026';
+
+// Helper to determine active registration status with automated 7:00 AM IST open transition
+export const getEffectiveRegistrationStatus = async () => {
+  const statusSetting = await Setting.findByPk('REGISTRATION_STATUS');
+  let currentStatus = statusSetting ? statusSetting.value : 'OPEN';
+
+  // If PREBOOKED_ONLY, auto-transition to OPEN at 7:00 AM IST on 1 Dec 2026
+  if (currentStatus === 'PREBOOKED_ONLY') {
+    const autoOpenTime = new Date('2026-12-01T07:00:00+05:30');
+    if (new Date() >= autoOpenTime) {
+      currentStatus = 'OPEN';
+      Setting.upsert({ key: 'REGISTRATION_STATUS', value: 'OPEN' }).catch(err => {
+        console.error('[AutoOpen] Failed to sync Setting to OPEN:', err);
+      });
+    }
+  }
+  return currentStatus;
+};
 
 const getVerifiedSession = (req) => {
   const cookieHeader = req.headers.cookie || '';
@@ -104,7 +123,7 @@ const verifyReservedAadhar = async ({ aadharNumber, currentYear, transaction = n
           registrationId: existingReg.id,
           formNumber: existingReg.formNumber,
           fullName: existingReg.fullName,
-          message: `जय साईराम! आपला फॉर्म (#${existingReg.formNumber} - ${existingReg.fullName}) आधीच भरलेला आहे. कृपया शुल्क भरण्यासाठी पेमेंट पानावर जा.`
+          message: `जय साईराम! आपला फॉर्म (${existingReg.formNumber != null ? `#${existingReg.formNumber} - ` : ''}${existingReg.fullName}) आधीच भरलेला आहे. कृपया शुल्क भरण्यासाठी पेमेंट पानावर जा.`
         };
       }
       if (existingReg.paymentStatus === 'Completed') {
@@ -144,8 +163,7 @@ const verifyReservedAadhar = async ({ aadharNumber, currentYear, transaction = n
 router.post('/check-prebooking', async (req, res) => {
   try {
     const { aadharNumber } = req.body;
-    const statusSetting = await Setting.findByPk('REGISTRATION_STATUS');
-    const registrationStatus = statusSetting ? statusSetting.value : 'OPEN';
+    const registrationStatus = await getEffectiveRegistrationStatus();
 
     if (registrationStatus === 'CLOSED') {
       return res.status(403).json({ success: false, allowed: false, message: 'नोंदणी सध्या बंद आहे (Registrations are currently closed).' });
@@ -194,10 +212,22 @@ router.get('/check-aadhar', async (req, res) => {
     const currentYearSetting = await Setting.findByPk('CURRENT_EVENT_YEAR');
     const curYear = currentYearSetting ? parseInt(currentYearSetting.value, 10) : new Date().getFullYear();
     const existing = await Registration.findOne({
-      where: { idNumber: cleanAadhar, year: curYear },
-      attributes: ['id', 'formNumber', 'fullName', 'paymentStatus']
+      where: { idNumber: cleanAadhar, year: curYear }
     });
     if (existing) {
+      if (existing.paymentStatus !== 'Completed' && existing.formNumber !== 0) {
+        const expiryHours = await getUnpaidAutoCancelHours();
+        const expiryMeta = getPaymentExpiryMeta(existing, expiryHours);
+        if (expiryMeta.isExpired) {
+          const outcome = await cancelSingleExpiredRegistration(existing);
+          if (outcome.status === 'cancelled') {
+            return res.json({ success: true, exists: false, previousExpired: true });
+          }
+          if (outcome.status === 'reconciled') {
+            await existing.reload();
+          }
+        }
+      }
       return res.json({
         success: true,
         exists: true,
@@ -225,10 +255,22 @@ router.get('/check-mobile', async (req, res) => {
     const currentYearSetting = await Setting.findByPk('CURRENT_EVENT_YEAR');
     const curYear = currentYearSetting ? parseInt(currentYearSetting.value, 10) : new Date().getFullYear();
     const existing = await Registration.findOne({
-      where: { mobileNumber: String(phone).trim(), year: curYear },
-      attributes: ['id', 'formNumber', 'fullName', 'paymentStatus']
+      where: { mobileNumber: String(phone).trim(), year: curYear }
     });
     if (existing) {
+      if (existing.paymentStatus !== 'Completed' && existing.formNumber !== 0) {
+        const expiryHours = await getUnpaidAutoCancelHours();
+        const expiryMeta = getPaymentExpiryMeta(existing, expiryHours);
+        if (expiryMeta.isExpired) {
+          const outcome = await cancelSingleExpiredRegistration(existing);
+          if (outcome.status === 'cancelled') {
+            return res.json({ success: true, exists: false, previousExpired: true });
+          }
+          if (outcome.status === 'reconciled') {
+            await existing.reload();
+          }
+        }
+      }
       return res.json({
         success: true,
         exists: true,
@@ -269,7 +311,7 @@ router.post('/request-otp', async (req, res) => {
             registrationId: existing.id,
             formNumber: existing.formNumber,
             fullName: existing.fullName,
-            message: `जय साईराम! आपला फॉर्म (#${existing.formNumber} - ${existing.fullName}) आधीच भरलेला आहे. कृपया शुल्क भरण्यासाठी पेमेंट पानावर जा.`
+            message: `जय साईराम! आपला फॉर्म (${existing.formNumber != null ? `#${existing.formNumber} - ` : ''}${existing.fullName}) आधीच भरलेला आहे. कृपया शुल्क भरण्यासाठी पेमेंट पानावर जा.`
           });
         }
         if (existing.paymentStatus === 'Completed') {
@@ -311,7 +353,7 @@ router.post('/request-otp', async (req, res) => {
                 registrationId: existingByAadhar.id,
                 formNumber: existingByAadhar.formNumber,
                 fullName: existingByAadhar.fullName,
-                message: `जय साईराम! या आधार क्रमांकावर आपला फॉर्म (#${existingByAadhar.formNumber} - ${existingByAadhar.fullName}) आधीच भरलेला आहे. कृपया शुल्क भरण्यासाठी पेमेंट पानावर जा.`
+                message: `जय साईराम! या आधार क्रमांकावर आपला फॉर्म (${existingByAadhar.formNumber != null ? `#${existingByAadhar.formNumber} - ` : ''}${existingByAadhar.fullName}) आधीच भरलेला आहे. कृपया शुल्क भरण्यासाठी पेमेंट पानावर जा.`
               });
             }
             if (existingByAadhar.paymentStatus === 'Completed') {
@@ -330,8 +372,7 @@ router.post('/request-otp', async (req, res) => {
     }
 
     // Check REGISTRATION_STATUS
-    const statusSetting = await Setting.findByPk('REGISTRATION_STATUS');
-    const registrationStatus = statusSetting ? statusSetting.value : 'OPEN';
+    const registrationStatus = await getEffectiveRegistrationStatus();
 
     if (registrationStatus === 'CLOSED') {
       return res.status(403).json({ success: false, message: 'Registrations are currently closed.' });
@@ -440,14 +481,22 @@ router.get('/form-fields', async (req, res) => {
 
 router.get('/status', async (req, res) => {
   try {
-    const statusSetting = await Setting.findByPk('REGISTRATION_STATUS');
+    const registrationStatus = await getEffectiveRegistrationStatus();
     const termsSetting = await Setting.findByPk('TERMS_AND_CONDITIONS');
     const endDateSetting = await Setting.findByPk('REGISTRATION_END_DATE');
+    const reservationExpirySetting = await Setting.findByPk('RESERVATION_EXPIRY_DATE');
+
+    // When in PREBOOKED_ONLY mode, the deadline timer matches RESERVATION_EXPIRY_DATE (7:00 AM morning)
+    const effectiveEndDate = registrationStatus === 'PREBOOKED_ONLY'
+      ? (reservationExpirySetting?.value || '2026-12-01T07:00:00+05:30')
+      : (endDateSetting?.value || '2026-12-21T06:00:00+05:30');
+
     res.json({ 
       success: true, 
-      status: statusSetting ? statusSetting.value : 'OPEN',
+      status: registrationStatus,
       terms: termsSetting ? termsSetting.value : '',
-      endDate: endDateSetting ? endDateSetting.value : null
+      endDate: effectiveEndDate,
+      reservationExpiry: reservationExpirySetting ? reservationExpirySetting.value : null
     });
   } catch (error) {
     res.status(500).json({ success: false, message: 'Server error' });
@@ -473,6 +522,24 @@ router.get('/count', async (req, res) => {
 });
 
 router.post('/', async (req, res) => {
+  // Before opening the registration transaction, immediately release any >24h expired unpaid form for this Aadhaar
+  try {
+    const incomingAadhar = normalizeAadhar(req.body?.dynamicData?.idNumber || req.body?.idNumber || '');
+    if (/^[0-9]{12}$/.test(incomingAadhar)) {
+      const yearSetting = await Setting.findByPk('CURRENT_EVENT_YEAR');
+      const curYr = yearSetting ? parseInt(yearSetting.value, 10) : new Date().getFullYear();
+      const staleReg = await Registration.findOne({ where: { idNumber: incomingAadhar, year: curYr } });
+      if (staleReg && staleReg.paymentStatus !== 'Completed' && staleReg.formNumber !== 0) {
+        const expiryHours = await getUnpaidAutoCancelHours();
+        if (getPaymentExpiryMeta(staleReg, expiryHours).isExpired) {
+          await cancelSingleExpiredRegistration(staleReg);
+        }
+      }
+    }
+  } catch (cleanupErr) {
+    console.warn('[Registration] Pre-check expired unpaid cleanup warning:', cleanupErr.message);
+  }
+
   const transaction = await sequelize.transaction();
   try {
     const { mobileNumber, otp, dynamicData, volunteerId, isSaiBaba, browserConfig, ...formData } = req.body;
@@ -508,8 +575,7 @@ router.post('/', async (req, res) => {
     }
 
     // Gate Check: REGISTRATION_STATUS
-    const statusSetting = await Setting.findByPk('REGISTRATION_STATUS');
-    const registrationStatus = statusSetting ? statusSetting.value : 'OPEN';
+    const registrationStatus = await getEffectiveRegistrationStatus();
 
     if (registrationStatus === 'CLOSED') {
       await transaction.rollback();
@@ -567,7 +633,7 @@ router.post('/', async (req, res) => {
             registrationId: existing.id,
             formNumber: existing.formNumber,
             fullName: existing.fullName,
-            message: `आपला फॉर्म (#${existing.formNumber} - ${existing.fullName}) आधीच भरलेला आहे. कृपया शुल्क भरण्यासाठी पेमेंट पानावर जा.` 
+            message: `आपला फॉर्म (${existing.formNumber != null ? `#${existing.formNumber} - ` : ''}${existing.fullName}) आधीच भरलेला आहे. कृपया शुल्क भरण्यासाठी पेमेंट पानावर जा.` 
           });
         }
         if (existing.paymentStatus === 'Completed') {
@@ -604,8 +670,18 @@ router.post('/', async (req, res) => {
       }
     }
 
-    // Validate 12-digit Aadhaar & Guardian details + check if Aadhaar is already registered this year
+    // Validate 12-digit Aadhaar, mandatory Marathi Name & Guardian details + check if Aadhaar is already registered this year
     if (!isSaiBaba) {
+      const submittedMarathiName = String(formData.marathiName || dynamicData?.marathiName || '').trim();
+      if (!submittedMarathiName) {
+        await transaction.rollback();
+        return res.status(400).json({
+          success: false,
+          message: 'कृपया मराठीत पूर्ण नाव प्रविष्ट करा (Marathi Name is mandatory for ID card).'
+        });
+      }
+      formData.marathiName = submittedMarathiName;
+
       if (!aadharNumber || !/^[0-9]{12}$/.test(aadharNumber)) {
         await transaction.rollback();
         return res.status(400).json({ success: false, message: 'Aadhaar Card Number must be exactly 12 digits.' });
@@ -624,7 +700,7 @@ router.post('/', async (req, res) => {
             registrationId: existingByAadhar.id,
             formNumber: existingByAadhar.formNumber,
             fullName: existingByAadhar.fullName,
-            message: `या आधार क्रमांकावर आपला फॉर्म (#${existingByAadhar.formNumber} - ${existingByAadhar.fullName}) आधीच भरलेला आहे. कृपया शुल्क भरण्यासाठी पेमेंट पानावर जा.`
+            message: `या आधार क्रमांकावर आपला फॉर्म (${existingByAadhar.formNumber != null ? `#${existingByAadhar.formNumber} - ` : ''}${existingByAadhar.fullName}) आधीच भरलेला आहे. कृपया शुल्क भरण्यासाठी पेमेंट पानावर जा.`
           });
         }
         if (existingByAadhar.paymentStatus === 'Completed') {
@@ -654,17 +730,29 @@ router.post('/', async (req, res) => {
       }
     }
     
-    // Allocate formNumber via Smart Number Allocator:
-    // - If Aadhaar matches active prebooking, allocates reserved number.
-    // - When PREBOOKED_ONLY is active, strictly refuses open pool fallback.
-    // - For regular devotees (when OPEN), skips all active prebookings and existing registrations.
-    assignedFormNumber = await allocateFormNumber({
-      aadharNumber,
-      currentYear,
-      isSaiBaba,
-      prebookedOnly: registrationStatus === 'PREBOOKED_ONLY',
-      transaction
-    });
+    // Payment-First ID Allocation:
+    // - Form #0 for Shri Sai Baba
+    // - When PREBOOKED_ONLY: strictly claim active prebooked number
+    // - When OPEN: if Aadhaar matches an active reserved prebooking, claim its reserved number;
+    //   otherwise leave formNumber = null so unpaid/abandoned forms NEVER block any ID!
+    //   The real serial formNumber is allocated atomically upon successful payment.
+    if (isSaiBaba) {
+      assignedFormNumber = 0;
+    } else if (registrationStatus === 'PREBOOKED_ONLY') {
+      assignedFormNumber = await allocateFormNumber({
+        aadharNumber,
+        currentYear,
+        isSaiBaba: false,
+        prebookedOnly: true,
+        transaction
+      });
+    } else {
+      assignedFormNumber = await claimPrebookingFormNumberIfAny({
+        aadharNumber,
+        currentYear,
+        transaction
+      });
+    }
 
     if (volunteerId) {
       // Find the existing volunteer placeholder

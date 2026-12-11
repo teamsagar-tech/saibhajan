@@ -302,16 +302,6 @@ const PadyatraPageV2 = () => {
             {c.gratitude.desc}
           </p>
 
-          {/* Quick link to Sahkarya Mandal */}
-          <div className="flex flex-wrap justify-center gap-4 mb-10">
-            <Link
-              to="/v2/sahkarya"
-              className="px-6 py-2.5 rounded-full bg-white text-orange-800 border border-orange-300 font-semibold text-sm hover:bg-orange-100 transition shadow-sm"
-            >
-              {c.gratitude.sahkaryaBtn}
-            </Link>
-          </div>
-
           {/* Emotional Couplet */}
           <div className="bg-white p-6 md:p-8 rounded-2xl border border-orange-200 max-w-2xl mx-auto shadow-sm">
             <p className="text-lg md:text-xl font-serif text-stone-800 italic mb-2">

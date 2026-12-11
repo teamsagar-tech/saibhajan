@@ -20,7 +20,13 @@ import {
   Image as ImageIcon,
   Check
 } from 'lucide-react';
-import { COLOR_SWATCHES } from './idCardDefaultConfig';
+import {
+  COLOR_SWATCHES,
+  AVAILABLE_TEMPLATES,
+  CONFIG_2026_FRONT,
+  CONFIG_2026_BACK,
+  CONFIG_2025_LEGACY
+} from './idCardDefaultConfig';
 
 const ELEMENT_ICONS = {
   photo: User,
@@ -555,28 +561,54 @@ export default function IDCardInspector({
         {/* ======================================================== */}
         {activeTab === 'template' && (
           <div className="space-y-4 animate-in fade-in duration-200">
-            <div className="p-3 bg-amber-50 border border-amber-200 rounded-xl space-y-1.5">
-              <div className="font-bold text-xs text-amber-900 flex items-center gap-1.5">
-                <Sparkles size={14} className="text-amber-600" /> सध्याचे टेम्पलेट (Current Template)
+            <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-xl space-y-1.5">
+              <div className="font-bold text-xs text-emerald-900 flex items-center gap-1.5">
+                <Sparkles size={14} className="text-emerald-600" /> अधिकृत ओळखपत्र टेम्पलेट्स
               </div>
-              <p className="text-[11px] text-amber-800">
-                साईभजन पदयात्रा अधिकृत ओळखपत्र टेम्पलेट (आकार: २०१० x २६०० पिक्सेल).
+              <p className="text-[11px] text-emerald-800">
+                साईभजन पदयात्रा २०२६ अधिकृत टेम्पलेट (१०६ x १५३८ px, स्टँडर्ड रेशो ०.६५).
               </p>
+            </div>
+
+            {/* Template Selector Buttons */}
+            <div className="space-y-2">
+              <label className="text-xs font-bold text-slate-700 block">
+                टेम्पलेट निवडा (Choose Template)
+              </label>
+              <div className="space-y-1.5">
+                {AVAILABLE_TEMPLATES.map((tpl) => {
+                  const isSelected = (config.backgroundUrl || '/id_2026_front.jpg') === tpl.url;
+                  return (
+                    <button
+                      key={tpl.id}
+                      onClick={() => onChangeConfig(tpl.config)}
+                      className={`w-full text-left p-2.5 rounded-xl border text-xs font-semibold flex items-center justify-between transition-all cursor-pointer ${
+                        isSelected
+                          ? 'bg-indigo-50 border-indigo-500 text-indigo-900 ring-1 ring-indigo-500'
+                          : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
+                      }`}
+                    >
+                      <span>{tpl.name}</span>
+                      {isSelected && <Check size={14} className="text-indigo-600 shrink-0" />}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
 
             {/* Template Preview Thumbnail */}
             <div className="border border-slate-200 rounded-xl overflow-hidden shadow-xs bg-slate-50 p-2">
               <img
-                src={config.backgroundUrl || '/id_card_template_2025.jpg'}
+                src={config.backgroundUrl || '/id_2026_front.jpg'}
                 alt="ID Card Template"
-                className="w-full h-44 object-contain rounded-lg bg-white"
+                className="w-full h-48 object-contain rounded-lg bg-white"
               />
             </div>
 
             {/* Upload New Custom Background Template */}
             <div className="space-y-2">
               <label className="text-xs font-bold text-slate-700 block">
-                नवीन ओळखपत्र बॅकग्राउंड अपलोड करा (Upload Template)
+                नवीन ओळखपत्र बॅकग्राउंड अपलोड करा (Upload Custom)
               </label>
               <input
                 type="file"
@@ -585,20 +617,15 @@ export default function IDCardInspector({
                 className="text-xs w-full file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 cursor-pointer border border-slate-200 rounded-lg p-1 bg-white"
               />
               <p className="text-[10px] text-slate-500">
-                शिफारस केलेला आकार: 2010 x 2600 px (उच्च दर्जाच्या प्रिंटसाठी).
+                शिफारस केलेला आकार: 1007 x 1538 px (2026 अधिकृत प्रमाण).
               </p>
             </div>
 
             <button
-              onClick={() => {
-                onChangeConfig({
-                  ...config,
-                  backgroundUrl: '/id_card_template_2025.jpg'
-                });
-              }}
-              className="w-full py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs rounded-xl transition-colors cursor-pointer"
+              onClick={() => onChangeConfig(CONFIG_2026_FRONT)}
+              className="w-full py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs rounded-xl transition-colors cursor-pointer shadow-xs flex items-center justify-center gap-1.5"
             >
-              मूळ अधिकृत 2025 बॅकग्राउंड वापरा (Reset Template)
+              <Sparkles size={13} /> मूळ अधिकृत 2026 टेम्पलेट लागू करा
             </button>
           </div>
         )}

@@ -58,7 +58,7 @@ export default function ArticlesPageV2() {
               {/* Back Button */}
               <div className="mb-8">
                 <Link
-                  to="/v2/articles"
+                  to="/articles"
                   onClick={() => setSelectedArticle(null)}
                   className="inline-flex items-center gap-2 text-xs md:text-sm font-bold uppercase tracking-wider text-stone-500 hover:text-[#E3000F] transition-colors"
                 >
@@ -163,7 +163,7 @@ export default function ArticlesPageV2() {
 
                 <div className="flex gap-3">
                   <Link
-                    to="/v2/about#history"
+                    to="/history"
                     className="px-5 py-2.5 rounded-full bg-stone-900 text-white hover:bg-stone-800 text-xs font-bold transition-all"
                   >
                     {lang === 'mr' ? 'आमचा इतिहास' : 'Our History'}

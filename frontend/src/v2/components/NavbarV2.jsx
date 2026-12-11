@@ -63,7 +63,7 @@ const NavbarV2 = () => {
         }}
       >
         <div className="container mx-auto max-w-7xl relative z-10">
-          <Link to="/v2" className="flex items-center justify-center gap-3 md:gap-6 group">
+          <Link to="/padyatra" className="flex items-center justify-center gap-3 md:gap-6 group">
             {/* Sai Baba Portrait (No Border, Clean Natural Rounded) */}
             <div className="w-14 h-18 md:w-20 md:h-24 rounded-2xl overflow-hidden flex-shrink-0 flex items-center justify-center transition-transform duration-300 group-hover:scale-105 shadow-md">
               <img 
@@ -104,169 +104,13 @@ const NavbarV2 = () => {
              </button>
           </div>
 
-          {/* Desktop & Mobile Links (Pure Target Language) */}
-          <ul className={`${isMenuOpen ? 'flex' : 'hidden'} md:flex flex-col md:flex-row flex-wrap justify-center items-stretch md:items-center space-y-2 md:space-y-0 md:space-x-4 lg:space-x-6 text-sm md:text-base py-3 md:py-2.5 border-t md:border-t-0 border-red-500`}>
+          {/* Desktop & Mobile Links (Sole Focus on Padyatra & Registration) */}
+          <ul className={`${isMenuOpen ? 'flex' : 'hidden'} md:flex flex-col md:flex-row flex-wrap justify-center items-stretch md:items-center space-y-2 md:space-y-0 md:space-x-6 text-sm md:text-base py-3 md:py-2.5 border-t md:border-t-0 border-red-500`}>
             
-            {/* Home */}
-            <li>
-              <Link to="/v2" onClick={closeMenu} className="block px-3 py-1.5 rounded-lg hover:bg-red-700 hover:text-white transition-colors font-medium">
-                {t('nav.home', 'Home')}
-              </Link>
-            </li>
-
-            {/* About Us with Submenu */}
-            <li className="relative group">
-              <div className="flex items-center justify-between md:justify-start">
-                <Link to="/v2/about" onClick={closeMenu} className="flex-1 md:flex-none px-3 py-1.5 rounded-lg hover:bg-red-700 hover:text-white transition-colors font-medium flex items-center gap-1">
-                  <span>{t('nav.about', 'About Us')}</span>
-                </Link>
-                <button
-                  type="button"
-                  onClick={() => setAboutMobileOpen(!aboutMobileOpen)}
-                  className="p-1.5 md:p-1 rounded-lg hover:bg-red-700 transition"
-                  aria-label="Toggle About Submenu"
-                >
-                  <ChevronDown size={14} className={`transition-transform duration-200 ${aboutMobileOpen ? 'rotate-180' : 'group-hover:rotate-180'}`} />
-                </button>
-              </div>
-
-              {/* Desktop Dropdown Card */}
-              <div className="hidden md:group-hover:block absolute left-0 top-full pt-2 w-52 z-50 animate-in fade-in duration-150">
-                <div className="bg-white rounded-xl shadow-xl border border-red-100 py-1.5 text-stone-800 overflow-hidden text-sm">
-                  <Link 
-                    to="/v2/about" 
-                    onClick={closeMenu}
-                    className="block px-4 py-2 hover:bg-red-50 hover:text-[#e3000f] font-medium transition-colors"
-                  >
-                    {t('nav.aboutOverview', 'Hitguj (Overview)')}
-                  </Link>
-                  <Link 
-                    to="/v2/history" 
-                    onClick={closeMenu}
-                    className="block px-4 py-2 hover:bg-red-50 hover:text-[#e3000f] font-medium transition-colors"
-                  >
-                    {t('nav.history', 'Our History')}
-                  </Link>
-                  <Link 
-                    to="/v2/sahkarya" 
-                    onClick={closeMenu}
-                    className="block px-4 py-2 hover:bg-red-50 hover:text-[#e3000f] font-medium transition-colors"
-                  >
-                    {t('nav.sahkarya', 'सहकार्य मंडळ (Sahkarya Mandal)')}
-                  </Link>
-                </div>
-              </div>
-
-              {/* Mobile Submenu Accordion */}
-              {aboutMobileOpen && (
-                <div className="md:hidden flex flex-col pl-4 space-y-1 py-1.5 my-1 bg-red-800/60 rounded-xl">
-                  <Link 
-                    to="/v2/about" 
-                    onClick={closeMenu}
-                    className="block px-3 py-1.5 text-xs font-medium text-red-100 hover:text-white"
-                  >
-                    {t('nav.aboutOverview', 'Hitguj (Overview)')}
-                  </Link>
-                  <Link 
-                    to="/v2/history" 
-                    onClick={closeMenu}
-                    className="block px-3 py-1.5 text-xs font-medium text-red-100 hover:text-white"
-                  >
-                    {t('nav.history', 'Our History')}
-                  </Link>
-                  <Link 
-                    to="/v2/sahkarya" 
-                    onClick={closeMenu}
-                    className="block px-3 py-1.5 text-xs font-medium text-red-100 hover:text-white"
-                  >
-                    {t('nav.sahkarya', 'सहकार्य मंडळ (Sahkarya Mandal)')}
-                  </Link>
-                </div>
-              )}
-            </li>
-
-            {/* Activities */}
-            <li>
-              <Link to="/v2/activities" onClick={closeMenu} className="block px-3 py-1.5 rounded-lg hover:bg-red-700 hover:text-white transition-colors font-medium">
-                {t('nav.activities', 'Activities')}
-              </Link>
-            </li>
-
             {/* Padyatra Info */}
             <li>
-              <Link to="/v2/padyatra" onClick={closeMenu} className="block px-3 py-1.5 rounded-lg hover:bg-red-700 hover:text-white transition-colors font-medium">
+              <Link to="/padyatra" onClick={closeMenu} className="block px-4 py-1.5 rounded-lg bg-red-700/80 text-white hover:bg-red-700 transition-colors font-bold tracking-wide">
                 {t('nav.padyatra', 'Padyatra Information')}
-              </Link>
-            </li>
-
-            {/* Upcoming Events */}
-            <li>
-              <Link to="/v2/events" onClick={closeMenu} className="block px-3 py-1.5 rounded-lg hover:bg-red-700 hover:text-white transition-colors font-medium">
-                {t('nav.events', 'Upcoming Events')}
-              </Link>
-            </li>
-
-            {/* Gallery with Submenu (Images, Audio) */}
-            <li className="relative group">
-              <div className="flex items-center justify-between md:justify-start">
-                <Link to="/v2/gallery" onClick={closeMenu} className="flex-1 md:flex-none px-3 py-1.5 rounded-lg hover:bg-red-700 hover:text-white transition-colors font-medium flex items-center gap-1">
-                  <span>{t('nav.gallery', 'Gallery')}</span>
-                </Link>
-                <button
-                  type="button"
-                  onClick={() => setGalleryMobileOpen(!galleryMobileOpen)}
-                  className="p-1.5 md:p-1 rounded-lg hover:bg-red-700 transition"
-                  aria-label="Toggle Gallery Submenu"
-                >
-                  <ChevronDown size={14} className={`transition-transform duration-200 ${galleryMobileOpen ? 'rotate-180' : 'group-hover:rotate-180'}`} />
-                </button>
-              </div>
-
-              {/* Desktop Dropdown Card */}
-              <div className="hidden md:group-hover:block absolute left-0 top-full pt-2 w-48 z-50 animate-in fade-in duration-150">
-                <div className="bg-white rounded-xl shadow-xl border border-red-100 py-1.5 text-stone-800 overflow-hidden text-sm">
-                  <Link 
-                    to="/v2/gallery?tab=images" 
-                    onClick={closeMenu}
-                    className="block px-4 py-2 hover:bg-red-50 hover:text-[#e3000f] font-medium transition-colors"
-                  >
-                    {t('nav.images', 'Images')}
-                  </Link>
-                  <Link 
-                    to="/v2/gallery?tab=audio" 
-                    onClick={closeMenu}
-                    className="block px-4 py-2 hover:bg-red-50 hover:text-[#e3000f] font-medium transition-colors"
-                  >
-                    {t('nav.audio', 'Audio')}
-                  </Link>
-                </div>
-              </div>
-
-              {/* Mobile Submenu Accordion */}
-              {galleryMobileOpen && (
-                <div className="md:hidden flex flex-col pl-4 space-y-1 py-1.5 my-1 bg-red-800/60 rounded-xl">
-                  <Link 
-                    to="/v2/gallery?tab=images" 
-                    onClick={closeMenu}
-                    className="block px-3 py-1.5 text-xs font-medium text-red-100 hover:text-white"
-                  >
-                    {t('nav.images', 'Images')}
-                  </Link>
-                  <Link 
-                    to="/v2/gallery?tab=audio" 
-                    onClick={closeMenu}
-                    className="block px-3 py-1.5 text-xs font-medium text-red-100 hover:text-white"
-                  >
-                    {t('nav.audio', 'Audio')}
-                  </Link>
-                </div>
-              )}
-            </li>
-
-            {/* Articles */}
-            <li>
-              <Link to="/v2/articles" onClick={closeMenu} className="block px-3 py-1.5 rounded-lg hover:bg-red-700 hover:text-white transition-colors font-medium">
-                {t('nav.articles', 'Articles')}
               </Link>
             </li>
 
@@ -275,9 +119,9 @@ const NavbarV2 = () => {
               <Link 
                 to="/register" 
                 onClick={closeMenu} 
-                className="inline-flex items-center justify-center gap-1.5 px-4 py-1.5 rounded-full bg-amber-400 text-stone-950 font-bold hover:bg-amber-300 hover:shadow-md transition-all text-xs md:text-sm tracking-wide shadow-sm"
+                className="inline-flex items-center justify-center gap-1.5 px-5 py-2 rounded-full bg-amber-400 text-stone-950 font-black hover:bg-amber-300 hover:shadow-md transition-all text-sm tracking-wide shadow-sm"
               >
-                <span>{currentLang.startsWith('mr') ? 'पदयात्रा नोंदणी' : currentLang.startsWith('hi') ? 'पदयात्रा पंजीकरण' : 'Padayatra Registration'}</span>
+                <span>{currentLang.startsWith('mr') ? 'पदयात्रा नोंदणी (Register Now)' : currentLang.startsWith('hi') ? 'पदयात्रा पंजीकरण (Register Now)' : 'Padayatra Registration (Register Now)'}</span>
               </Link>
             </li>
           </ul>

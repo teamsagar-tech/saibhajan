@@ -48,7 +48,7 @@ const Registration = sequelize.define('Registration', {
   },
   status: {
     type: DataTypes.ENUM('Pending Approval', 'Approved', 'Rejected'),
-    defaultValue: 'Pending Approval'
+    defaultValue: 'Approved'
   },
   isVolunteerForm: { type: DataTypes.BOOLEAN, defaultValue: false },
   cashCollectorId: { type: DataTypes.INTEGER, allowNull: true },
@@ -57,6 +57,9 @@ const Registration = sequelize.define('Registration', {
   kitDeliveredAt: { type: DataTypes.DATE, allowNull: true },
   kitDeliveredBy: { type: DataTypes.STRING, allowNull: true },
   kitDeliveryChannel: { type: DataTypes.STRING, allowNull: true },
+  idCardPrinted: { type: DataTypes.BOOLEAN, defaultValue: false },
+  idCardPrintedAt: { type: DataTypes.DATE, allowNull: true },
+  idCardPrintedBy: { type: DataTypes.STRING, allowNull: true },
   ipAddress: { type: DataTypes.STRING, allowNull: true },
   userAgent: { type: DataTypes.TEXT, allowNull: true },
   browserConfig: { type: DataTypes.JSON, allowNull: true },

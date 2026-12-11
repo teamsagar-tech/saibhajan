@@ -52,6 +52,7 @@ function App() {
         <Route path="/saibaba-registration" element={<Navigate to="/register" replace />} />
         <Route path="/donate" element={<Navigate to="/register" replace />} />
         <Route path="/payment" element={<PaymentPage />} />
+        <Route path="/payments" element={<Navigate to="/payment" replace />} />
         <Route path="/reupload-document" element={<DocumentReuploadPage />} />
         <Route path="/registrations/:id/form" element={<PadyatriFormView />} />
 

@@ -108,7 +108,7 @@ const ActivitiesPageV2 = () => {
                   {activity.linkToPadyatra && (
                     <>
                       <Link
-                        to="/v2/padyatra"
+                        to="/padyatra"
                         className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-[#E3000F] hover:bg-red-700 text-white font-bold text-xs uppercase tracking-wider transition-all"
                       >
                         <span>{lang === 'mr' ? 'पदयात्रा माहिती' : 'Padyatra Details'}</span>

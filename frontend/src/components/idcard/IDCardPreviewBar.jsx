@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { ChevronLeft, ChevronRight, UserCheck, Search, Users, Sparkles } from 'lucide-react';
-import { SAMPLE_DEVOTEE } from './idCardDefaultConfig';
+import { ChevronLeft, ChevronRight, UserCheck, Search, Users, Sparkles, FileText } from 'lucide-react';
+import { SAMPLE_DEVOTEE, getAuthMediaUrl } from './idCardDefaultConfig';
 
 export default function IDCardPreviewBar({
   registrations = [],
@@ -81,7 +81,7 @@ export default function IDCardPreviewBar({
             <div className="w-8 h-8 rounded-full overflow-hidden bg-indigo-100 border border-indigo-200 flex items-center justify-center shrink-0">
               {currentDevotee?.photoUrl ? (
                 <img
-                  src={currentDevotee.photoUrl}
+                  src={getAuthMediaUrl(currentDevotee.photoUrl)}
                   alt={currentDevotee.fullName}
                   className="w-full h-full object-cover"
                 />
@@ -116,6 +116,22 @@ export default function IDCardPreviewBar({
                 )}
               </div>
             </div>
+
+            {/* View Official 2026 PDF Link */}
+            <a
+              href={
+                isLiveMode && currentDevotee?.formNumber
+                  ? getAuthMediaUrl(`/uploads/ID_Card_${currentDevotee.formNumber}.pdf`)
+                  : (currentDevotee?.otherUrl ? getAuthMediaUrl(currentDevotee.otherUrl) : '#')
+              }
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hidden lg:inline-flex items-center gap-1.5 ml-2 px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-900 text-[11px] font-bold border border-amber-300 transition-colors shadow-2xs"
+              title="अधिकृत 2026 ID कार्ड PDF थेट उघडा"
+            >
+              <FileText size={12} className="text-amber-700" />
+              <span>अधिकृत 2026 PDF</span>
+            </a>
           </div>
         ) : (
           <div className="text-xs text-slate-600 flex items-center gap-1.5 bg-amber-50 border border-amber-200 px-3 py-1.5 rounded-xl">

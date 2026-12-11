@@ -2,7 +2,6 @@ import toast from 'react-hot-toast';
 import React, { useState, useEffect, useRef } from 'react';
 import useSEO from '../hooks/useSEO';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { io } from 'socket.io-client';
 import { useTranslation } from 'react-i18next';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '../components/ui/card';
 import { Input } from '../components/ui/input';
@@ -10,45 +9,124 @@ import { Label } from '../components/ui/label';
 import { Button } from '../components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '../components/ui/dialog';
 import { Checkbox } from '../components/ui/checkbox';
-import { Printer, FileText, RotateCcw, Users, Clock, AlertTriangle, CheckCircle2, ShieldCheck, Lock, ExternalLink, Download } from 'lucide-react';
+import { Printer, FileText, RotateCcw, Clock, AlertTriangle, CheckCircle2, ShieldCheck, Lock, ExternalLink, Download } from 'lucide-react';
 import LiveCameraCapture from '../components/LiveCameraCapture';
 import { getBrowserConfig } from '../utils/browserConfig';
 import { compressImageFile } from '../utils/imageCompress';
 
-const AnimatedCounter = ({ targetValue, className = "text-3xl md:text-5xl font-black text-slate-900" }) => {
-  const [count, setCount] = useState(0);
+const CountdownTimer = ({ targetDate, formattedEndDate, onExpire, isPrebooked = false }) => {
+  const { t } = useTranslation();
+  const [timeLeft, setTimeLeft] = useState(() => {
+    const target = targetDate || "2026-12-01T07:00:00+05:30";
+    const distance = new Date(target).getTime() - Date.now();
+    if (isNaN(distance) || distance <= 0) {
+      return { days: 0, hours: 0, minutes: 0, seconds: 0, isClosed: true };
+    }
+    return {
+      days: Math.floor(distance / (1000 * 60 * 60 * 24)),
+      hours: Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60)),
+      minutes: Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60)),
+      seconds: Math.floor((distance % (1000 * 60)) / 1000),
+      isClosed: false
+    };
+  });
 
   useEffect(() => {
-    let start = 0;
-    const duration = 2000;
-    const end = parseInt(targetValue, 10) || 0;
-    
-    if (start === end) {
-      setCount(end);
-      return;
-    }
-    
-    let startTimestamp = null;
-    const step = (timestamp) => {
-      if (!startTimestamp) startTimestamp = timestamp;
-      const progress = Math.min((timestamp - startTimestamp) / duration, 1);
-      
-      const currentCount = Math.floor(progress * end);
-      setCount(currentCount);
-      
-      if (progress < 1) {
-        window.requestAnimationFrame(step);
-      } else {
-        setCount(end);
+    const target = targetDate || "2026-12-01T07:00:00+05:30";
+    const updateCountdown = () => {
+      const distance = new Date(target).getTime() - Date.now();
+      if (isNaN(distance) || distance <= 0) {
+        setTimeLeft({ days: 0, hours: 0, minutes: 0, seconds: 0, isClosed: true });
+        if (onExpire) onExpire();
+        return;
       }
+
+      setTimeLeft({
+        days: Math.floor(distance / (1000 * 60 * 60 * 24)),
+        hours: Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60)),
+        minutes: Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60)),
+        seconds: Math.floor((distance % (1000 * 60)) / 1000),
+        isClosed: false
+      });
     };
-    
-    window.requestAnimationFrame(step);
-  }, [targetValue]);
+
+    updateCountdown();
+    const timer = setInterval(updateCountdown, 1000);
+    return () => clearInterval(timer);
+  }, [targetDate, onExpire]);
+
+  if (timeLeft.isClosed) {
+    return (
+      <div className="w-full mt-6 bg-white rounded-2xl p-5 shadow-xl border-2 border-red-300 flex flex-col items-center text-center">
+        <div className="inline-flex items-center gap-2 text-red-600 font-extrabold text-base md:text-lg bg-red-50 px-6 py-2.5 rounded-xl border border-red-200">
+          <Clock className="w-5 h-5 text-red-600" />
+          <span>{isPrebooked ? 'आरक्षित मुदत संपली (Reserved Period Ended)' : 'नोंदणी बंद (Registration Closed)'}</span>
+        </div>
+      </div>
+    );
+  }
 
   return (
-    <div className={className}>
-      {count.toLocaleString('en-IN')}
+    <div className="w-full mt-6 bg-white rounded-2xl p-4 md:p-5 shadow-xl border-2 border-amber-300 flex flex-col items-center text-center">
+      <div className="text-red-700 text-xs md:text-sm font-bold uppercase tracking-widest mb-3 flex items-center justify-center gap-1.5">
+        <Clock className="w-4 h-4 md:w-5 md:h-5 text-red-600 animate-pulse" />
+        <span>{isPrebooked ? 'आरक्षित क्रमांक नोंदणी समाप्तीची वेळ (Reserved ID Closes In)' : t('registration.closesIn', 'नोंदणी समाप्तीची वेळ (Registration Closes In)')}</span>
+      </div>
+
+      <div className="flex items-center justify-center gap-1.5 sm:gap-3 md:gap-4 my-1">
+        {/* Days */}
+        <div className="flex flex-col items-center">
+          <div className="w-13 h-13 sm:w-16 sm:h-16 md:w-20 md:h-20 bg-gradient-to-b from-slate-900 via-slate-800 to-slate-900 text-amber-400 font-mono font-black text-xl sm:text-2xl md:text-3xl rounded-xl sm:rounded-2xl shadow-md flex items-center justify-center border-2 border-amber-400/40 tabular-nums">
+            {String(timeLeft.days).padStart(2, '0')}
+          </div>
+          <span className="text-[10px] sm:text-xs font-bold text-slate-700 mt-1 uppercase tracking-wider">
+            दिवस <span className="hidden sm:inline">/ Days</span>
+          </span>
+        </div>
+
+        <span className="text-xl sm:text-2xl md:text-3xl font-black text-slate-400 -mt-5">:</span>
+
+        {/* Hours */}
+        <div className="flex flex-col items-center">
+          <div className="w-13 h-13 sm:w-16 sm:h-16 md:w-20 md:h-20 bg-gradient-to-b from-slate-900 via-slate-800 to-slate-900 text-amber-400 font-mono font-black text-xl sm:text-2xl md:text-3xl rounded-xl sm:rounded-2xl shadow-md flex items-center justify-center border-2 border-amber-400/40 tabular-nums">
+            {String(timeLeft.hours).padStart(2, '0')}
+          </div>
+          <span className="text-[10px] sm:text-xs font-bold text-slate-700 mt-1 uppercase tracking-wider">
+            तास <span className="hidden sm:inline">/ Hours</span>
+          </span>
+        </div>
+
+        <span className="text-xl sm:text-2xl md:text-3xl font-black text-slate-400 -mt-5">:</span>
+
+        {/* Minutes */}
+        <div className="flex flex-col items-center">
+          <div className="w-13 h-13 sm:w-16 sm:h-16 md:w-20 md:h-20 bg-gradient-to-b from-slate-900 via-slate-800 to-slate-900 text-amber-400 font-mono font-black text-xl sm:text-2xl md:text-3xl rounded-xl sm:rounded-2xl shadow-md flex items-center justify-center border-2 border-amber-400/40 tabular-nums">
+            {String(timeLeft.minutes).padStart(2, '0')}
+          </div>
+          <span className="text-[10px] sm:text-xs font-bold text-slate-700 mt-1 uppercase tracking-wider">
+            मिनिटे <span className="hidden sm:inline">/ Mins</span>
+          </span>
+        </div>
+
+        <span className="text-xl sm:text-2xl md:text-3xl font-black text-slate-400 -mt-5">:</span>
+
+        {/* Seconds */}
+        <div className="flex flex-col items-center">
+          <div className="w-13 h-13 sm:w-16 sm:h-16 md:w-20 md:h-20 bg-gradient-to-b from-slate-900 via-slate-800 to-slate-900 text-amber-400 font-mono font-black text-xl sm:text-2xl md:text-3xl rounded-xl sm:rounded-2xl shadow-md flex items-center justify-center border-2 border-amber-400/40 tabular-nums">
+            {String(timeLeft.seconds).padStart(2, '0')}
+          </div>
+          <span className="text-[10px] sm:text-xs font-bold text-slate-700 mt-1 uppercase tracking-wider">
+            सेकंद <span className="hidden sm:inline">/ Secs</span>
+          </span>
+        </div>
+      </div>
+
+      {formattedEndDate && (
+        <div className="text-[11px] md:text-xs text-slate-600 font-medium mt-3 bg-amber-50 px-3.5 py-1 rounded-full border border-amber-200/80 inline-flex items-center gap-1.5">
+          <span>{isPrebooked ? 'आरक्षित क्रमांक अंतिम मुदत (Reserved ID Closes On):' : t('registration.closesOn', 'नोंदणी अंतिम मुदत (Closes On):')}</span>
+          <span className="font-bold text-red-900">{formattedEndDate}</span>
+        </div>
+      )}
     </div>
   );
 };
@@ -119,11 +197,9 @@ export default function RegistrationPage({ isCashier = false, isVolunteerForm = 
   
   // Registration Status
   const [registrationStatus, setRegistrationStatus] = useState('OPEN');
-  const [registrationCount, setRegistrationCount] = useState(null);
   const [loadingStatus, setLoadingStatus] = useState(true);
   const [serverTerms, setServerTerms] = useState('');
   const [registrationEndDate, setRegistrationEndDate] = useState(null);
-  const [timeRemaining, setTimeRemaining] = useState('');
   const [marathiNameEdited, setMarathiNameEdited] = useState(false);
   const [currentFee, setCurrentFee] = useState(10);
   const [feeSlabs, setFeeSlabs] = useState([]);
@@ -310,49 +386,25 @@ export default function RegistrationPage({ isCashier = false, isVolunteerForm = 
     }
   }, [location]);
 
-  // WebSocket for Live Counter
-  useEffect(() => {
-    // If not running locally, this will use the same host and port as the frontend, which Nginx handles.
-    const socketUrl = import.meta.env.VITE_API_URL || ''; 
-    const socket = io(socketUrl, {
-      path: '/api/socket.io',
-      transports: ['websocket', 'polling']
-    });
-
-    socket.on('registrationCountUpdate', (newCount) => {
-      setRegistrationCount(newCount);
-    });
-
-    return () => {
-      socket.disconnect();
-    };
-  }, []);
-
-  // Timer logic
-  useEffect(() => {
-    if (!registrationEndDate) return;
-
-    const interval = setInterval(() => {
-      const now = new Date().getTime();
-      const distance = new Date(registrationEndDate).getTime() - now;
-
-      if (distance < 0) {
-        clearInterval(interval);
-        setTimeRemaining("CLOSED");
-        setRegistrationStatus("CLOSED");
-        return;
-      }
-
-      const days = Math.floor(distance / (1000 * 60 * 60 * 24));
-      const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-      const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
-      const seconds = Math.floor((distance % (1000 * 60)) / 1000);
-
-      setTimeRemaining(`${days}d ${hours}h ${minutes}m ${seconds}s`);
-    }, 1000);
-
-    return () => clearInterval(interval);
-  }, [registrationEndDate]);
+  // Registration end date formatting for user readability
+  const formattedEndDate = React.useMemo(() => {
+    const defaultDate = registrationStatus === 'PREBOOKED_ONLY' ? "2026-12-01T07:00:00+05:30" : "2026-12-21T06:00:00+05:30";
+    const dateToFormat = registrationEndDate || defaultDate;
+    try {
+      const d = new Date(dateToFormat);
+      return d.toLocaleString('en-IN', {
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: true,
+        timeZone: 'Asia/Kolkata'
+      });
+    } catch (e) {
+      return registrationStatus === 'PREBOOKED_ONLY' ? "1 Dec 2026, 07:00 AM" : "21 Dec 2026, 06:00 AM";
+    }
+  }, [registrationEndDate, registrationStatus]);
 
   // Real-time Marathi Name Transliteration
   useEffect(() => {
@@ -404,12 +456,6 @@ export default function RegistrationPage({ isCashier = false, isVolunteerForm = 
         setRegistrationStatus(statusData.status);
         if (statusData.terms) setServerTerms(statusData.terms);
         if (statusData.endDate) setRegistrationEndDate(statusData.endDate);
-      }
-      
-      const countRes = await fetch('/api/registrations/count');
-      const countData = await countRes.json();
-      if (countData.success) {
-        setRegistrationCount(countData.count);
       }
 
       try {
@@ -614,6 +660,9 @@ export default function RegistrationPage({ isCashier = false, isVolunteerForm = 
       if (field.type === 'file') val = files[field.name];
 
       let isRequired = field.validations?.required;
+      if (field.name === 'marathiName' && !isSaiBaba) {
+        isRequired = true;
+      }
       if (field.name === 'email') {
         isRequired = false;
       }
@@ -626,7 +675,9 @@ export default function RegistrationPage({ isCashier = false, isVolunteerForm = 
 
       let error = null;
       if (isRequired && (!val || (typeof val === 'string' && val.trim() === ''))) {
-        error = `Please fill the required field: ${field.label}.`;
+        error = field.name === 'marathiName'
+          ? 'कृपया मराठीत पूर्ण नाव प्रविष्ट करा — ओळखपत्रासाठी अनिवार्य आहे (Marathi Name is mandatory).'
+          : `Please fill the required field: ${field.label}.`;
       } else if (field.name === 'idNumber' && !isSaiBaba) {
         if (!val || !/^[0-9]{12}$/.test(String(val).trim())) {
           error = 'Aadhaar Card number must be exactly 12 digits (आधार क्रमांक १२ अंकी असावा).';
@@ -783,8 +834,10 @@ export default function RegistrationPage({ isCashier = false, isVolunteerForm = 
         // 2. Upload compressed documents with automatic 3x retry so mobile networks never lose photos
         const formNumber = data.data.formNumber;
         const uploadData = new FormData();
-        uploadData.append('formNumber', formNumber);
         uploadData.append('registrationId', data.data.id);
+        if (formNumber !== null && formNumber !== undefined && formNumber !== '') {
+          uploadData.append('formNumber', formNumber);
+        }
         
         for (const [key, rawFile] of Object.entries(files)) {
           if (rawFile) {
@@ -1006,29 +1059,18 @@ export default function RegistrationPage({ isCashier = false, isVolunteerForm = 
           </div>
           
           {!isSaiBaba && (
-            <div className="flex flex-col md:flex-row items-center justify-between w-full mt-6 bg-white rounded-2xl p-4 md:p-5 shadow-xl border-2 border-amber-300">
-              <div className="w-full md:w-[50%] flex flex-col items-center md:items-start text-center md:text-left md:pr-4">
-                <span className="text-red-700 text-xs font-bold uppercase tracking-widest mb-1 flex items-center gap-1.5">
-                  <Users className="w-4 h-4 text-red-600 inline" />
-                  {t('registration.totalDevotees', "Total Devotees")}
-                </span>
-                {registrationCount !== null ? (
-                  <AnimatedCounter targetValue={registrationCount} className="text-3xl md:text-5xl font-black text-slate-900" />
-                ) : (
-                  <div className="text-3xl md:text-5xl font-black text-slate-900">...</div>
-                )}
-              </div>
-              
-              <div className="w-full md:w-[50%] flex flex-col items-center md:items-end text-center md:text-right mt-4 md:mt-0 md:border-l md:border-slate-200 md:pl-4">
-                <span className="text-red-700 text-xs font-bold uppercase tracking-widest mb-1 flex items-center gap-1.5">
-                  <Clock className="w-4 h-4 text-red-600 inline" />
-                  {t('registration.closesIn', "Registration Closes In")}
-                </span>
-                <div className="text-xl md:text-2xl font-black text-slate-900 tracking-wider tabular-nums font-mono">
-                  {timeRemaining || "..."}
-                </div>
-              </div>
-            </div>
+            <CountdownTimer 
+              targetDate={registrationEndDate} 
+              formattedEndDate={formattedEndDate} 
+              isPrebooked={registrationStatus === 'PREBOOKED_ONLY'}
+              onExpire={() => {
+                if (registrationStatus === 'PREBOOKED_ONLY') {
+                  setRegistrationStatus('OPEN');
+                } else {
+                  setRegistrationStatus('CLOSED');
+                }
+              }} 
+            />
           )}
         </CardHeader>
 
@@ -1284,74 +1326,6 @@ export default function RegistrationPage({ isCashier = false, isVolunteerForm = 
                   </button>
                 </div>
               )}
-
-              {/* Official Online Form Instruction PDF Notice & Action Banner */}
-              <div className="bg-gradient-to-r from-red-50 via-amber-50 to-orange-50 border-2 border-red-300 rounded-2xl p-4 md:p-5 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-                <div className="flex items-start gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-red-600 text-white flex items-center justify-center shrink-0 shadow-xs mt-0.5">
-                    <FileText className="w-5 h-5" />
-                  </div>
-                  <div>
-                    <h3 className="text-sm md:text-base font-bold text-red-950 flex flex-wrap items-center gap-2">
-                      <span>ऑनलाइन फॉर्म माहिती व नियम पुस्तिका</span>
-                      <span className="bg-red-600 text-white text-[10px] font-black px-2 py-0.5 rounded-full uppercase tracking-wider">
-                        Official PDF
-                      </span>
-                    </h3>
-                    <p className="text-xs md:text-[13px] text-slate-700 mt-1 leading-relaxed">
-                      फॉर्म भरण्यापूर्वी आवश्यक कागदपत्रे, फोटो व सर्व नियमांची सविस्तर माहिती पाहण्यासाठी खालील <strong>मराठी किंवा English PDF</strong> निवडा.
-                      <span className="block text-slate-500 text-[11px] mt-0.5">
-                        (Please check the official instruction manual in Marathi or English before filling the form.)
-                      </span>
-                    </p>
-                  </div>
-                </div>
-                <div className="flex flex-wrap sm:flex-nowrap items-center gap-2.5 shrink-0 self-stretch lg:self-auto justify-end">
-                  {/* Marathi */}
-                  <div className="inline-flex items-center rounded-xl border border-red-300 bg-white p-1 shadow-xs flex-1 sm:flex-initial justify-between">
-                    <Button
-                      type="button"
-                      onClick={() => { setInstructionPdfLang('mr'); setShowInstructionModal(true); }}
-                      className="bg-red-600 hover:bg-red-700 text-white font-bold text-xs md:text-sm px-3.5 py-2 rounded-lg shadow-xs transition-all gap-1.5 cursor-pointer flex-1 sm:flex-initial"
-                    >
-                      <FileText className="w-4 h-4" />
-                      <span>मराठी PDF पहा</span>
-                    </Button>
-                    <a
-                      href="/docs/online_form_information_marathi.pdf"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      download="Online_Form_Information_Marathi.pdf"
-                      className="px-2.5 py-2 text-slate-600 hover:text-red-700 hover:bg-red-50 rounded-lg transition-colors cursor-pointer"
-                      title="मराठी PDF डाउनलोड करा"
-                    >
-                      <Download className="w-4 h-4" />
-                    </a>
-                  </div>
-
-                  {/* English */}
-                  <div className="inline-flex items-center rounded-xl border border-orange-300 bg-white p-1 shadow-xs flex-1 sm:flex-initial justify-between">
-                    <Button
-                      type="button"
-                      onClick={() => { setInstructionPdfLang('en'); setShowInstructionModal(true); }}
-                      className="bg-orange-600 hover:bg-orange-700 text-white font-bold text-xs md:text-sm px-3.5 py-2 rounded-lg shadow-xs transition-all gap-1.5 cursor-pointer flex-1 sm:flex-initial"
-                    >
-                      <FileText className="w-4 h-4" />
-                      <span>English PDF</span>
-                    </Button>
-                    <a
-                      href="/docs/online_form_information_english.pdf"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      download="Online_Form_Information_English.pdf"
-                      className="px-2.5 py-2 text-slate-600 hover:text-orange-700 hover:bg-orange-50 rounded-lg transition-colors cursor-pointer"
-                      title="Download English PDF"
-                    >
-                      <Download className="w-4 h-4" />
-                    </a>
-                  </div>
-                </div>
-              </div>
 
               {/* Vyasanmukti & Code of Conduct Notice - Displayed before Personal Information */}
               <div className="bg-gradient-to-r from-amber-50 via-orange-50 to-amber-50 border-2 border-amber-300 rounded-2xl p-5 md:p-6 shadow-sm space-y-3.5">
@@ -1654,6 +1628,33 @@ export default function RegistrationPage({ isCashier = false, isVolunteerForm = 
           </>
         )}
       </Card>
+
+      {/* Payment / Receipt & ID Card Lookup Section (Bottom of Registration Page) */}
+      {!isCashier && !isSaiBaba && (
+        <div className="w-full max-w-4xl mt-6 bg-white border-2 border-amber-300 rounded-2xl p-5 md:p-6 shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="flex items-start gap-3.5">
+            <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-amber-500 to-red-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+              <FileText className="w-5 h-5" />
+            </div>
+            <div>
+              <h3 className="text-sm md:text-base font-extrabold text-red-950 leading-snug">
+                आधीच नोंदणी केली आहे का? (Already Registered?)
+              </h3>
+              <p className="text-xs md:text-sm text-slate-600 mt-1 leading-relaxed">
+                तुमची अधिकृत पावती (Receipt), ओळखपत्र (ID Card PDF) डाउनलोड करण्यासाठी किंवा अपूर्ण पेमेंट पूर्ण करण्यासाठी येथे जा.
+              </p>
+            </div>
+          </div>
+          <Button
+            type="button"
+            onClick={() => navigate('/payment')}
+            className="bg-gradient-to-r from-amber-600 to-red-600 hover:from-amber-700 hover:to-red-700 text-white font-bold text-xs md:text-sm px-5 py-2.5 h-auto rounded-xl shadow-sm shrink-0 cursor-pointer gap-1.5"
+          >
+            <span>पावती व ओळखपत्र</span>
+            <ExternalLink className="w-4 h-4" />
+          </Button>
+        </div>
+      )}
 
       {/* Terms and Conditions Dialog */}
       <Dialog open={showTerms} onOpenChange={setShowTerms}>

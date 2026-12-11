@@ -1,4 +1,5 @@
 import QRCode from 'qrcode';
+import { getAuthMediaUrl } from './idCardDefaultConfig';
 
 // Helper to convert English digits to Devanagari digits
 export const toDevanagariDigits = (num) => {
@@ -23,11 +24,11 @@ export const loadImage = (src) => {
 };
 
 /**
- * Renders an ID card to an HTML5 Canvas at full 2010x2600 resolution
+ * Renders an ID card to an HTML5 Canvas at full template resolution
  */
-export async function renderIDCardToCanvas(devotee, config, backgroundUrl = '/id_card_template_2025.jpg') {
-  const canvasWidth = config.canvasWidth || 2010;
-  const canvasHeight = config.canvasHeight || 2600;
+export async function renderIDCardToCanvas(devotee, config, backgroundUrl = '/id_2026_front.jpg') {
+  const canvasWidth = config.canvasWidth || 1007;
+  const canvasHeight = config.canvasHeight || 1538;
 
   const canvas = document.createElement('canvas');
   canvas.width = canvasWidth;
@@ -58,7 +59,7 @@ export async function renderIDCardToCanvas(devotee, config, backgroundUrl = '/id
     const ph = (photoConfig.height / 100) * canvasHeight;
     const radius = ((photoConfig.borderRadius || 8) / 100) * (pw / 4);
 
-    const photoSrc = devotee.photoUrl || (devotee.photo ? devotee.photo : null);
+    const photoSrc = getAuthMediaUrl(devotee.photoUrl || (devotee.photo ? devotee.photo : null));
     const photoImg = await loadImage(photoSrc);
 
     ctx.save();
@@ -120,19 +121,24 @@ export async function renderIDCardToCanvas(devotee, config, backgroundUrl = '/id
   if (kramankConfig && kramankConfig.enabled !== false) {
     const kx = (kramankConfig.x / 100) * canvasWidth;
     const ky = (kramankConfig.y / 100) * canvasHeight;
+    const kw = ((kramankConfig.width || 37.74) / 100) * canvasWidth;
+    const kh = ((kramankConfig.height || 6.7) / 100) * canvasHeight;
     const rawVal = devotee.formNumber === 0 ? 'ॐ' : (devotee.formNumber || devotee.id || kramankConfig.sampleValue || '101');
     const displayVal = (kramankConfig.useDevanagariDigits && rawVal !== 'ॐ') 
       ? toDevanagariDigits(rawVal) 
       : String(rawVal);
     const text = `${kramankConfig.prefix || ''}${displayVal}${kramankConfig.suffix || ''}`;
 
-    const scaleFactor = canvasWidth / 500;
-    const fontSize = Math.round((kramankConfig.fontSize || 24) * scaleFactor);
+    const scaleFactor = canvasWidth / 420;
+    const fontSize = Math.round((kramankConfig.fontSize || 30) * scaleFactor);
+    const align = kramankConfig.textAlign || 'center';
+    const targetX = align === 'center' ? kx + kw / 2 : align === 'right' ? kx + kw : kx;
+    const targetY = ky + kh / 2;
 
     ctx.save();
-    ctx.font = `${kramankConfig.fontWeight || '800'} ${fontSize}px "Poppins", "Noto Sans Devanagari", sans-serif`;
+    ctx.font = `${kramankConfig.fontWeight || '900'} ${fontSize}px "Poppins", "Noto Sans Devanagari", sans-serif`;
     ctx.fillStyle = kramankConfig.color || '#b91c1c';
-    ctx.textAlign = kramankConfig.textAlign || 'left';
+    ctx.textAlign = align;
     ctx.textBaseline = 'middle';
 
     if (kramankConfig.textShadow) {
@@ -142,7 +148,7 @@ export async function renderIDCardToCanvas(devotee, config, backgroundUrl = '/id
       ctx.shadowOffsetY = 2;
     }
 
-    ctx.fillText(text, kx, ky);
+    ctx.fillText(text, targetX, targetY, kw);
     ctx.restore();
   }
 
@@ -151,9 +157,10 @@ export async function renderIDCardToCanvas(devotee, config, backgroundUrl = '/id
   if (nameConfig && nameConfig.enabled !== false) {
     const nx = (nameConfig.x / 100) * canvasWidth;
     const ny = (nameConfig.y / 100) * canvasHeight;
-    const nw = (nameConfig.width / 100) * canvasWidth;
+    const nw = ((nameConfig.width || 69.22) / 100) * canvasWidth;
+    const nh = ((nameConfig.height || 7.35) / 100) * canvasHeight;
 
-    const scaleFactor = canvasWidth / 500;
+    const scaleFactor = canvasWidth / 420;
     const marathiName = devotee.marathiName || devotee.fullName || nameConfig.sampleValue || 'संदीप रमेश कदम';
     const englishName = devotee.fullName || nameConfig.sampleEnglishValue || 'Sandeep Ramesh Kadam';
 
@@ -161,26 +168,27 @@ export async function renderIDCardToCanvas(devotee, config, backgroundUrl = '/id
     ctx.textAlign = nameConfig.textAlign || 'center';
     ctx.textBaseline = 'middle';
 
-    const targetX = nameConfig.textAlign === 'center' ? nx + nw / 2 : nx;
+    const targetX = (nameConfig.textAlign || 'center') === 'center' ? nx + nw / 2 : nameConfig.textAlign === 'right' ? nx + nw : nx;
+    const targetY = ny + nh / 2;
 
     if (nameConfig.showBothLanguages && marathiName !== englishName) {
       // Primary Marathi Name
       const primaryFontSize = Math.round((nameConfig.fontSize || 22) * scaleFactor);
       ctx.font = `${nameConfig.fontWeight || '800'} ${primaryFontSize}px "Noto Sans Devanagari", "Poppins", sans-serif`;
       ctx.fillStyle = nameConfig.color || '#111827';
-      ctx.fillText(marathiName, targetX, ny - primaryFontSize * 0.45, nw);
+      ctx.fillText(marathiName, targetX, targetY - primaryFontSize * 0.42, nw);
 
       // Secondary English Name
-      const secondaryFontSize = Math.round((nameConfig.englishFontSize || 14) * scaleFactor);
+      const secondaryFontSize = Math.round((nameConfig.englishFontSize || 13) * scaleFactor);
       ctx.font = `600 ${secondaryFontSize}px "Poppins", sans-serif`;
       ctx.fillStyle = nameConfig.englishColor || '#475569';
-      ctx.fillText(englishName, targetX, ny + primaryFontSize * 0.65, nw);
+      ctx.fillText(englishName, targetX, targetY + primaryFontSize * 0.58, nw);
     } else {
       // Single Name Line
-      const fontSize = Math.round((nameConfig.fontSize || 24) * scaleFactor);
+      const fontSize = Math.round((nameConfig.fontSize || 22) * scaleFactor);
       ctx.font = `${nameConfig.fontWeight || '800'} ${fontSize}px "Noto Sans Devanagari", "Poppins", sans-serif`;
       ctx.fillStyle = nameConfig.color || '#111827';
-      ctx.fillText(marathiName || englishName, targetX, ny, nw);
+      ctx.fillText(marathiName || englishName, targetX, targetY, nw);
     }
     ctx.restore();
   }
@@ -288,17 +296,16 @@ export async function renderIDCardToCanvas(devotee, config, backgroundUrl = '/id
       if (qrImg) {
         ctx.save();
         ctx.fillStyle = qrConfig.backgroundColor || '#ffffff';
-        const rad = Math.round(qw * 0.08);
+        const rad = Math.round(qw * 0.04);
         ctx.beginPath();
         ctx.roundRect(qx, qy, qw, qh, [rad]);
         ctx.fill();
 
-        ctx.strokeStyle = '#e2e8f0';
-        ctx.lineWidth = 2;
-        ctx.stroke();
-
-        const pad = Math.round(qw * 0.06);
-        ctx.drawImage(qrImg, qx + pad, qy + pad, qw - pad * 2, qh - pad * 2);
+        const pad = Math.round((qrConfig.padding ?? 0) * (canvasWidth / 420));
+        const qrSide = Math.min(qw - pad * 2, qh - pad * 2);
+        const drawX = qx + (qw - qrSide) / 2;
+        const drawY = qy + (qh - qrSide) / 2;
+        ctx.drawImage(qrImg, drawX, drawY, qrSide, qrSide);
         ctx.restore();
       }
     } catch (qrErr) {

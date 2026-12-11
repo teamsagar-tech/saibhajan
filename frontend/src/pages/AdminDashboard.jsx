@@ -38,12 +38,19 @@ import {
   Moon,
   Camera,
   Sparkles,
-  PackageCheck
+  PackageCheck,
+  AlertCircle,
+  Clock,
+  Upload,
+  ArrowLeftRight,
+  Printer
 } from 'lucide-react';
+import ChangeFormNumberModal from '../components/ChangeFormNumberModal';
 import EditRegistrationModal from '../components/EditRegistrationModal';
 import ExportRegistrationsModal from '../components/ExportRegistrationsModal';
 import AttendanceScanner from '../components/AttendanceScanner';
 import KitDeliveryScanner from '../components/KitDeliveryScanner';
+import DocumentVerificationPanel from '../components/DocumentVerificationPanel';
 import RegistrationPage from './RegistrationPage';
 import FormBuilder from '../components/FormBuilder';
 import { DataTable } from '../components/ui/DataTable';
@@ -62,6 +69,7 @@ export default function AdminDashboard() {
     const tabNames = {
       overview: 'Overview',
       registrations: 'Registrations',
+      documents: 'Document Verification',
       'kit-delivery': 'Kit Delivery',
       attendance: 'Attendance',
       transactions: 'Transactions',
@@ -80,9 +88,10 @@ export default function AdminDashboard() {
     const currentTabName = tabNames[activeTab] || 'Dashboard';
     document.title = `${currentTabName} - Admin Panel`;
   }, [activeTab, navigate]);
-  
+
   const [registrations, setRegistrations] = useState([]);
   const [payments, setPayments] = useState([]);
+  const [transactionFilter, setTransactionFilter] = useState('paid');
   const [coupons, setCoupons] = useState([]);
   const [prebookings, setPrebookings] = useState([]);
   const [settings, setSettings] = useState([]);
@@ -115,7 +124,7 @@ export default function AdminDashboard() {
   });
   const [testEmailRecipient, setTestEmailRecipient] = useState('');
   const [sendingTestEmail, setSendingTestEmail] = useState(false);
-  
+
   // Year Filter
   const [selectedYear, setSelectedYear] = useState(null);
   const [availableYears, setAvailableYears] = useState([]);
@@ -123,10 +132,14 @@ export default function AdminDashboard() {
   // Batch Print State
   const [selectedRegistrations, setSelectedRegistrations] = useState([]);
   const [printingIDs, setPrintingIDs] = useState(false);
+  const [printConfirmOpen, setPrintConfirmOpen] = useState(false);
+  const [idCardPrintFilter, setIdCardPrintFilter] = useState('ALL'); // 'ALL' | 'NOT_PRINTED' | 'PRINTED'
 
   // Form states
   const [newCoupon, setNewCoupon] = useState({ code: '', discountAmount: '', maxUses: 1 });
-  const [newPrebooking, setNewPrebooking] = useState({ aadharNumber: '', formNumber: '' });
+  const [newPrebooking, setNewPrebooking] = useState({ aadharNumber: '', formNumber: '', devoteeName: '', expiresAt: '' });
+  const [reservationExpiryDate, setReservationExpiryDate] = useState('');
+  const [savingExpiry, setSavingExpiry] = useState(false);
   const [newSetting, setNewSetting] = useState({ key: '', value: '' });
 
   // Users & Scanner PINs State
@@ -171,7 +184,7 @@ export default function AdminDashboard() {
     { id: 'slab-2', label: 'दुसरी मुदत (21 Dec 6:00 AM - 25 Dec 6:00 AM)', until: '2026-12-25T06:00', fee: 2000 },
     { id: 'slab-3', label: 'अंतिम मुदत (Post 25 Dec - 30 Dec)', until: '2026-12-30T23:59', fee: 2200 }
   ]);
-  
+
   // WABA Config
   const [wabaConfig, setWabaConfig] = useState({
     apiUrl: '',
@@ -185,15 +198,30 @@ export default function AdminDashboard() {
 
   const [uploadFile, setUploadFile] = useState(null);
   const [uploading, setUploading] = useState(false);
-  
+
   // Edit Modal State
   const [editingRegistration, setEditingRegistration] = useState(null);
-  
+  const [focusDocRegId, setFocusDocRegId] = useState(null);
+
+  // Prebooking Edit Modal State
+  const [editingPrebooking, setEditingPrebooking] = useState(null);
+  const [editPrebookingData, setEditPrebookingData] = useState({ aadharNumber: '', devoteeName: '', mobileNumber: '', formNumber: '', expiresAt: '' });
+  const [savingPrebooking, setSavingPrebooking] = useState(false);
+
   // Registration Details Modal & Quick Filter
   const [viewingRegistration, setViewingRegistration] = useState(null);
   const [statusFilter, setStatusFilter] = useState('ALL');
   const [showExportModal, setShowExportModal] = useState(false);
   const [downloadingPdfId, setDownloadingPdfId] = useState(null);
+
+  // Change / Swap Form Number Modal State
+  const [changeFormNoModalOpen, setChangeFormNoModalOpen] = useState(false);
+  const [changeFormNoSource, setChangeFormNoSource] = useState('');
+
+  const handleOpenChangeFormNoModal = (sourceFormNo = '') => {
+    setChangeFormNoSource(sourceFormNo !== undefined && sourceFormNo !== null ? String(sourceFormNo) : '');
+    setChangeFormNoModalOpen(true);
+  };
 
   const token = localStorage.getItem('adminToken');
   const adminRole = localStorage.getItem('adminRole');
@@ -201,6 +229,7 @@ export default function AdminDashboard() {
   const handleAuthError = () => {
     localStorage.removeItem('adminToken');
     localStorage.removeItem('adminRole');
+    fetch('/api/admin/logout', { method: 'POST' }).catch(() => { });
     toast.error('Session expired or unauthorized. Please log in again.');
     navigate('/admin/login');
   };
@@ -241,7 +270,7 @@ export default function AdminDashboard() {
 
   const fetchAvailableYears = async () => {
     try {
-      const res = await fetch('/api/admin/available-years', { headers: { 'Authorization': `Bearer ${token}` }});
+      const res = await fetch('/api/admin/available-years', { headers: { 'Authorization': `Bearer ${token}` } });
       if (res.status === 401 || res.status === 400) {
         handleAuthError();
         return;
@@ -305,7 +334,7 @@ export default function AdminDashboard() {
 
   const fetchDefaulters = async () => {
     try {
-      const res = await fetch('/api/admin/defaulters', { headers: { 'Authorization': `Bearer ${token}` }});
+      const res = await fetch('/api/admin/defaulters', { headers: { 'Authorization': `Bearer ${token}` } });
       if (res.status === 401) { handleAuthError(); return; }
       const data = await res.json();
       if (data.success) setDefaulters(data.data);
@@ -510,42 +539,47 @@ export default function AdminDashboard() {
   };
 
   const fetchPayments = async (year) => {
-    const res = await fetch(`/api/admin/payments?year=${year}`, { headers: { 'Authorization': `Bearer ${token}` }});
+    const res = await fetch(`/api/admin/payments?year=${year}`, { headers: { 'Authorization': `Bearer ${token}` } });
     if (res.status === 401) { handleAuthError(); return; }
     const data = await res.json();
     if (data.success) setPayments(data.data);
   };
 
   const fetchRegistrations = async (year) => {
-    const res = await fetch(`/api/admin/registrations?year=${year}`, { headers: { 'Authorization': `Bearer ${token}` }});
+    const res = await fetch(`/api/admin/registrations?year=${year}`, { headers: { 'Authorization': `Bearer ${token}` } });
     if (res.status === 401) { handleAuthError(); return; }
     const data = await res.json();
     if (data.success) setRegistrations(data.data);
   };
 
   const fetchStats = async (year) => {
-    const res = await fetch(`/api/admin/stats?year=${year}`, { headers: { 'Authorization': `Bearer ${token}` }});
+    const res = await fetch(`/api/admin/stats?year=${year}`, { headers: { 'Authorization': `Bearer ${token}` } });
     if (res.status === 401) { handleAuthError(); return; }
     const data = await res.json();
     if (data.success) setStats(data.stats);
   };
 
   const fetchCoupons = async (year) => {
-    const res = await fetch(`/api/admin/coupons?year=${year}`, { headers: { 'Authorization': `Bearer ${token}` }});
+    const res = await fetch(`/api/admin/coupons?year=${year}`, { headers: { 'Authorization': `Bearer ${token}` } });
     if (res.status === 401) { handleAuthError(); return; }
     const data = await res.json();
     if (data.success) setCoupons(data.data);
   };
 
   const fetchPrebookings = async (year) => {
-    const res = await fetch(`/api/admin/prebookings?year=${year}`, { headers: { 'Authorization': `Bearer ${token}` }});
+    const res = await fetch(`/api/admin/prebookings?year=${year}`, { headers: { 'Authorization': `Bearer ${token}` } });
     if (res.status === 401) { handleAuthError(); return; }
     const data = await res.json();
-    if (data.success) setPrebookings(data.data);
+    if (data.success) {
+      setPrebookings(data.data);
+      if (data.globalExpiry !== undefined) {
+        setReservationExpiryDate(data.globalExpiry);
+      }
+    }
   };
 
   const fetchSettings = async () => {
-    const res = await fetch('/api/admin/settings', { headers: { 'Authorization': `Bearer ${token}` }});
+    const res = await fetch('/api/admin/settings', { headers: { 'Authorization': `Bearer ${token}` } });
     if (res.status === 401) { handleAuthError(); return; }
     const data = await res.json();
     if (data.success) {
@@ -969,14 +1003,60 @@ export default function AdminDashboard() {
       const data = await res.json();
       if (data.success) {
         toast.success('Pre-booking locked successfully!');
-        setNewPrebooking({ aadharNumber: '', formNumber: '' });
+        setNewPrebooking({ aadharNumber: '', formNumber: '', devoteeName: '', expiresAt: '' });
         fetchPrebookings(selectedYear);
       } else {
-        toast.error(data.message || 'Failed to lock number');
+        toast.error(data.message || 'Failed to lock number', { duration: 6000 });
       }
     } catch (err) {
       toast.error('Error locking number');
     }
+  };
+
+  const formatForDateTimeLocal = (val) => {
+    if (!val) return '';
+    const str = String(val).trim();
+    if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?$/.test(str)) {
+      return str.slice(0, 16);
+    }
+    const d = new Date(str);
+    if (isNaN(d.getTime())) return '';
+    const parts = new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'Asia/Kolkata',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false
+    }).formatToParts(d);
+    const get = (t) => parts.find(p => p.type === t)?.value || '00';
+    const hh = get('hour') === '24' ? '00' : get('hour');
+    return `${get('year')}-${get('month')}-${get('day')}T${hh}:${get('minute')}`;
+  };
+
+  const handleSaveReservationExpiry = async (e, overrideValue = undefined) => {
+    if (e) e.preventDefault();
+    const targetExpiry = overrideValue !== undefined ? overrideValue : reservationExpiryDate;
+    setSavingExpiry(true);
+    try {
+      const res = await fetch('/api/admin/prebookings/expiry', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+        body: JSON.stringify({ expiryDate: targetExpiry })
+      });
+      const data = await res.json();
+      if (data.success) {
+        setReservationExpiryDate(data.globalExpiry || '');
+        toast.success(targetExpiry ? 'Reservation expiry date updated successfully!' : 'Reservation expiry cleared (Permanent lock)!');
+        fetchPrebookings(selectedYear);
+      } else {
+        toast.error(data.message || 'Failed to update reservation expiry');
+      }
+    } catch (err) {
+      toast.error('Error saving reservation expiry');
+    }
+    setSavingExpiry(false);
   };
 
   const handleDeletePrebooking = async (id) => {
@@ -985,20 +1065,75 @@ export default function AdminDashboard() {
         method: 'DELETE',
         headers: { 'Authorization': `Bearer ${token}` }
       });
-      toast.success('Pre-booking deleted');
+      toast.success('Pre-booking released/deleted');
       fetchPrebookings(selectedYear);
     } catch (err) {
       toast.error('Error deleting prebooking');
     }
   };
 
+  const handleOpenEditPrebooking = (pb) => {
+    setEditingPrebooking(pb);
+    setEditPrebookingData({
+      aadharNumber: pb.aadharNumber || '',
+      devoteeName: pb.devoteeName || '',
+      mobileNumber: pb.mobileNumber || '',
+      formNumber: pb.formNumber || '',
+      expiresAt: formatForDateTimeLocal(pb.expiresAt)
+    });
+  };
+
+  const handleUpdatePrebooking = async (e) => {
+    e.preventDefault();
+    if (!editingPrebooking) return;
+
+    const cleanAadhar = String(editPrebookingData.aadharNumber).trim();
+    if (!cleanAadhar) {
+      return toast.error('Aadhaar number cannot be empty');
+    }
+
+    setSavingPrebooking(true);
+    try {
+      const res = await fetch(`/api/admin/prebookings/${editingPrebooking.id}`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify({
+          aadharNumber: cleanAadhar,
+          devoteeName: editPrebookingData.devoteeName,
+          mobileNumber: editPrebookingData.mobileNumber,
+          formNumber: editPrebookingData.formNumber,
+          expiresAt: editPrebookingData.expiresAt || null
+        })
+      });
+
+      const data = await res.json();
+      if (data.success) {
+        toast.success(`Form #${editPrebookingData.formNumber || editingPrebooking.formNumber} updated successfully!`);
+        setEditingPrebooking(null);
+        fetchPrebookings(selectedYear);
+      } else {
+        toast.error(data.message || 'Failed to update prebooking', { duration: 6000 });
+      }
+    } catch (err) {
+      toast.error('Error updating prebooking');
+    } finally {
+      setSavingPrebooking(false);
+    }
+  };
+
   const handleDownloadCsv = () => {
     if (prebookings.length === 0) return toast.error('No pre-bookings to download.');
     const csv = Papa.unparse(prebookings.map(pb => ({
-      AadhaarNumber: pb.aadharNumber,
       FormNumber: pb.formNumber,
+      DevoteeName: pb.devoteeName || '',
+      MobileNumber: pb.mobileNumber || '',
+      AadhaarNumber: pb.aadharNumber,
       Year: pb.year,
-      IsClaimed: pb.isClaimed ? 'Yes' : 'No'
+      Status: pb.isClaimed ? 'Claimed' : (pb.isExpired ? 'Expired' : 'Active'),
+      ExpiresAt: pb.expiresAt || reservationExpiryDate || ''
     })));
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
@@ -1010,6 +1145,108 @@ export default function AdminDashboard() {
     document.body.removeChild(link);
   };
 
+  const handleDownloadNonRegisteredCsv = () => {
+    if (prebookings.length === 0) return toast.error('No pre-bookings available.');
+    const list = prebookings.filter(pb => !pb.isClaimed && pb.devoteeName && !pb.devoteeName.startsWith('Reserved Slot #'));
+    if (list.length === 0) return toast.error('No non-registered devotees found.');
+
+    const rows = [];
+    const seen = new Set();
+    for (const pb of list) {
+      const name = pb.devoteeName.trim();
+      let rawMobile = String(pb.mobileNumber || '').replace(/\D/g, '');
+      if (rawMobile.startsWith('91') && rawMobile.length === 12) rawMobile = rawMobile.slice(2);
+      const mobile = rawMobile.length === 10 ? `91${rawMobile}` : (rawMobile ? `91${rawMobile}` : '');
+      if (name && mobile && !seen.has(mobile)) {
+        seen.add(mobile);
+        rows.push({
+          'name': name,
+          'mobile(with 91)': mobile
+        });
+      }
+    }
+
+    if (rows.length === 0) return toast.error('No non-registered devotees with valid mobile numbers found.');
+
+    const csv = Papa.unparse(rows);
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.setAttribute('download', `non_registered_devotees_${selectedYear}_${Date.now()}.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    toast.success(`Downloaded ${rows.length} non-registered devotees CSV!`);
+  };
+
+  const handleDownloadRegisteredCsv = async () => {
+    let list = registrations;
+    if (!list || list.length === 0) {
+      try {
+        const res = await fetch(`/api/admin/registrations?year=${selectedYear}`, {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const data = await res.json();
+        if (data.success && Array.isArray(data.data)) {
+          list = data.data;
+          setRegistrations(list);
+        }
+      } catch (err) {
+        console.error('Error fetching registrations:', err);
+      }
+    }
+
+    const rows = [];
+    const seen = new Set();
+
+    if (Array.isArray(list)) {
+      for (const r of list) {
+        const name = (r.fullName || '').trim();
+        let rawMobile = String(r.mobileNumber || '').replace(/\D/g, '');
+        if (rawMobile.startsWith('91') && rawMobile.length === 12) rawMobile = rawMobile.slice(2);
+        const mobile = rawMobile.length === 10 ? `91${rawMobile}` : (rawMobile ? `91${rawMobile}` : '');
+        if (name && mobile && !seen.has(mobile)) {
+          seen.add(mobile);
+          rows.push({
+            'name': name,
+            'mobile(with 91)': mobile
+          });
+        }
+      }
+    }
+
+    // Also include claimed prebookings if any are not yet in registrations state
+    for (const pb of prebookings) {
+      if (pb.isClaimed && pb.devoteeName) {
+        const name = pb.devoteeName.trim();
+        let rawMobile = String(pb.mobileNumber || '').replace(/\D/g, '');
+        if (rawMobile.startsWith('91') && rawMobile.length === 12) rawMobile = rawMobile.slice(2);
+        const mobile = rawMobile.length === 10 ? `91${rawMobile}` : (rawMobile ? `91${rawMobile}` : '');
+        if (name && mobile && !seen.has(mobile)) {
+          seen.add(mobile);
+          rows.push({
+            'name': name,
+            'mobile(with 91)': mobile
+          });
+        }
+      }
+    }
+
+    if (rows.length === 0) return toast.error('No registered devotees with valid mobile numbers found.');
+
+    const csv = Papa.unparse(rows);
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.setAttribute('download', `registered_devotees_${selectedYear}_${Date.now()}.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    toast.success(`Downloaded ${rows.length} registered devotees CSV!`);
+  };
+
   const handleUploadCsv = (e) => {
     const file = e.target.files[0];
     if (!file) return;
@@ -1019,8 +1256,11 @@ export default function AdminDashboard() {
       skipEmptyLines: true,
       complete: async (results) => {
         const records = results.data.map(row => ({
-          aadharNumber: row.AadhaarNumber || row.aadharNumber || row['Aadhaar Number'] || row.MobileNumber || row.mobileNumber, // Fallback for old templates
-          formNumber: row.FormNumber || row.formNumber || row['Form Number']
+          aadharNumber: row.AadhaarNumber || row.aadharNumber || row['Aadhaar Number'] || row.MobileNumber || row.mobileNumber,
+          formNumber: row.FormNumber || row.formNumber || row['Form Number'],
+          devoteeName: row.DevoteeName || row.devoteeName || row.Name || row.name || row['Devotee Name'] || '',
+          mobileNumber: row.MobileNumber || row.mobileNumber || row.Mobile || row.mobile || '',
+          expiresAt: row.ExpiresAt || row.expiresAt || null
         })).filter(r => r.aadharNumber && r.formNumber);
 
         if (records.length === 0) {
@@ -1030,18 +1270,41 @@ export default function AdminDashboard() {
         try {
           const res = await fetch('/api/admin/prebookings/bulk', {
             method: 'POST',
-            headers: { 
+            headers: {
               'Content-Type': 'application/json',
-              'Authorization': `Bearer ${token}` 
+              'Authorization': `Bearer ${token}`
             },
-            body: JSON.stringify({ records })
+            body: JSON.stringify({ records, year: selectedYear })
           });
           const data = await res.json();
           if (data.success) {
-            toast.success(`Successfully imported ${records.length} pre-bookings!`);
+            toast.success(data.message || `Successfully imported ${data.count || records.length} pre-bookings!`);
             fetchPrebookings(selectedYear);
+          } else if (data.hasDuplicates) {
+            const conflictPreview = (data.conflicts || []).slice(0, 4).map(c => `• फॉर्म #${c.formNumber}: ${c.reason}`).join('\n');
+            const confirmMsg = `${data.message}\n\nतपशील (Preview):\n${conflictPreview}\n\nएकूण ${data.totalConflicts} डुप्लिकेट वगळून उरलेले ${data.validCount} नवीन रेकॉर्ड्स इम्पोर्ट करायचे का?\n(Skip duplicates and import ${data.validCount} valid records?)`;
+
+            if (data.validCount > 0 && window.confirm(confirmMsg)) {
+              const retryRes = await fetch('/api/admin/prebookings/bulk', {
+                method: 'POST',
+                headers: {
+                  'Content-Type': 'application/json',
+                  'Authorization': `Bearer ${token}`
+                },
+                body: JSON.stringify({ records, year: selectedYear, skipDuplicates: true })
+              });
+              const retryData = await retryRes.json();
+              if (retryData.success) {
+                toast.success(retryData.message || `Imported ${retryData.count} pre-bookings!`);
+                fetchPrebookings(selectedYear);
+              } else {
+                toast.error(retryData.message || 'Failed to import CSV');
+              }
+            } else {
+              toast.error('इम्पोर्ट रद्द केले. डुप्लिकेट क्रमांक दुरुस्त करून फाईल पुन्हा अपलोड करा.', { duration: 6000 });
+            }
           } else {
-            toast.error(data.message || 'Failed to import CSV');
+            toast.error(data.message || 'Failed to import CSV', { duration: 6000 });
           }
         } catch (err) {
           console.error(err);
@@ -1052,7 +1315,7 @@ export default function AdminDashboard() {
         toast.error('Error parsing CSV: ' + error.message);
       }
     });
-    
+
     // Reset input
     e.target.value = null;
   };
@@ -1070,7 +1333,7 @@ export default function AdminDashboard() {
 
   const handleUpdateRazorpayKeys = async (e) => {
     e.preventDefault();
-    
+
     // Helper to update individual settings
     const update = async (key, value) => {
       await fetch('/api/admin/settings', {
@@ -1229,7 +1492,7 @@ export default function AdminDashboard() {
     setUploading(true);
     const formData = new FormData();
     formData.append('file', uploadFile);
-    
+
     try {
       const res = await fetch('/api/admin/upload-background', {
         method: 'POST',
@@ -1243,30 +1506,71 @@ export default function AdminDashboard() {
       } else {
         toast.error('Upload failed: ' + data.message);
       }
-    } catch(err) {
+    } catch (err) {
       toast.error('Error uploading file');
     }
     setUploading(false);
     setUploadFile(null);
   };
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
     localStorage.removeItem('adminToken');
+    localStorage.removeItem('adminRole');
+    try { await fetch('/api/admin/logout', { method: 'POST' }); } catch { }
     window.location.href = '/admin/login';
   };
 
-  const handlePrintSelected = async () => {
+  const handlePrintSelected = () => {
     if (selectedRegistrations.length === 0) return toast.error('Select at least one registration to print.');
+    setPrintConfirmOpen(true);
+  };
+
+  const executeBatchPrint = async (markAsPrinted) => {
+    if (selectedRegistrations.length === 0) return;
+    setPrintConfirmOpen(false);
     setPrintingIDs(true);
     try {
       const res = await fetch('/api/admin/print-ids', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
-        body: JSON.stringify({ registrationIds: selectedRegistrations })
+        body: JSON.stringify({
+          registrationIds: selectedRegistrations,
+          markAsPrinted: Boolean(markAsPrinted)
+        })
       });
       const data = await res.json();
       if (data.success) {
-        window.open(`${data.url}`, '_blank');
+        // Trigger reliable PDF download & open
+        const downloadUrl = data.url;
+        const filename = downloadUrl.split('/').pop() || 'Batch_ID_Cards.pdf';
+        const link = document.createElement('a');
+        link.href = downloadUrl;
+        link.download = filename;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+
+        if (markAsPrinted && Array.isArray(data.printedIds) && data.printedIds.length > 0) {
+          const printedSet = new Set(data.printedIds);
+          setRegistrations((prev) =>
+            prev.map((r) =>
+              printedSet.has(r.id)
+                ? {
+                    ...r,
+                    idCardPrinted: true,
+                    idCardPrintedAt: data.printedAt || new Date().toISOString(),
+                    idCardPrintedBy: data.printedBy || 'Admin'
+                  }
+                : r
+            )
+          );
+          setSelectedRegistrations([]);
+          toast.success(`${data.printedIds.length} ओळखपत्र Printed म्हणून नोंदवले व PDF डाउनलोड सुरू झाले!`);
+        } else {
+          toast.success('PDF डाउनलोड सुरू झाले (Print status बदललेला नाही).');
+        }
       } else {
         toast.error('Failed to generate IDs: ' + data.message);
       }
@@ -1276,11 +1580,20 @@ export default function AdminDashboard() {
     setPrintingIDs(false);
   };
 
-  const approvedRegistrations = registrations.filter(r => r.status === 'Approved');
+  const approvedRegistrations = useMemo(
+    () => registrations.filter((r) => r.status === 'Approved'),
+    [registrations]
+  );
+
+  const displayedIdCardRegistrations = useMemo(() => {
+    if (idCardPrintFilter === 'PRINTED') return approvedRegistrations.filter((r) => Boolean(r.idCardPrinted));
+    if (idCardPrintFilter === 'NOT_PRINTED') return approvedRegistrations.filter((r) => !r.idCardPrinted);
+    return approvedRegistrations;
+  }, [approvedRegistrations, idCardPrintFilter]);
 
   const handleSelectAll = (e) => {
     if (e.target.checked) {
-      setSelectedRegistrations(approvedRegistrations.map(r => r.id));
+      setSelectedRegistrations(displayedIdCardRegistrations.map(r => r.id));
     } else {
       setSelectedRegistrations([]);
     }
@@ -1299,12 +1612,26 @@ export default function AdminDashboard() {
     return registrations.filter(r => r.status === statusFilter);
   }, [registrations, statusFilter]);
 
+  const regMap = useMemo(() => new Map(registrations.map(r => [r.id, r])), [registrations]);
+
+  const displayedPayments = useMemo(() => {
+    if (transactionFilter === 'ALL') return payments;
+    if (transactionFilter === 'created' || transactionFilter === 'pending') {
+      return payments.filter(p => p.status === 'created');
+    }
+    return payments.filter(p => p.status === transactionFilter);
+  }, [payments, transactionFilter]);
+
   const registrationsColumns = [
     {
       key: 'formNumber',
       title: 'Form ID',
       searchable: true,
-      render: (row) => <span className="font-semibold text-slate-700">#{row.formNumber !== undefined && row.formNumber !== null ? row.formNumber : 'N/A'}</span>
+      render: (row) => (
+        row.formNumber !== undefined && row.formNumber !== null
+          ? <span className="font-semibold text-slate-700">#{row.formNumber}</span>
+          : <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200" title="पेमेंट पूर्ण झाल्यावर क्रमांक मिळेल">Unpaid (No ID)</span>
+      )
     },
     {
       key: 'fullName',
@@ -1313,9 +1640,9 @@ export default function AdminDashboard() {
       render: (row) => (
         <div className="flex items-center gap-3">
           {row.photoUrl ? (
-            <img 
-              src={row.photoUrl} 
-              alt={row.fullName} 
+            <img
+              src={row.photoUrl}
+              alt={row.fullName}
               className="w-9 h-9 rounded-full object-cover border border-slate-200 shrink-0 bg-slate-100"
               onError={(e) => { e.target.style.display = 'none'; }}
             />
@@ -1339,10 +1666,9 @@ export default function AdminDashboard() {
       title: 'Status',
       searchable: true,
       render: (row) => (
-        <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold border ${
-          row.status === 'Approved' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' :
-          row.status === 'Rejected' ? 'bg-rose-50 text-rose-700 border-rose-200' : 'bg-amber-50 text-amber-700 border-amber-200'
-        }`}>
+        <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold border ${row.status === 'Approved' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' :
+            row.status === 'Rejected' ? 'bg-rose-50 text-rose-700 border-rose-200' : 'bg-amber-50 text-amber-700 border-amber-200'
+          }`}>
           {row.status === 'Approved' && <CheckCircle2 className="w-3 h-3 mr-1" />}
           {row.status === 'Rejected' && <XCircle className="w-3 h-3 mr-1" />}
           {row.status}
@@ -1353,11 +1679,45 @@ export default function AdminDashboard() {
       key: 'paymentStatus',
       title: 'Payment',
       searchable: true,
-      render: (row) => (
-        <span className={`text-xs font-medium ${row.paymentStatus === 'Completed' ? 'text-emerald-600' : 'text-slate-500'}`}>
-          {row.paymentStatus}
-        </span>
-      )
+      render: (row) => {
+        const isFree = row.formNumber === 0 || (row.formNumber >= 1801 && row.formNumber <= 2100) || row.paymentStatus === 'Free';
+        if (isFree) {
+          return (
+            <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-purple-100 text-purple-800 border border-purple-200 inline-flex items-center gap-1">
+              <Sparkles size={12} className="text-purple-600" />
+              विनामूल्य {row.formNumber === 0 ? '(ॐ)' : '(Free)'}
+            </span>
+          );
+        }
+        return (
+          <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${row.paymentStatus === 'Completed' || row.paymentStatus === 'Paid' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-amber-50 text-amber-700 border border-amber-200'}`}>
+            {row.paymentStatus === 'Completed' || row.paymentStatus === 'Paid' ? 'Paid (पूर्ण)' : (row.paymentStatus || 'Pending')}
+          </span>
+        );
+      }
+    },
+    {
+      key: 'idCardPrinted',
+      title: 'ID Print',
+      render: (row) =>
+        row.idCardPrinted ? (
+          <div className="inline-flex flex-col">
+            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 w-fit">
+              <CheckCircle2 size={12} className="text-emerald-600" />
+              Printed
+            </span>
+            {row.idCardPrintedAt && (
+              <span className="text-[10px] text-slate-400 mt-0.5">
+                {new Date(row.idCardPrintedAt).toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })}
+              </span>
+            )}
+          </div>
+        ) : (
+          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 border border-slate-200">
+            <Clock size={12} className="text-slate-400" />
+            Not Printed
+          </span>
+        )
     },
     {
       key: 'actions',
@@ -1365,22 +1725,47 @@ export default function AdminDashboard() {
       sortable: false,
       render: (row) => (
         <div className="text-right space-x-2 whitespace-nowrap">
-          <Button 
-            size="sm" 
-            variant="outline" 
-            className="text-slate-700 border-slate-200 hover:bg-slate-100 h-8 rounded-lg" 
+          <Button
+            size="sm"
+            variant="outline"
+            className="text-slate-700 border-slate-200 hover:bg-slate-100 h-8 rounded-lg"
             onClick={() => setViewingRegistration(row)}
           >
             <Eye size={14} className="mr-1" /> View
           </Button>
-          <Button 
-            size="sm" 
-            variant="outline" 
-            className="text-blue-600 border-blue-200 hover:bg-blue-50 hover:border-blue-300 h-8 rounded-lg" 
+          <Button
+            size="sm"
+            variant="outline"
+            className="text-blue-600 border-blue-200 hover:bg-blue-50 hover:border-blue-300 h-8 rounded-lg"
             onClick={() => setEditingRegistration(row)}
           >
             <Edit size={14} className="mr-1" /> Edit
           </Button>
+          {Number(row.formNumber) !== 0 && (
+            <Button
+              size="sm"
+              variant="outline"
+              className="text-amber-700 border-amber-200 hover:bg-amber-50 hover:border-amber-300 h-8 rounded-lg"
+              onClick={() => handleOpenChangeFormNoModal(row.formNumber)}
+              title="Change or Swap Devotee ID / Form Number"
+            >
+              <ArrowLeftRight size={14} className="mr-1" /> Change ID
+            </Button>
+          )}
+          {Number(row.formNumber) !== 0 && row.fullName !== 'Volunteer Reserved' && (
+            <Button
+              size="sm"
+              variant="outline"
+              className="text-rose-700 border-rose-200 hover:bg-rose-50 hover:border-rose-300 h-8 rounded-lg"
+              onClick={() => {
+                setFocusDocRegId(row.id);
+                navigate('/admin/dashboard/documents');
+              }}
+              title="Inspect documents & request Aadhaar/Photo re-upload via Marathi WhatsApp"
+            >
+              <FileText size={14} className="mr-1" /> Docs / Re-upload
+            </Button>
+          )}
           {row.status !== 'Approved' && row.fullName !== 'Volunteer Reserved' && (
             <Button size="sm" variant="outline" className="text-emerald-600 border-emerald-200 hover:bg-emerald-50 hover:border-emerald-300 h-8 rounded-lg" onClick={() => updateStatus(row.id, 'Approved')}>Approve</Button>
           )}
@@ -1388,10 +1773,10 @@ export default function AdminDashboard() {
             <Button size="sm" variant="outline" className="text-rose-600 border-rose-200 hover:bg-rose-50 hover:border-rose-300 h-8 rounded-lg" onClick={() => updateStatus(row.id, 'Rejected')}>Reject</Button>
           )}
           {row.status === 'Approved' && row.paymentStatus !== 'Completed' && row.mobileNumber && (
-            <Button 
-              size="sm" 
-              variant="outline" 
-              className="text-indigo-600 border-indigo-200 hover:bg-indigo-50 hover:border-indigo-300 h-8 rounded-lg ml-2" 
+            <Button
+              size="sm"
+              variant="outline"
+              className="text-indigo-600 border-indigo-200 hover:bg-indigo-50 hover:border-indigo-300 h-8 rounded-lg ml-2"
               onClick={() => handleResendPaymentLink(row.id)}
             >
               <Send size={14} className="mr-1" /> Resend Link
@@ -1402,24 +1787,29 @@ export default function AdminDashboard() {
               Collect Cash
             </Button>
           )}
-          {row.otherUrl && (
-             <a href={`${row.otherUrl}`} target="_blank" rel="noreferrer" className="inline-flex items-center justify-center h-8 px-3 rounded-lg bg-indigo-50 text-indigo-700 hover:bg-indigo-100 transition-colors text-xs font-medium ml-2 border border-indigo-100">
-               <ExternalLink size={14} className="mr-1.5" /> ID Card
-             </a>
+          {(row.paymentStatus === 'Completed' || row.otherUrl) && (
+            <a
+              href={row.formNumber ? `/uploads/ID_Card_${row.formNumber}.pdf` : row.otherUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center justify-center h-8 px-3 rounded-lg bg-indigo-50 text-indigo-700 hover:bg-indigo-100 transition-colors text-xs font-medium ml-2 border border-indigo-100"
+            >
+              <ExternalLink size={14} className="mr-1.5" /> ID Card
+            </a>
           )}
-          <Button 
-            size="sm" 
-            variant="outline" 
-            className="text-amber-700 border-amber-200 hover:bg-amber-50 h-8 rounded-lg ml-2 cursor-pointer" 
+          <Button
+            size="sm"
+            variant="outline"
+            className="text-amber-700 border-amber-200 hover:bg-amber-50 h-8 rounded-lg ml-2 cursor-pointer"
             onClick={() => navigate('/admin/studio')}
             title="ओळखपत्र स्टुडिओमध्ये उघडा"
           >
             <Sparkles size={13} className="mr-1 text-amber-500" /> Studio ID
           </Button>
-          <Button 
-            size="sm" 
-            variant="outline" 
-            className="text-blue-600 border-blue-200 hover:bg-blue-50 hover:border-blue-300 h-8 rounded-lg ml-2" 
+          <Button
+            size="sm"
+            variant="outline"
+            className="text-blue-600 border-blue-200 hover:bg-blue-50 hover:border-blue-300 h-8 rounded-lg ml-2"
             onClick={() => handleDownloadFormPdf(row.id)}
           >
             Form PDF
@@ -1432,12 +1822,12 @@ export default function AdminDashboard() {
   const idCardsColumns = [
     {
       key: 'select',
-      title: <input type="checkbox" checked={selectedRegistrations.length > 0 && selectedRegistrations.length === approvedRegistrations.length} onChange={handleSelectAll} className="w-4 h-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-600 cursor-pointer" />,
+      title: <input type="checkbox" checked={displayedIdCardRegistrations.length > 0 && displayedIdCardRegistrations.every(r => selectedRegistrations.includes(r.id))} onChange={handleSelectAll} className="w-4 h-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-600 cursor-pointer" />,
       sortable: false,
       render: (row) => (
-        <input 
-          type="checkbox" 
-          checked={selectedRegistrations.includes(row.id)} 
+        <input
+          type="checkbox"
+          checked={selectedRegistrations.includes(row.id)}
           onChange={() => handleSelectOne(row.id)}
           className="w-4 h-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-600 cursor-pointer"
         />
@@ -1447,7 +1837,11 @@ export default function AdminDashboard() {
       key: 'formNumber',
       title: 'Form ID',
       searchable: true,
-      render: (row) => <span className="font-semibold text-slate-700">#{row.formNumber !== undefined && row.formNumber !== null ? row.formNumber : 'N/A'}</span>
+      render: (row) => (
+        row.formNumber !== undefined && row.formNumber !== null
+          ? <span className="font-semibold text-slate-700">#{row.formNumber}</span>
+          : <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200" title="पेमेंट पूर्ण झाल्यावर क्रमांक मिळेल">Unpaid (No ID)</span>
+      )
     },
     {
       key: 'fullName',
@@ -1464,34 +1858,202 @@ export default function AdminDashboard() {
       key: 'bloodGroup',
       title: 'Blood Group',
       render: (row) => <span className="font-medium text-rose-600">{row.bloodGroup}</span>
+    },
+    {
+      key: 'paymentStatus',
+      title: 'Payment Status',
+      searchable: true,
+      render: (row) => {
+        const isFree = row.formNumber === 0 || (row.formNumber >= 1801 && row.formNumber <= 2100) || row.paymentStatus === 'Free';
+        if (isFree) {
+          return (
+            <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-purple-100 text-purple-800 border border-purple-200 inline-flex items-center gap-1">
+              <Sparkles size={12} className="text-purple-600" />
+              Free {row.formNumber === 0 ? '(ॐ)' : ''}
+            </span>
+          );
+        }
+        return (
+          <span className={`inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-0.5 rounded-full border ${row.paymentStatus === 'Completed' || row.paymentStatus === 'Paid' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-amber-50 text-amber-700 border-amber-200'}`}>
+            {row.paymentStatus === 'Completed' || row.paymentStatus === 'Paid' ? 'Paid' : (row.paymentStatus || 'Pending')}
+          </span>
+        );
+      }
+    },
+    {
+      key: 'idCardPrinted',
+      title: 'Print Status',
+      render: (row) =>
+        row.idCardPrinted ? (
+          <div className="inline-flex flex-col">
+            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 w-fit">
+              <CheckCircle2 size={12} className="text-emerald-600" />
+              Printed
+            </span>
+            {row.idCardPrintedAt && (
+              <span className="text-[10px] text-slate-400 mt-0.5">
+                {new Date(row.idCardPrintedAt).toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })}
+                {row.idCardPrintedBy ? ` • ${row.idCardPrintedBy}` : ''}
+              </span>
+            )}
+          </div>
+        ) : (
+          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200">
+            <Clock size={12} className="text-amber-600" />
+            Not Printed
+          </span>
+        )
     }
   ];
 
   const prebookingsColumns = [
-    { key: 'aadharNumber', title: 'Aadhaar Number', searchable: true },
-    { 
-      key: 'formNumber', 
+    {
+      key: 'formNumber',
       title: 'Locked Form No',
-      render: (row) => <span className="font-bold text-indigo-600">#{row.formNumber}</span>
-    },
-    { key: 'year', title: 'Year' },
-    { 
-      key: 'isClaimed', 
-      title: 'Status',
       render: (row) => (
-        <span className={`inline-flex px-2.5 py-1 rounded-full text-xs font-semibold ${row.isClaimed ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-600'}`}>
-          {row.isClaimed ? 'Claimed' : 'Pending'}
+        <span className="font-mono font-bold text-indigo-700 bg-indigo-50 border border-indigo-100 px-2.5 py-1 rounded-md text-xs">
+          #{row.formNumber}
         </span>
       )
+    },
+    {
+      key: 'devoteeName',
+      title: 'Devotee / Holder',
+      searchable: true,
+      render: (row) => (
+        <span className="font-semibold text-slate-800">
+          {row.devoteeName || '—'}
+        </span>
+      )
+    },
+    {
+      key: 'mobileNumber',
+      title: 'Mobile No',
+      searchable: true,
+      render: (row) => (
+        <span className="font-mono text-xs font-semibold text-slate-700">
+          {row.mobileNumber ? (
+            <a href={`tel:${row.mobileNumber}`} className="hover:text-indigo-600 hover:underline">
+              {row.mobileNumber}
+            </a>
+          ) : '—'}
+        </span>
+      )
+    },
+    {
+      key: 'aadharNumber',
+      title: 'Aadhaar Card No',
+      searchable: true,
+      render: (row) => {
+        const isDummy = String(row.aadharNumber).startsWith('PENDING_');
+        if (isDummy) {
+          return (
+            <div className="flex items-center gap-1.5">
+              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200">
+                <AlertCircle size={13} className="text-amber-600" />
+                {row.aadharNumber} (Dummy/Pending)
+              </span>
+              <button
+                type="button"
+                onClick={() => handleOpenEditPrebooking(row)}
+                className="text-xs text-indigo-600 hover:text-indigo-800 underline font-semibold cursor-pointer ml-1"
+                title="Update Real Aadhaar Card"
+              >
+                + आधार टाका
+              </button>
+            </div>
+          );
+        }
+        return (
+          <span className="font-mono text-xs font-bold text-slate-800 bg-slate-50 px-2.5 py-1 rounded-md border border-slate-200">
+            {row.aadharNumber}
+          </span>
+        );
+      }
+    },
+    { key: 'year', title: 'Year' },
+    {
+      key: 'status',
+      title: 'Reservation Status',
+      render: (row) => {
+        if (row.isClaimed) {
+          return (
+            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 border border-emerald-200">
+              <CheckCircle2 size={12} /> Claimed / नोंदणी पूर्ण
+            </span>
+          );
+        }
+        if (row.isExpired) {
+          return (
+            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 border border-slate-200" title="मुदत संपल्यामुळे हा नंबर रेग्युलर नोंदणीसाठी खुला झाला आहे">
+              <Clock size={12} className="text-slate-400" /> Expired / Released
+            </span>
+          );
+        }
+        return (
+          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800 border border-amber-200" title="हा नंबर आधारधारकासाठी राखीव व सुरक्षित आहे">
+            <Lock size={12} className="text-amber-600" /> Active Lock / राखीव
+          </span>
+        );
+      }
+    },
+    {
+      key: 'expiresAt',
+      title: 'Valid Until',
+      render: (row) => {
+        const isCustom = Boolean(row.expiresAt);
+        const exp = row.expiresAt || reservationExpiryDate;
+        if (!exp) {
+          return (
+            <button
+              type="button"
+              onClick={() => handleOpenEditPrebooking(row)}
+              className="group inline-flex items-center gap-1 text-xs text-slate-400 hover:text-indigo-600 italic cursor-pointer transition-colors"
+              title="वैधता बदलण्यासाठी क्लिक करा (Click to edit Valid Until)"
+            >
+              <span>No expiry (कायमस्वरूपी)</span>
+              <Edit size={11} className="opacity-0 group-hover:opacity-100 transition-opacity" />
+            </button>
+          );
+        }
+        const d = new Date(exp);
+        return (
+          <button
+            type="button"
+            onClick={() => handleOpenEditPrebooking(row)}
+            className={`group inline-flex items-center gap-1 text-xs font-mono cursor-pointer transition-colors ${new Date() > d ? 'text-slate-400 line-through hover:text-indigo-600' : (isCustom ? 'text-indigo-700 font-bold hover:text-indigo-900' : 'text-slate-700 font-medium hover:text-indigo-600')}`}
+            title={isCustom ? 'Custom expiry — क्लिक करून बदला' : 'Global expiry — वैयक्तिक मुदत देण्यासाठी क्लिक करा'}
+          >
+            <span>{d.toLocaleString('en-IN', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Kolkata' })}</span>
+            {isCustom && <span className="text-[10px] font-sans px-1 py-0.5 rounded bg-indigo-50 text-indigo-700 no-underline">Custom</span>}
+            <Edit size={11} className="opacity-0 group-hover:opacity-100 transition-opacity shrink-0" />
+          </button>
+        );
+      }
     },
     {
       key: 'actions',
       title: 'Action',
       sortable: false,
       render: (row) => (
-        <div className="text-right">
-          <Button size="icon" variant="ghost" className="text-rose-500 hover:text-rose-700 hover:bg-rose-50" onClick={() => handleDeletePrebooking(row.id)}>
-            <Trash2 size={18} />
+        <div className="flex items-center justify-end gap-1">
+          <Button
+            size="icon"
+            variant="ghost"
+            className="text-indigo-600 hover:text-indigo-800 hover:bg-indigo-50 h-8 w-8 cursor-pointer rounded-lg"
+            onClick={() => handleOpenEditPrebooking(row)}
+            title="Edit Aadhaar / Details (आधार बदला)"
+          >
+            <Edit size={15} />
+          </Button>
+          <Button
+            size="icon"
+            variant="ghost"
+            className="text-rose-500 hover:text-rose-700 hover:bg-rose-50 h-8 w-8 cursor-pointer rounded-lg"
+            onClick={() => handleDeletePrebooking(row.id)}
+            title="Release / Delete number"
+          >
+            <Trash2 size={15} />
           </Button>
         </div>
       )
@@ -1500,14 +2062,46 @@ export default function AdminDashboard() {
 
   const transactionsColumns = [
     {
+      key: 'formNumber',
+      title: 'Form No',
+      searchable: true,
+      render: (row) => (
+        <span className="font-mono text-xs font-bold text-red-700 bg-red-50 border border-red-200 px-2.5 py-1 rounded-lg inline-block">
+          #{row.formNumber || row.registrationId}
+        </span>
+      )
+    },
+    {
+      key: 'devoteeName',
+      title: 'Devotee Name',
+      searchable: true,
+      render: (row) => (
+        <div>
+          <span className="font-bold text-slate-800 text-sm block">
+            {row.devoteeName || '—'}
+          </span>
+          {row.marathiName && (
+            <span className="text-xs text-slate-500 font-medium block">
+              ({row.marathiName})
+            </span>
+          )}
+          {row.mobileNumber && (
+            <span className="text-[11px] text-slate-400 font-mono block">
+              📞 {row.mobileNumber}
+            </span>
+          )}
+        </div>
+      )
+    },
+    {
       key: 'txnId',
       title: 'Txn ID / Mode',
       searchable: true,
       render: (row) => (
         <div>
           <span className="font-mono text-xs text-slate-800 font-bold block">
-            {row.paymentMode === 'Cash' 
-              ? 'Cash' 
+            {row.paymentMode === 'Cash'
+              ? 'Cash'
               : row.paymentMode === 'Coupon'
                 ? `Coupon (${row.couponCode || 'FREE'})`
                 : (row.razorpayPaymentId || row.razorpayOrderId || 'Pending')}
@@ -1519,25 +2113,10 @@ export default function AdminDashboard() {
       )
     },
     {
-      key: 'registrationId',
-      title: 'Reg ID / Collector',
-      searchable: true,
-      render: (row) => (
-        <div>
-          <span className="text-indigo-600 font-bold">#{row.registrationId}</span>
-          {row.collectorName && (
-            <span className="text-[11px] text-emerald-700 block font-medium">
-              Collected by: {row.collectorName}
-            </span>
-          )}
-        </div>
-      )
-    },
-    {
       key: 'amount',
       title: 'Amount',
       render: (row) => (
-        <span className="font-bold text-slate-900">
+        <span className="font-bold text-slate-900 text-sm">
           ₹{row.amount}
         </span>
       )
@@ -1547,10 +2126,9 @@ export default function AdminDashboard() {
       title: 'Status',
       searchable: true,
       render: (row) => (
-        <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold ${
-          row.status === 'paid' ? 'bg-emerald-100 text-emerald-700' :
-          row.status === 'failed' ? 'bg-rose-100 text-rose-700' : 'bg-amber-100 text-amber-700'
-        }`}>
+        <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold ${row.status === 'paid' ? 'bg-emerald-100 text-emerald-700' :
+            row.status === 'failed' ? 'bg-rose-100 text-rose-700' : 'bg-amber-100 text-amber-700'
+          }`}>
           {row.status.toUpperCase()}
         </span>
       )
@@ -1559,6 +2137,24 @@ export default function AdminDashboard() {
       key: 'createdAt',
       title: 'Date',
       render: (row) => <span className="text-slate-500 text-xs">{new Date(row.createdAt).toLocaleString()}</span>
+    },
+    {
+      key: 'collectorName',
+      title: 'Collector',
+      render: (row) => (
+        <div>
+          {row.collectorName ? (
+            <span className="text-xs text-emerald-700 font-medium block">
+              {row.collectorName}
+            </span>
+          ) : (
+            <span className="text-xs text-slate-400">Online</span>
+          )}
+          <span className="text-[10px] text-indigo-500 font-mono block">
+            Reg #{row.registrationId}
+          </span>
+        </div>
+      )
     }
   ];
 
@@ -1611,7 +2207,7 @@ export default function AdminDashboard() {
     let list = attendanceData.registrations || [];
     if (attendanceSearch) {
       const q = attendanceSearch.toLowerCase();
-      list = list.filter(r => 
+      list = list.filter(r =>
         (r.fullName && r.fullName.toLowerCase().includes(q)) ||
         (r.formNumber && String(r.formNumber).includes(q)) ||
         (r.mobileNumber && r.mobileNumber.includes(q)) ||
@@ -1679,9 +2275,10 @@ export default function AdminDashboard() {
   let navigation = [
     { name: 'Overview', id: 'overview', icon: LayoutDashboard },
     { name: 'Registrations', id: 'registrations', icon: Users },
+    { name: 'Documents', id: 'documents', icon: FileText },
     { name: 'Kit Delivery', id: 'kit-delivery', icon: PackageCheck },
     { name: 'Attendance', id: 'attendance', icon: Calendar },
-    { name: 'Transactions', id: 'transactions', icon: Ticket }, 
+    { name: 'Transactions', id: 'transactions', icon: Ticket },
     { name: 'ID Cards', id: 'idcards', icon: Badge },
     { name: 'ID Card Studio', id: 'idcard-studio', icon: Sparkles },
     { name: 'Pre-Bookings', id: 'prebookings', icon: Lock },
@@ -1704,7 +2301,7 @@ export default function AdminDashboard() {
 
   return (
     <div className="min-h-screen md:h-screen md:overflow-hidden bg-slate-50 flex flex-col md:flex-row font-sans">
-      
+
       {/* Sidebar */}
       <aside className="w-full md:w-64 bg-slate-900 text-slate-300 flex flex-col shrink-0 md:h-full md:overflow-y-auto">
         <div className="p-5 pb-4 border-b border-slate-800">
@@ -1718,7 +2315,7 @@ export default function AdminDashboard() {
             </div>
           </div>
         </div>
-        
+
         <nav className="flex-1 px-4 space-y-2 mt-4">
           {navigation.map((item) => {
             const Icon = item.icon;
@@ -1733,13 +2330,12 @@ export default function AdminDashboard() {
                     navigate(`/admin/dashboard/${item.id}`);
                   }
                 }}
-                className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 cursor-pointer ${
-                  isActive 
-                    ? 'bg-indigo-600 text-white shadow-md shadow-indigo-900/20' 
+                className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 cursor-pointer ${isActive
+                    ? 'bg-indigo-600 text-white shadow-md shadow-indigo-900/20'
                     : item.id === 'idcard-studio'
-                    ? 'text-amber-300 hover:bg-slate-800 hover:text-amber-200 bg-amber-500/10 border border-amber-500/20'
-                    : 'hover:bg-slate-800 hover:text-white'
-                }`}
+                      ? 'text-amber-300 hover:bg-slate-800 hover:text-amber-200 bg-amber-500/10 border border-amber-500/20'
+                      : 'hover:bg-slate-800 hover:text-white'
+                  }`}
               >
                 <Icon size={20} className={isActive ? "text-indigo-200" : item.id === 'idcard-studio' ? "text-amber-400" : "text-slate-400"} />
                 <span className="font-medium">{item.name}</span>
@@ -1752,9 +2348,9 @@ export default function AdminDashboard() {
             );
           })}
         </nav>
-        
+
         <div className="p-4 mt-auto">
-          <button 
+          <button
             onClick={handleLogout}
             className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-slate-400 hover:bg-slate-800 hover:text-rose-400 transition-colors"
           >
@@ -1767,7 +2363,7 @@ export default function AdminDashboard() {
       {/* Main Content */}
       <main className="flex-1 p-4 md:p-8 overflow-y-auto min-h-screen md:min-h-0 md:h-full flex flex-col">
         <div className="max-w-6xl mx-auto space-y-8 w-full flex-1 flex flex-col">
-          
+
           <header className="mb-8 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
             <div>
               <div className="flex items-center gap-3">
@@ -1786,16 +2382,16 @@ export default function AdminDashboard() {
                 )}
               </div>
               <p className="text-slate-500 mt-1">
-                {adminRole === 'AttendanceTaker' 
-                  ? 'Padyatra Pilgrim QR Check-in & Live Scanner' 
+                {adminRole === 'AttendanceTaker'
+                  ? 'Padyatra Pilgrim QR Check-in & Live Scanner'
                   : adminRole === 'Cashier'
-                  ? 'Cash Registration Desk • New Devotee Entry'
-                  : 'Manage and oversee the platform operations.'}
+                    ? 'Cash Registration Desk • New Devotee Entry'
+                    : 'Manage and oversee the platform operations.'}
               </p>
             </div>
             <div className="flex items-center gap-3 bg-white px-4 py-2 rounded-xl shadow-sm border border-slate-200">
               <span className="text-sm font-semibold text-slate-600">Event Year:</span>
-              <select 
+              <select
                 value={selectedYear || ''}
                 onChange={(e) => setSelectedYear(parseInt(e.target.value, 10))}
                 className="bg-slate-50 border border-slate-200 rounded-lg text-sm font-bold text-indigo-700 px-3 h-9 focus:ring-indigo-500 focus:border-indigo-500 outline-none cursor-pointer"
@@ -1808,56 +2404,130 @@ export default function AdminDashboard() {
           {/* OVERVIEW TAB */}
           {activeTab === 'overview' && (
             <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-                
-                <Card className="border-none shadow-lg shadow-slate-200/50 hover:shadow-xl transition-shadow bg-white/60 backdrop-blur-xl">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-5">
+
+                {/* Total Registrations */}
+                <Card
+                  onClick={() => navigate('/admin/dashboard/registrations')}
+                  className="group border-none shadow-lg shadow-slate-200/50 hover:shadow-xl hover:-translate-y-0.5 transition-all bg-white/60 backdrop-blur-xl cursor-pointer"
+                >
                   <CardContent className="p-6">
                     <div className="flex items-center justify-between">
                       <div>
-                        <p className="text-sm font-semibold text-slate-500 uppercase tracking-wider">Total Regs</p>
+                        <p className="text-sm font-semibold text-slate-500 uppercase tracking-wider">Total Regs (एकूण)</p>
                         <p className="text-4xl font-extrabold text-slate-800 mt-2">{stats.totalRegistrations || 0}</p>
+                        <p className="text-[11px] text-blue-600 font-bold mt-1.5 flex items-center gap-1 group-hover:underline">
+                          सर्व नोंदणी पाहा →
+                        </p>
                       </div>
-                      <div className="h-12 w-12 rounded-full bg-blue-100 flex items-center justify-center">
+                      <div className="h-12 w-12 rounded-full bg-blue-100 flex items-center justify-center transition-transform group-hover:scale-110">
                         <Users className="text-blue-600" size={24} />
                       </div>
                     </div>
                   </CardContent>
                 </Card>
 
-                <Card className="border-none shadow-lg shadow-slate-200/50 hover:shadow-xl transition-shadow bg-white/60 backdrop-blur-xl">
+                {/* Paid Registrations */}
+                <Card
+                  onClick={() => {
+                    setTransactionFilter('paid');
+                    navigate('/admin/dashboard/transactions');
+                  }}
+                  className="group border-none shadow-lg shadow-emerald-200/50 hover:shadow-xl hover:-translate-y-0.5 transition-all bg-white/60 backdrop-blur-xl border-l-4 border-l-emerald-500 cursor-pointer"
+                >
                   <CardContent className="p-6">
                     <div className="flex items-center justify-between">
                       <div>
-                        <p className="text-sm font-semibold text-slate-500 uppercase tracking-wider">Approved</p>
-                        <p className="text-4xl font-extrabold text-emerald-600 mt-2">{stats.approvedRegistrations || 0}</p>
+                        <p className="text-sm font-semibold text-emerald-700 uppercase tracking-wider flex items-center gap-1.5">
+                          <CheckCircle2 size={16} className="text-emerald-600" />
+                          शुल्क भरलेले (Paid)
+                        </p>
+                        <p className="text-4xl font-extrabold text-emerald-600 mt-2">{stats.paidRegistrations || 0}</p>
+                        <p className="text-[11px] text-emerald-700 font-bold mt-1.5 flex items-center gap-1 group-hover:underline">
+                          {stats.paidRegistrations || 0} भाविक जमा →
+                        </p>
                       </div>
-                      <div className="h-12 w-12 rounded-full bg-emerald-100 flex items-center justify-center">
-                        <CheckCircle2 className="text-emerald-600" size={24} />
+                      <div className="h-12 w-12 rounded-full bg-emerald-100 flex items-center justify-center transition-transform group-hover:scale-110">
+                        <CreditCard className="text-emerald-600" size={24} />
                       </div>
                     </div>
                   </CardContent>
                 </Card>
 
-                <Card className="border-none shadow-lg shadow-slate-200/50 hover:shadow-xl transition-shadow bg-white/60 backdrop-blur-xl">
+                {/* Free / Om Dedicated Registrations */}
+                <Card
+                  onClick={() => {
+                    setStatusFilter('ALL');
+                    setSearchTerm('0');
+                    navigate('/admin/dashboard/registrations');
+                  }}
+                  className="group border-none shadow-lg shadow-purple-200/50 hover:shadow-xl hover:-translate-y-0.5 transition-all bg-white/60 backdrop-blur-xl border-l-4 border-l-purple-500 cursor-pointer"
+                >
                   <CardContent className="p-6">
                     <div className="flex items-center justify-between">
                       <div>
-                        <p className="text-sm font-semibold text-slate-500 uppercase tracking-wider">Pending</p>
-                        <p className="text-4xl font-extrabold text-amber-500 mt-2">{stats.pendingRegistrations || 0}</p>
+                        <p className="text-sm font-semibold text-purple-700 uppercase tracking-wider flex items-center gap-1.5">
+                          <Sparkles size={16} className="text-purple-600" />
+                          विनामूल्य (Free / ॐ)
+                        </p>
+                        <p className="text-4xl font-extrabold text-purple-600 mt-2">{stats.freeRegistrations ?? 1}</p>
+                        <p className="text-[11px] text-purple-700 font-bold mt-1.5 flex items-center gap-1 group-hover:underline">
+                          फॉर्म ० (ॐ समर्पित) →
+                        </p>
                       </div>
-                      <div className="h-12 w-12 rounded-full bg-amber-100 flex items-center justify-center">
-                        <LayoutDashboard className="text-amber-600" size={24} />
+                      <div className="h-12 w-12 rounded-full bg-purple-100 flex items-center justify-center transition-transform group-hover:scale-110">
+                        <Sparkles className="text-purple-600" size={24} />
                       </div>
                     </div>
                   </CardContent>
                 </Card>
 
-                <Card className="border-none shadow-lg shadow-slate-200/50 hover:shadow-xl transition-shadow bg-white/60 backdrop-blur-xl ring-1 ring-indigo-50">
+                {/* Pending Payment Registrations */}
+                <Card
+                  onClick={() => {
+                    setTransactionFilter('created');
+                    navigate('/admin/dashboard/transactions');
+                  }}
+                  className="group border-none shadow-lg shadow-amber-200/50 hover:shadow-xl hover:-translate-y-0.5 transition-all bg-white/60 backdrop-blur-xl border-l-4 border-l-amber-500 cursor-pointer"
+                >
+                  <CardContent className="p-6">
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <p className="text-sm font-semibold text-amber-700 uppercase tracking-wider flex items-center gap-1.5">
+                          <Clock size={16} className="text-amber-600" />
+                          शुल्क बाकी (Pending)
+                        </p>
+                        <p className="text-4xl font-extrabold text-amber-600 mt-2">{stats.pendingPaymentRegistrations ?? stats.pendingRegistrations ?? 0}</p>
+                        <p className="text-[11px] text-amber-800 font-bold mt-1.5 flex items-center gap-1 group-hover:underline">
+                          बाकी व्यवहार पाहा →
+                        </p>
+                      </div>
+                      <div className="h-12 w-12 rounded-full bg-amber-100 flex items-center justify-center transition-transform group-hover:scale-110">
+                        <Clock className="text-amber-600" size={24} />
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+
+                {/* Total Revenue */}
+                <Card
+                  onClick={() => {
+                    setTransactionFilter('paid');
+                    navigate('/admin/dashboard/transactions');
+                  }}
+                  className="group border-none shadow-lg shadow-slate-200/50 hover:shadow-xl hover:-translate-y-0.5 transition-all bg-white/60 backdrop-blur-xl ring-1 ring-indigo-50 cursor-pointer"
+                >
                   <CardContent className="p-6 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-xl text-white">
                     <div className="flex items-center justify-between">
                       <div>
-                        <p className="text-sm font-semibold text-indigo-100 uppercase tracking-wider">Total Revenue</p>
-                        <p className="text-4xl font-extrabold mt-2">₹{stats.totalRevenue || 0}</p>
+                        <p className="text-sm font-semibold text-indigo-100 uppercase tracking-wider">Total Revenue (एकूण जमा)</p>
+                        <p className="text-4xl font-extrabold mt-2">₹{(stats.totalRevenue || 0).toLocaleString('en-IN')}</p>
+                        <p className="text-[11px] text-indigo-100 font-bold mt-1.5 flex items-center gap-1 group-hover:underline">
+                          {stats.paidRegistrations || 0} भाविक × ₹1,700 →
+                        </p>
+                      </div>
+                      <div className="h-12 w-12 rounded-full bg-white/20 flex items-center justify-center transition-transform group-hover:scale-110">
+                        <CreditCard className="text-white" size={24} />
                       </div>
                     </div>
                   </CardContent>
@@ -1881,11 +2551,10 @@ export default function AdminDashboard() {
                   <button
                     key={item.id}
                     onClick={() => setStatusFilter(item.id)}
-                    className={`px-4 py-2 rounded-xl text-xs font-bold transition-all border ${
-                      statusFilter === item.id
+                    className={`px-4 py-2 rounded-xl text-xs font-bold transition-all border ${statusFilter === item.id
                         ? 'bg-slate-900 text-white border-slate-900 shadow-sm'
                         : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
-                    }`}
+                      }`}
                   >
                     {item.label} <span className="ml-1.5 opacity-75 font-normal">({item.count})</span>
                   </button>
@@ -1895,11 +2564,18 @@ export default function AdminDashboard() {
               {loading ? (
                 <div className="p-12 text-center text-slate-500 bg-white rounded-2xl shadow-sm border border-slate-100">Loading registrations...</div>
               ) : (
-                <DataTable 
+                <DataTable
                   title="Participant Registrations"
                   description="View all form submissions and approve or reject participants."
                   action={
                     <div className="flex flex-col sm:flex-row gap-3 w-full sm:w-auto">
+                      <Button
+                        onClick={() => handleOpenChangeFormNoModal('')}
+                        variant="outline"
+                        className="h-11 rounded-xl px-5 border-amber-300 bg-amber-50/50 hover:bg-amber-100 text-amber-900 font-bold w-full sm:w-auto shadow-sm"
+                      >
+                        <ArrowLeftRight className="mr-2 h-4 w-4 text-amber-700" /> Change / Swap ID
+                      </Button>
                       <Button onClick={handleExportCSV} variant="outline" className="h-11 rounded-xl px-6 border-slate-200 hover:bg-slate-50 w-full sm:w-auto shadow-sm">
                         <Download className="mr-2 h-4 w-4" /> Export CSV
                       </Button>
@@ -1917,6 +2593,17 @@ export default function AdminDashboard() {
             </div>
           )}
 
+          {/* DOCUMENT VERIFICATION TAB */}
+          {activeTab === 'documents' && (
+            <DocumentVerificationPanel
+              registrations={registrations}
+              token={token}
+              onUpdated={() => fetchRegistrations(selectedYear)}
+              initialRegistrationId={focusDocRegId}
+              onClearInitial={() => setFocusDocRegId(null)}
+            />
+          )}
+
           {/* KIT DELIVERY TAB */}
           {activeTab === 'kit-delivery' && (
             <KitDeliveryScanner selectedYear={selectedYear} token={token} />
@@ -1925,7 +2612,7 @@ export default function AdminDashboard() {
           {/* ATTENDANCE TAB */}
           {activeTab === 'attendance' && (
             <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
-              
+
               {/* QR Scanner Component with Front-Camera Default */}
               <AttendanceScanner
                 selectedYear={selectedYear}
@@ -1969,11 +2656,10 @@ export default function AdminDashboard() {
                           setAttendanceDay(day);
                           fetchAttendance(day, attendanceSession, selectedYear);
                         }}
-                        className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all shrink-0 cursor-pointer ${
-                          attendanceDay === day
+                        className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all shrink-0 cursor-pointer ${attendanceDay === day
                             ? 'bg-indigo-600 text-white shadow-md shadow-indigo-200'
                             : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-                        }`}
+                          }`}
                       >
                         Day {day}
                       </button>
@@ -1987,11 +2673,10 @@ export default function AdminDashboard() {
                         setAttendanceSession('Morning');
                         fetchAttendance(attendanceDay, 'Morning', selectedYear);
                       }}
-                      className={`flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                        attendanceSession === 'Morning'
+                      className={`flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${attendanceSession === 'Morning'
                           ? 'bg-amber-500 text-white shadow-sm'
                           : 'text-slate-600 hover:text-slate-900'
-                      }`}
+                        }`}
                     >
                       <Sun size={13} /> Morning (सकाळ)
                     </button>
@@ -2000,11 +2685,10 @@ export default function AdminDashboard() {
                         setAttendanceSession('Evening');
                         fetchAttendance(attendanceDay, 'Evening', selectedYear);
                       }}
-                      className={`flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                        attendanceSession === 'Evening'
+                      className={`flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${attendanceSession === 'Evening'
                           ? 'bg-indigo-600 text-white shadow-sm'
                           : 'text-slate-600 hover:text-slate-900'
-                      }`}
+                        }`}
                     >
                       <Moon size={13} /> Evening (संध्याकाळ)
                     </button>
@@ -2074,11 +2758,10 @@ export default function AdminDashboard() {
                     <button
                       key={f.id}
                       onClick={() => setAttendanceFilter(f.id)}
-                      className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                        attendanceFilter === f.id
+                      className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${attendanceFilter === f.id
                           ? 'bg-slate-900 text-white'
                           : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-                      }`}
+                        }`}
                     >
                       {f.label}
                     </button>
@@ -2142,11 +2825,10 @@ export default function AdminDashboard() {
                                 </span>
                               </td>
                               <td className="py-3 px-4 text-center">
-                                <span className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-bold ${
-                                  isPresent
+                                <span className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-bold ${isPresent
                                     ? 'bg-emerald-100 text-emerald-800 border border-emerald-200'
                                     : 'bg-slate-100 text-slate-500 border border-slate-200'
-                                }`}>
+                                  }`}>
                                   {isPresent ? '✓ Present' : '✗ Absent'}
                                 </span>
                               </td>
@@ -2184,18 +2866,46 @@ export default function AdminDashboard() {
           {/* TRANSACTIONS TAB */}
           {activeTab === 'transactions' && (
             <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
+              {/* Transactions Status Quick Filters */}
+              <div className="flex flex-wrap items-center gap-2">
+                {[
+                  { id: 'ALL', label: 'All Transactions', count: payments.length },
+                  { id: 'paid', label: 'शुल्क भरलेले (Paid)', count: payments.filter(p => p.status === 'paid').length },
+                  { id: 'created', label: 'शुल्क बाकी (Pending / Created)', count: payments.filter(p => p.status === 'created').length },
+                  { id: 'failed', label: 'अयशस्वी (Failed)', count: payments.filter(p => p.status === 'failed').length },
+                ].map(item => (
+                  <button
+                    key={item.id}
+                    onClick={() => setTransactionFilter(item.id)}
+                    className={`px-4 py-2 rounded-xl text-xs font-bold transition-all border cursor-pointer ${transactionFilter === item.id
+                        ? 'bg-slate-900 text-white border-slate-900 shadow-sm'
+                        : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
+                      }`}
+                  >
+                    {item.label} <span className="ml-1.5 opacity-80 font-normal">({item.count})</span>
+                  </button>
+                ))}
+              </div>
+
               {loading ? (
                 <div className="p-12 text-center text-slate-500 bg-white rounded-2xl shadow-sm border border-slate-100">Loading transactions...</div>
               ) : (
-                <DataTable 
+                <DataTable
                   title="Razorpay Transactions"
                   description="View all initiated and completed payments."
                   columns={transactionsColumns}
-                  data={payments.map(p => ({
-                    ...p,
-                    txnId: p.paymentMode === 'Cash' ? 'Cash' : (p.razorpayPaymentId || p.razorpayOrderId || 'Pending')
-                  }))}
-                  searchPlaceholder="Search transactions by Txn ID or Reg ID..."
+                  data={displayedPayments.map(p => {
+                    const reg = p.Registration || regMap.get(p.registrationId);
+                    return {
+                      ...p,
+                      formNumber: reg?.formNumber !== undefined && reg?.formNumber !== null ? reg.formNumber : p.registrationId,
+                      devoteeName: reg?.fullName || '—',
+                      marathiName: reg?.marathiName || '',
+                      mobileNumber: reg?.mobileNumber || '',
+                      txnId: p.paymentMode === 'Cash' ? 'Cash' : (p.razorpayPaymentId || p.razorpayOrderId || 'Pending')
+                    };
+                  })}
+                  searchPlaceholder="Search transactions by Form No, Devotee Name, Txn ID..."
                   emptyMessage="No transactions found."
                 />
               )}
@@ -2205,12 +2915,12 @@ export default function AdminDashboard() {
           {/* ID CARDS BATCH PRINTING TAB */}
           {activeTab === 'idcards' && (
             <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
-              
+
               {/* Studio Launch Hero Banner */}
               <div className="bg-gradient-to-r from-amber-600 via-orange-600 to-indigo-900 rounded-2xl p-6 text-white shadow-xl shadow-orange-950/20 flex flex-col md:flex-row items-center justify-between gap-6 border border-amber-400/30">
                 <div className="flex items-center gap-5">
                   <div className="w-16 h-20 rounded-xl overflow-hidden border-2 border-white/40 shadow-lg shrink-0 bg-white/10 flex items-center justify-center p-1">
-                    <img src="/id_card_template_2025.jpg" alt="ID Card Template" className="w-full h-full object-cover rounded-lg" />
+                    <img src="/id_2026_front.jpg" alt="ID Card Template" className="w-full h-full object-cover rounded-lg" />
                   </div>
                   <div>
                     <div className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-white/20 text-xs font-bold mb-1.5 backdrop-blur-md text-amber-200 border border-white/20">
@@ -2234,26 +2944,50 @@ export default function AdminDashboard() {
                 </Button>
               </div>
 
+              {/* Print Status Quick Filter Pills */}
+              <div className="flex flex-wrap items-center gap-2">
+                {[
+                  { id: 'ALL', label: 'All Approved', count: approvedRegistrations.length },
+                  { id: 'NOT_PRINTED', label: 'Not Printed', count: approvedRegistrations.filter(r => !r.idCardPrinted).length },
+                  { id: 'PRINTED', label: 'Printed', count: approvedRegistrations.filter(r => Boolean(r.idCardPrinted)).length },
+                ].map((item) => (
+                  <button
+                    key={item.id}
+                    onClick={() => {
+                      setIdCardPrintFilter(item.id);
+                      setSelectedRegistrations([]);
+                    }}
+                    className={`px-4 py-2 rounded-xl text-xs font-bold transition-all border cursor-pointer ${
+                      idCardPrintFilter === item.id
+                        ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm'
+                        : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
+                    }`}
+                  >
+                    {item.label} <span className="ml-1.5 opacity-80 font-normal">({item.count})</span>
+                  </button>
+                ))}
+              </div>
+
               {loading ? (
                 <div className="p-12 text-center text-slate-500 bg-white rounded-2xl shadow-sm border border-slate-100">Loading registrations...</div>
               ) : (
-                <DataTable 
+                <DataTable
                   title="Batch ID Card Generation"
                   description="Select approved registrations to generate a multi-page PDF for printing."
                   action={
-                    <Button 
-                      onClick={handlePrintSelected} 
+                    <Button
+                      onClick={handlePrintSelected}
                       disabled={selectedRegistrations.length === 0 || printingIDs}
-                      className="bg-indigo-600 hover:bg-indigo-700 h-11 rounded-xl px-6 shadow-md shadow-indigo-200 w-full sm:w-auto text-white disabled:opacity-50"
+                      className="bg-indigo-600 hover:bg-indigo-700 h-11 rounded-xl px-6 shadow-md shadow-indigo-200 w-full sm:w-auto text-white disabled:opacity-50 cursor-pointer"
                     >
-                      <Badge className="mr-2 h-4 w-4" /> 
+                      <Printer className="mr-2 h-4 w-4" />
                       {printingIDs ? 'Generating PDF...' : `Print Selected (${selectedRegistrations.length})`}
                     </Button>
                   }
                   columns={idCardsColumns}
-                  data={approvedRegistrations}
+                  data={displayedIdCardRegistrations}
                   searchPlaceholder="Search approved participants..."
-                  emptyMessage="No approved registrations available for this year."
+                  emptyMessage="No registrations match this filter for this year."
                 />
               )}
             </div>
@@ -2262,44 +2996,193 @@ export default function AdminDashboard() {
           {/* PREBOOKINGS TAB */}
           {activeTab === 'prebookings' && (
             <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
+              {/* RESERVATION EXPIRY & AUTO-RELEASE BANNER */}
+              <Card className="border-none shadow-sm shadow-slate-200/50 border border-slate-100 bg-white overflow-hidden">
+                <div className="p-6 border-b border-slate-100 bg-gradient-to-r from-amber-50 to-orange-50/50 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                  <div>
+                    <h3 className="text-base font-bold text-slate-800 flex items-center gap-2">
+                      <Clock className="text-amber-600" size={18} />
+                      आरक्षण मुदत व ऑटो-रिलीज नियंत्रण (Reservation Expiry & Auto-Release Cutoff)
+                    </h3>
+                    <p className="text-xs text-slate-600 mt-1 max-w-xl leading-relaxed">
+                      या मुदतीपर्यंत राखीव नंबर संबंधित आधारधारकांसाठी सुरक्षित राहतील. मुदत संपताच न घेतलेले नंबर आपोआप <strong>रेग्युलर नोंदणीसाठी खुले (Auto-Released)</strong> होतील व नवीन भाविकांना मिळतील.
+                    </p>
+                  </div>
+                  <form onSubmit={handleSaveReservationExpiry} className="flex flex-wrap items-center gap-2 shrink-0">
+                    <Input
+                      type="datetime-local"
+                      className="h-10 text-xs bg-white border-amber-200 font-mono w-56"
+                      value={formatForDateTimeLocal(reservationExpiryDate)}
+                      onChange={e => setReservationExpiryDate(e.target.value)}
+                    />
+                    <Button
+                      type="submit"
+                      disabled={savingExpiry}
+                      className="h-10 text-xs bg-amber-600 hover:bg-amber-700 text-white font-semibold px-4 rounded-lg shadow-sm"
+                    >
+                      {savingExpiry ? 'Saving...' : 'मुदत सेव्ह करा'}
+                    </Button>
+                    {reservationExpiryDate && (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        onClick={() => handleSaveReservationExpiry(null, '')}
+                        className="h-10 text-xs border-slate-200 text-slate-500 hover:bg-slate-100 px-3"
+                        title="मुदत काढून टाका (Clear Expiry)"
+                      >
+                        Clear
+                      </Button>
+                    )}
+                  </form>
+                </div>
+                <div className="px-6 py-3 bg-slate-50 border-t border-slate-100 text-xs flex flex-wrap items-center gap-3">
+                  <span className="font-semibold text-slate-700">सद्यस्थिती (Current State):</span>
+                  {(() => {
+                    if (!reservationExpiryDate) {
+                      return (
+                        <span className="text-amber-700 flex items-center gap-1.5 font-medium">
+                          <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
+                          मुदत सेट नाही — सर्व नंबर कायमस्वरूपी लॉक राहतील (रेग्युलर नोंदणी हे नंबर वगळून सुरू राहील).
+                        </span>
+                      );
+                    }
+                    const exp = new Date(reservationExpiryDate);
+                    const isPassed = new Date() > exp;
+                    if (isPassed) {
+                      return (
+                        <span className="text-rose-700 flex items-center gap-1.5 font-semibold">
+                          <span className="w-2 h-2 rounded-full bg-rose-500"></span>
+                          मुदत संपली आहे ({exp.toLocaleString('en-IN')}) — सर्व न घेतलेले नंबर आता रेग्युलर नोंदणीसाठी खुले आहेत.
+                        </span>
+                      );
+                    }
+                    return (
+                      <span className="text-emerald-700 flex items-center gap-1.5 font-semibold">
+                        <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
+                        आरक्षण चालू आहे — {exp.toLocaleString('en-IN')} पर्यंत सुरक्षित राहील. (रेग्युलर नोंदणी हे नंबर वगळून सुरू राहील).
+                      </span>
+                    );
+                  })()}
+                </div>
+              </Card>
+
+              {/* SINGLE LOCK FORM */}
               <Card className="border-none shadow-sm shadow-slate-200/50 border border-slate-100 bg-white">
                 <CardHeader className="border-b border-slate-100 bg-slate-50/50 pb-4">
-                  <CardTitle className="text-lg">Lock a Form Number</CardTitle>
+                  <CardTitle className="text-lg flex items-center gap-2">
+                    <Lock className="text-indigo-600" size={18} />
+                    नवीन नंबर लॉक करा (Lock a Form Number)
+                  </CardTitle>
                 </CardHeader>
                 <CardContent className="pt-6">
-                  <form onSubmit={handleAddPrebooking} className="flex flex-col sm:flex-row gap-4">
-                    <Input className="h-11 rounded-xl bg-slate-50" placeholder="Aadhaar Number" value={newPrebooking.aadharNumber} onChange={e => setNewPrebooking({...newPrebooking, aadharNumber: e.target.value})} required />
-                    <Input className="h-11 rounded-xl bg-slate-50" type="number" placeholder="Form Number to Lock" value={newPrebooking.formNumber} onChange={e => setNewPrebooking({...newPrebooking, formNumber: e.target.value})} required />
-                    <Button type="submit" className="h-11 rounded-xl px-8 bg-slate-900 hover:bg-slate-800">Lock Number</Button>
+                  <form onSubmit={handleAddPrebooking} className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-4">
+                    <div>
+                      <label className="text-[11px] font-semibold text-slate-500 uppercase tracking-wide block mb-1">Form Number *</label>
+                      <Input
+                        className="h-10 rounded-lg bg-slate-50 font-bold"
+                        type="number"
+                        placeholder="उदा. 5"
+                        value={newPrebooking.formNumber}
+                        onChange={e => setNewPrebooking({ ...newPrebooking, formNumber: e.target.value })}
+                        required
+                      />
+                    </div>
+                    <div>
+                      <label className="text-[11px] font-semibold text-slate-500 uppercase tracking-wide block mb-1">12-Digit Aadhaar *</label>
+                      <Input
+                        className="h-10 rounded-lg bg-slate-50 font-mono"
+                        placeholder="12-digit Aadhaar"
+                        value={newPrebooking.aadharNumber}
+                        onChange={e => setNewPrebooking({ ...newPrebooking, aadharNumber: e.target.value })}
+                        required
+                      />
+                    </div>
+                    <div>
+                      <label className="text-[11px] font-semibold text-slate-500 uppercase tracking-wide block mb-1">Devotee Name (Optional)</label>
+                      <Input
+                        className="h-10 rounded-lg bg-slate-50"
+                        placeholder="भाविकाचे नाव"
+                        value={newPrebooking.devoteeName}
+                        onChange={e => setNewPrebooking({ ...newPrebooking, devoteeName: e.target.value })}
+                      />
+                    </div>
+                    <div>
+                      <label className="text-[11px] font-semibold text-slate-500 uppercase tracking-wide block mb-1">Valid Until (Optional)</label>
+                      <Input
+                        type="datetime-local"
+                        className="h-10 rounded-lg bg-slate-50 font-mono text-xs"
+                        value={newPrebooking.expiresAt || ''}
+                        onChange={e => setNewPrebooking({ ...newPrebooking, expiresAt: e.target.value })}
+                      />
+                    </div>
+                    <div className="flex items-end">
+                      <Button type="submit" className="h-10 rounded-lg w-full bg-slate-900 hover:bg-slate-800 text-white font-semibold">
+                        <Lock size={14} className="mr-1.5" /> Lock Number
+                      </Button>
+                    </div>
                   </form>
                 </CardContent>
               </Card>
 
-              <DataTable 
+              <DataTable
                 title="Bulk Operations & Pre-bookings"
                 description="Upload CSV to lock multiple numbers or download current data."
                 action={
-                  <div className="flex flex-col sm:flex-row gap-4">
-                    <Button variant="outline" className="text-indigo-600 border-indigo-200 hover:bg-indigo-50 h-10 rounded-lg" onClick={handleDownloadCsv}>
+                  <div className="flex flex-col sm:flex-row flex-wrap items-center gap-2.5">
+                    <Button
+                      variant="outline"
+                      className="text-amber-900 bg-amber-50/70 border-amber-300 hover:bg-amber-100 h-10 rounded-lg text-xs font-bold gap-1.5 shadow-sm cursor-pointer"
+                      onClick={() => handleOpenChangeFormNoModal('')}
+                      title="Change or Swap Devotee ID / Form Number"
+                    >
+                      <ArrowLeftRight size={14} className="text-amber-700" />
+                      फॉर्म नंबर बदला / Swap ID
+                    </Button>
+                    <Button
+                      variant="outline"
+                      className="text-amber-700 bg-amber-50/50 border-amber-300 hover:bg-amber-100/70 h-10 rounded-lg text-xs font-bold gap-1.5 shadow-sm cursor-pointer"
+                      onClick={handleDownloadNonRegisteredCsv}
+                      title="Download CSV of all non-registered devotees (name, mobile with 91)"
+                    >
+                      <Download size={14} className="text-amber-600" />
+                      नोंदणी बाकी (Non-Registered CSV)
+                    </Button>
+                    <Button
+                      variant="outline"
+                      className="text-emerald-700 bg-emerald-50/50 border-emerald-300 hover:bg-emerald-100/70 h-10 rounded-lg text-xs font-bold gap-1.5 shadow-sm cursor-pointer"
+                      onClick={handleDownloadRegisteredCsv}
+                      title="Download CSV of all registered devotees (name, mobile with 91)"
+                    >
+                      <Download size={14} className="text-emerald-600" />
+                      नोंदणी पूर्ण (Registered CSV)
+                    </Button>
+                    <Button
+                      variant="outline"
+                      className="text-indigo-600 border-indigo-200 hover:bg-indigo-50 h-10 rounded-lg text-xs font-semibold gap-1.5 cursor-pointer"
+                      onClick={handleDownloadCsv}
+                      title="Download complete prebookings table with all fields"
+                    >
+                      <Download size={14} />
                       Download CSV
                     </Button>
                     <label>
-                      <Button as="span" className="bg-indigo-600 hover:bg-indigo-700 text-white cursor-pointer h-10 rounded-lg" onClick={() => document.getElementById('csv-upload').click()}>
+                      <Button as="span" className="bg-indigo-600 hover:bg-indigo-700 text-white cursor-pointer h-10 rounded-lg text-xs font-semibold gap-1.5" onClick={() => document.getElementById('csv-upload').click()}>
+                        <Upload size={14} />
                         Upload CSV
                       </Button>
-                      <input 
-                        type="file" 
-                        id="csv-upload" 
-                        accept=".csv" 
-                        className="hidden" 
-                        onChange={handleUploadCsv} 
+                      <input
+                        type="file"
+                        id="csv-upload"
+                        accept=".csv"
+                        className="hidden"
+                        onChange={handleUploadCsv}
                       />
                     </label>
                   </div>
                 }
                 columns={prebookingsColumns}
                 data={prebookings}
-                searchPlaceholder="Search aadhaar numbers..."
+                searchPlaceholder="Search aadhaar numbers or names..."
                 emptyMessage="No locked numbers yet."
               />
             </div>
@@ -2386,15 +3269,15 @@ export default function AdminDashboard() {
                 </CardHeader>
                 <CardContent>
                   <form onSubmit={handleAddCoupon} className="flex flex-col md:flex-row gap-4">
-                    <Input className="h-11 rounded-xl bg-white/10 border-white/20 text-white placeholder:text-white/50 focus-visible:ring-indigo-400" placeholder="Code (e.g. VIP100)" value={newCoupon.code} onChange={e => setNewCoupon({...newCoupon, code: e.target.value.toUpperCase()})} required />
-                    <Input className="h-11 rounded-xl bg-white/10 border-white/20 text-white placeholder:text-white/50 focus-visible:ring-indigo-400" type="number" placeholder="Discount (₹)" value={newCoupon.discountAmount} onChange={e => setNewCoupon({...newCoupon, discountAmount: e.target.value})} required />
-                    <Input className="h-11 rounded-xl bg-white/10 border-white/20 text-white placeholder:text-white/50 focus-visible:ring-indigo-400" type="number" placeholder="Max Uses" value={newCoupon.maxUses} onChange={e => setNewCoupon({...newCoupon, maxUses: e.target.value})} required />
+                    <Input className="h-11 rounded-xl bg-white/10 border-white/20 text-white placeholder:text-white/50 focus-visible:ring-indigo-400" placeholder="Code (e.g. VIP100)" value={newCoupon.code} onChange={e => setNewCoupon({ ...newCoupon, code: e.target.value.toUpperCase() })} required />
+                    <Input className="h-11 rounded-xl bg-white/10 border-white/20 text-white placeholder:text-white/50 focus-visible:ring-indigo-400" type="number" placeholder="Discount (₹)" value={newCoupon.discountAmount} onChange={e => setNewCoupon({ ...newCoupon, discountAmount: e.target.value })} required />
+                    <Input className="h-11 rounded-xl bg-white/10 border-white/20 text-white placeholder:text-white/50 focus-visible:ring-indigo-400" type="number" placeholder="Max Uses" value={newCoupon.maxUses} onChange={e => setNewCoupon({ ...newCoupon, maxUses: e.target.value })} required />
                     <Button type="submit" className="h-11 rounded-xl px-8 bg-indigo-500 hover:bg-indigo-400 text-white">Generate</Button>
                   </form>
                 </CardContent>
               </Card>
 
-              <DataTable 
+              <DataTable
                 title="Active Coupons"
                 description="Manage all your promotional discount codes."
                 columns={couponsColumns}
@@ -2413,7 +3296,7 @@ export default function AdminDashboard() {
           {/* USERS & SCANNER PINS TAB */}
           {activeTab === 'users-pins' && (
             <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
-              
+
               {/* Header Banner */}
               <div className="bg-gradient-to-r from-slate-900 to-indigo-950 text-white rounded-3xl p-6 sm:p-8 shadow-lg flex flex-col md:flex-row md:items-center md:justify-between gap-4">
                 <div>
@@ -2425,7 +3308,7 @@ export default function AdminDashboard() {
                     Create Cashier accounts with access strictly restricted to the Cash Form only. Configure 4-digit station PINs for Attendance and Kit Delivery scanning.
                   </p>
                 </div>
-                <Button 
+                <Button
                   onClick={() => setNewUserModalOpen(true)}
                   className="bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold rounded-2xl px-5 h-12 shadow-md shrink-0 flex items-center gap-2 cursor-pointer"
                 >
@@ -2446,7 +3329,7 @@ export default function AdminDashboard() {
                     </p>
                   </div>
                 </div>
-                
+
                 <form onSubmit={handleSaveScannerPins} className="p-6 space-y-6">
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     {/* Attendance Scanner PIN */}
@@ -2455,9 +3338,9 @@ export default function AdminDashboard() {
                         <span className="text-xs font-black uppercase text-amber-900 tracking-wider flex items-center gap-1.5">
                           <Calendar className="w-4 h-4 text-amber-600" /> Attendance Scanner PIN
                         </span>
-                        <a 
-                          href="/attendance-scanner" 
-                          target="_blank" 
+                        <a
+                          href="/attendance-scanner"
+                          target="_blank"
                           rel="noreferrer"
                           className="text-xs font-bold text-indigo-600 hover:text-indigo-800 flex items-center gap-1 bg-white px-2 py-1 rounded-lg border border-indigo-100 shadow-2xs"
                         >
@@ -2497,9 +3380,9 @@ export default function AdminDashboard() {
                         <span className="text-xs font-black uppercase text-emerald-900 tracking-wider flex items-center gap-1.5">
                           <PackageCheck className="w-4 h-4 text-emerald-600" /> Kit Delivery Scanner PIN
                         </span>
-                        <a 
-                          href="/kit-scanner" 
-                          target="_blank" 
+                        <a
+                          href="/kit-scanner"
+                          target="_blank"
                           rel="noreferrer"
                           className="text-xs font-bold text-indigo-600 hover:text-indigo-800 flex items-center gap-1 bg-white px-2 py-1 rounded-lg border border-indigo-100 shadow-2xs"
                         >
@@ -2535,8 +3418,8 @@ export default function AdminDashboard() {
                   </div>
 
                   <div className="flex justify-end">
-                    <Button 
-                      type="submit" 
+                    <Button
+                      type="submit"
                       disabled={savingPins}
                       className="bg-slate-900 hover:bg-slate-800 text-white font-bold px-6 h-11 rounded-xl cursor-pointer"
                     >
@@ -2558,7 +3441,7 @@ export default function AdminDashboard() {
                       Users with role <b>Cashier</b> will have access strictly restricted to the <b>Cash Entry Form only</b>.
                     </p>
                   </div>
-                  <Button 
+                  <Button
                     onClick={() => setNewUserModalOpen(true)}
                     size="sm"
                     className="bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl cursor-pointer"
@@ -2625,12 +3508,11 @@ export default function AdminDashboard() {
                               <tr key={u.id} className="hover:bg-slate-50/70 transition-colors">
                                 <td className="py-3.5 px-4">
                                   <div className="flex items-center gap-3">
-                                    <div className={`w-9 h-9 rounded-xl flex items-center justify-center font-bold text-sm ${
-                                      isCashier ? 'bg-amber-100 text-amber-800' :
-                                      isAttendance ? 'bg-sky-100 text-sky-800' :
-                                      isKit ? 'bg-emerald-100 text-emerald-800' :
-                                      'bg-purple-100 text-purple-800'
-                                    }`}>
+                                    <div className={`w-9 h-9 rounded-xl flex items-center justify-center font-bold text-sm ${isCashier ? 'bg-amber-100 text-amber-800' :
+                                        isAttendance ? 'bg-sky-100 text-sky-800' :
+                                          isKit ? 'bg-emerald-100 text-emerald-800' :
+                                            'bg-purple-100 text-purple-800'
+                                      }`}>
                                       {u.name?.charAt(0)?.toUpperCase() || 'U'}
                                     </div>
                                     <div>
@@ -2736,9 +3618,9 @@ export default function AdminDashboard() {
           {/* SETTINGS TAB */}
           {activeTab === 'settings' && (
             <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
-              
+
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                
+
                 {/* File Upload Section */}
                 <div className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
                   <div className="p-6 border-b border-slate-100 bg-slate-50/50">
@@ -2748,10 +3630,10 @@ export default function AdminDashboard() {
                   <div className="p-6">
                     <form onSubmit={handleUploadBg} className="flex flex-col gap-4">
                       <div className="flex items-center gap-4">
-                        <Input 
-                          type="file" 
+                        <Input
+                          type="file"
                           accept=".jpg,.jpeg,.png"
-                          onChange={e => setUploadFile(e.target.files[0])} 
+                          onChange={e => setUploadFile(e.target.files[0])}
                           className="file:border-0 file:bg-slate-100 file:text-indigo-600 file:font-semibold file:px-4 file:py-1 file:rounded-full bg-slate-50 border-dashed border-2 h-auto py-2"
                         />
                         <Button type="submit" disabled={!uploadFile || uploading} className="bg-indigo-600 hover:bg-indigo-700">
@@ -2772,20 +3654,20 @@ export default function AdminDashboard() {
                     <form onSubmit={handleUpdateRazorpayKeys} className="space-y-4">
                       <div className="space-y-1">
                         <label className="text-xs font-semibold text-indigo-600 uppercase">Key ID</label>
-                        <Input 
-                          placeholder="rzp_live_..." 
-                          value={razorpayKeys.keyId} 
-                          onChange={(e) => setRazorpayKeys({...razorpayKeys, keyId: e.target.value})}
+                        <Input
+                          placeholder="rzp_live_..."
+                          value={razorpayKeys.keyId}
+                          onChange={(e) => setRazorpayKeys({ ...razorpayKeys, keyId: e.target.value })}
                           className="bg-slate-50 focus-visible:ring-indigo-500"
                         />
                       </div>
                       <div className="space-y-1">
                         <label className="text-xs font-semibold text-indigo-600 uppercase">Key Secret</label>
-                        <Input 
+                        <Input
                           type="password"
-                          placeholder="••••••••••••••••" 
-                          value={razorpayKeys.keySecret} 
-                          onChange={(e) => setRazorpayKeys({...razorpayKeys, keySecret: e.target.value})}
+                          placeholder="••••••••••••••••"
+                          value={razorpayKeys.keySecret}
+                          onChange={(e) => setRazorpayKeys({ ...razorpayKeys, keySecret: e.target.value })}
                           className="bg-slate-50 focus-visible:ring-indigo-500"
                         />
                       </div>
@@ -2804,7 +3686,7 @@ export default function AdminDashboard() {
                   </div>
                   <div className="p-6">
                     <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
-                      <select 
+                      <select
                         value={registrationStatus}
                         onChange={(e) => handleUpdateRegistrationStatus(e.target.value)}
                         className="bg-slate-50 border border-slate-200 rounded-lg text-sm font-bold text-indigo-700 px-4 h-11 w-full sm:w-auto focus:ring-indigo-500 focus:border-indigo-500 outline-none cursor-pointer"
@@ -2830,8 +3712,8 @@ export default function AdminDashboard() {
                   </div>
                   <div className="p-6">
                     <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
-                      <Input 
-                        type="datetime-local" 
+                      <Input
+                        type="datetime-local"
                         value={registrationEndDate}
                         onChange={(e) => setRegistrationEndDate(e.target.value)}
                         className="bg-slate-50 focus-visible:ring-indigo-500 max-w-sm"
@@ -2856,10 +3738,10 @@ export default function AdminDashboard() {
                           <label className="text-xs font-semibold text-slate-700 uppercase tracking-wide">
                             श्री सत्यनारायणाची महापुजा व श्री साई भंडारा तारीख (Bhandara Date on Receipt)
                           </label>
-                          <Input 
-                            placeholder="e.g. शनिवार दि. १० जानेवारी २०२६ किंवा शनिवार दि. ९ जानेवारी २०२७" 
-                            value={eventSchedule.bhandaraDate} 
-                            onChange={(e) => setEventSchedule({ ...eventSchedule, bhandaraDate: e.target.value })} 
+                          <Input
+                            placeholder="e.g. शनिवार दि. १० जानेवारी २०२६ किंवा शनिवार दि. ९ जानेवारी २०२७"
+                            value={eventSchedule.bhandaraDate}
+                            onChange={(e) => setEventSchedule({ ...eventSchedule, bhandaraDate: e.target.value })}
                             className="bg-slate-50 focus-visible:ring-indigo-500"
                           />
                           <p className="text-xs text-slate-500">
@@ -2870,10 +3752,10 @@ export default function AdminDashboard() {
                           <label className="text-xs font-semibold text-slate-700 uppercase tracking-wide">
                             पदयात्रा शुभारंभ तारीख व वेळ (Padyatra Start Schedule)
                           </label>
-                          <Input 
-                            placeholder="e.g. बुधवार दि. २३ डिसेंबर २०२६ रोजी सकाळी ठिक ७.०० वाजता" 
-                            value={eventSchedule.padyatraStartDate} 
-                            onChange={(e) => setEventSchedule({ ...eventSchedule, padyatraStartDate: e.target.value })} 
+                          <Input
+                            placeholder="e.g. बुधवार दि. २३ डिसेंबर २०२६ रोजी सकाळी ठिक ७.०० वाजता"
+                            value={eventSchedule.padyatraStartDate}
+                            onChange={(e) => setEventSchedule({ ...eventSchedule, padyatraStartDate: e.target.value })}
                             className="bg-slate-50 focus-visible:ring-indigo-500"
                           />
                           <p className="text-xs text-slate-500">
@@ -2897,10 +3779,10 @@ export default function AdminDashboard() {
                       <h3 className="text-lg font-semibold text-slate-800">Dynamic Registration Fee Slabs (मुदतनिहाय प्रवेश शुल्क)</h3>
                       <p className="text-sm text-slate-500">Configure tiered fees based on registration dates & times. Fees update automatically when each cutoff arrives.</p>
                     </div>
-                    <Button 
-                      type="button" 
+                    <Button
+                      type="button"
                       onClick={handleAddSlab}
-                      variant="outline" 
+                      variant="outline"
                       size="sm"
                       className="border-indigo-200 text-indigo-700 hover:bg-indigo-50 shrink-0"
                     >
@@ -2914,11 +3796,10 @@ export default function AdminDashboard() {
                           const now = new Date();
                           const isPassed = slab.until && now > new Date(slab.until);
                           return (
-                            <div 
+                            <div
                               key={slab.id || index}
-                              className={`p-4 rounded-xl border flex flex-col md:flex-row items-start md:items-center gap-3 transition-colors ${
-                                isPassed ? 'bg-slate-50/60 border-slate-200 opacity-80' : 'bg-white border-amber-200 shadow-xs'
-                              }`}
+                              className={`p-4 rounded-xl border flex flex-col md:flex-row items-start md:items-center gap-3 transition-colors ${isPassed ? 'bg-slate-50/60 border-slate-200 opacity-80' : 'bg-white border-amber-200 shadow-xs'
+                                }`}
                             >
                               <div className="w-8 h-8 rounded-full bg-indigo-50 text-indigo-700 font-bold flex items-center justify-center text-xs shrink-0">
                                 {index + 1}
@@ -2928,8 +3809,8 @@ export default function AdminDashboard() {
                                 <label className="text-[11px] font-semibold text-slate-500 uppercase tracking-wide block mb-1">
                                   मुदत नाव / Slab Label
                                 </label>
-                                <Input 
-                                  value={slab.label} 
+                                <Input
+                                  value={slab.label}
                                   onChange={(e) => handleUpdateSlab(index, 'label', e.target.value)}
                                   placeholder="उदा. पहिली मुदत (Till 21 Dec, 6:00 AM)"
                                   className="h-10 text-xs bg-slate-50 focus-visible:ring-indigo-500"
@@ -2941,9 +3822,9 @@ export default function AdminDashboard() {
                                 <label className="text-[11px] font-semibold text-slate-500 uppercase tracking-wide block mb-1">
                                   या वेळेपर्यंत (Valid Until)
                                 </label>
-                                <Input 
+                                <Input
                                   type="datetime-local"
-                                  value={slab.until} 
+                                  value={slab.until}
                                   onChange={(e) => handleUpdateSlab(index, 'until', e.target.value)}
                                   className="h-10 text-xs bg-slate-50 focus-visible:ring-indigo-500"
                                   required
@@ -2956,10 +3837,10 @@ export default function AdminDashboard() {
                                 </label>
                                 <div className="relative">
                                   <span className="absolute left-3 top-2.5 text-xs text-slate-400 font-bold">₹</span>
-                                  <Input 
+                                  <Input
                                     type="number"
                                     min="0"
-                                    value={slab.fee} 
+                                    value={slab.fee}
                                     onChange={(e) => handleUpdateSlab(index, 'fee', parseInt(e.target.value, 10) || 0)}
                                     className="h-10 text-xs pl-7 bg-slate-50 font-bold text-slate-900 focus-visible:ring-indigo-500"
                                     required
@@ -2968,10 +3849,10 @@ export default function AdminDashboard() {
                               </div>
 
                               <div className="self-end md:self-center pt-2 md:pt-5 shrink-0">
-                                <Button 
-                                  type="button" 
-                                  variant="ghost" 
-                                  size="icon" 
+                                <Button
+                                  type="button"
+                                  variant="ghost"
+                                  size="icon"
                                   onClick={() => handleRemoveSlab(index)}
                                   className="text-rose-500 hover:text-rose-700 hover:bg-rose-50 h-10 w-10"
                                   title="Remove this slab"
@@ -3008,7 +3889,7 @@ export default function AdminDashboard() {
                       <p className="text-sm text-slate-600">Open your Google Sheet, go to <strong>Extensions &gt; Apps Script</strong>, paste the code below, and click <strong>Deploy &gt; New deployment</strong> (choose type "Web app", access "Anyone").</p>
                       <div className="relative">
                         <pre className="bg-slate-900 text-slate-200 p-4 rounded-xl text-xs overflow-x-auto">
-{`function doPost(e) {
+                          {`function doPost(e) {
   var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
   var data = JSON.parse(e.postData.contents);
   
@@ -3026,8 +3907,8 @@ export default function AdminDashboard() {
     .setMimeType(ContentService.MimeType.JSON);
 }`}
                         </pre>
-                        <Button 
-                          size="sm" 
+                        <Button
+                          size="sm"
                           className="absolute top-2 right-2 bg-slate-700 hover:bg-slate-600 text-xs h-7"
                           onClick={() => {
                             navigator.clipboard.writeText(`function doPost(e) {\n  var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();\n  var data = JSON.parse(e.postData.contents);\n  \n  sheet.appendRow([\n    data.formNumber, \n    data.fullName, \n    data.address, \n    data.mobileNumber, \n    data.amountPaid, \n    data.transactionId, \n    data.paymentDate\n  ]);\n  \n  return ContentService.createTextOutput(JSON.stringify({success: true}))\n    .setMimeType(ContentService.MimeType.JSON);\n}`);
@@ -3038,13 +3919,13 @@ export default function AdminDashboard() {
                         </Button>
                       </div>
                     </div>
-                    
+
                     <div className="space-y-3">
                       <h4 className="font-semibold text-slate-700">2. Save the Web App URL</h4>
                       <form onSubmit={handleUpdateGoogleSheetsUrl} className="flex flex-col sm:flex-row gap-4">
-                        <Input 
-                          placeholder="https://script.google.com/macros/s/.../exec" 
-                          value={googleSheetsUrl} 
+                        <Input
+                          placeholder="https://script.google.com/macros/s/.../exec"
+                          value={googleSheetsUrl}
                           onChange={(e) => setGoogleSheetsUrl(e.target.value)}
                           className="flex-1 bg-slate-50 focus-visible:ring-indigo-500 h-11"
                         />
@@ -3064,38 +3945,38 @@ export default function AdminDashboard() {
                   </div>
                   <div className="p-6">
                     <form onSubmit={handleUpdateWabaConfig} className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                      
+
                       <div className="space-y-4 md:col-span-2">
                         <h4 className="font-semibold text-slate-700 text-sm uppercase tracking-wide">API Credentials</h4>
-                        
+
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                           <div className="space-y-1">
                             <label className="text-xs font-semibold text-slate-600">WABA API URL</label>
-                            <Input 
-                              placeholder="https://waba.mpocket.in/api/v1/messages" 
-                              value={wabaConfig.apiUrl} 
-                              onChange={(e) => setWabaConfig({...wabaConfig, apiUrl: e.target.value})}
+                            <Input
+                              placeholder="https://waba.mpocket.in/api/v1/messages"
+                              value={wabaConfig.apiUrl}
+                              onChange={(e) => setWabaConfig({ ...wabaConfig, apiUrl: e.target.value })}
                               className="bg-slate-50 focus-visible:ring-emerald-500"
                             />
                           </div>
-                          
+
                           <div className="space-y-1">
                             <label className="text-xs font-semibold text-slate-600">Phone Number ID</label>
-                            <Input 
-                              placeholder="e.g. 1029384756" 
-                              value={wabaConfig.phoneId} 
-                              onChange={(e) => setWabaConfig({...wabaConfig, phoneId: e.target.value})}
+                            <Input
+                              placeholder="e.g. 1029384756"
+                              value={wabaConfig.phoneId}
+                              onChange={(e) => setWabaConfig({ ...wabaConfig, phoneId: e.target.value })}
                               className="bg-slate-50 focus-visible:ring-emerald-500"
                             />
                           </div>
 
                           <div className="space-y-1 md:col-span-2">
                             <label className="text-xs font-semibold text-slate-600">Access Token / Bearer Token</label>
-                            <Input 
+                            <Input
                               type="password"
-                              placeholder="EAAL..." 
-                              value={wabaConfig.token} 
-                              onChange={(e) => setWabaConfig({...wabaConfig, token: e.target.value})}
+                              placeholder="EAAL..."
+                              value={wabaConfig.token}
+                              onChange={(e) => setWabaConfig({ ...wabaConfig, token: e.target.value })}
                               className="bg-slate-50 focus-visible:ring-emerald-500"
                             />
                           </div>
@@ -3104,25 +3985,25 @@ export default function AdminDashboard() {
 
                       <div className="space-y-4 md:col-span-2 mt-2">
                         <h4 className="font-semibold text-slate-700 text-sm uppercase tracking-wide">Template Names</h4>
-                        
+
                         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                           <div className="space-y-1">
                             <label className="text-xs font-semibold text-slate-600">OTP Template</label>
-                            <Input 
-                              placeholder="otp_verification" 
-                              value={wabaConfig.templateOtp} 
-                              onChange={(e) => setWabaConfig({...wabaConfig, templateOtp: e.target.value})}
+                            <Input
+                              placeholder="otp_verification"
+                              value={wabaConfig.templateOtp}
+                              onChange={(e) => setWabaConfig({ ...wabaConfig, templateOtp: e.target.value })}
                               className="bg-slate-50 focus-visible:ring-emerald-500"
                             />
                             <p className="text-[10px] text-slate-500 mt-1">Expected variables: <code>{'{{1}}'}</code> = OTP</p>
                           </div>
-                          
+
                           <div className="space-y-1">
                             <label className="text-xs font-semibold text-slate-600">Registration Pending</label>
-                            <Input 
-                              placeholder="registration_pending" 
-                              value={wabaConfig.templateRegistration} 
-                              onChange={(e) => setWabaConfig({...wabaConfig, templateRegistration: e.target.value})}
+                            <Input
+                              placeholder="registration_pending"
+                              value={wabaConfig.templateRegistration}
+                              onChange={(e) => setWabaConfig({ ...wabaConfig, templateRegistration: e.target.value })}
                               className="bg-slate-50 focus-visible:ring-emerald-500"
                             />
                             <p className="text-[10px] text-slate-500 mt-1">Expected variables: <code>{'{{1}}'}</code> = Name, <code>{'{{2}}'}</code> = Form #</p>
@@ -3130,10 +4011,10 @@ export default function AdminDashboard() {
 
                           <div className="space-y-1">
                             <label className="text-xs font-semibold text-slate-600">Payment Link (Approval)</label>
-                            <Input 
-                              placeholder="payment_link" 
-                              value={wabaConfig.templatePaymentLink} 
-                              onChange={(e) => setWabaConfig({...wabaConfig, templatePaymentLink: e.target.value})}
+                            <Input
+                              placeholder="payment_link"
+                              value={wabaConfig.templatePaymentLink}
+                              onChange={(e) => setWabaConfig({ ...wabaConfig, templatePaymentLink: e.target.value })}
                               className="bg-slate-50 focus-visible:ring-emerald-500"
                             />
                             <p className="text-[10px] text-slate-500 mt-1">Expected variables: <code>{'{{1}}'}</code> = Name, <code>{'{{2}}'}</code> = Link</p>
@@ -3141,10 +4022,10 @@ export default function AdminDashboard() {
 
                           <div className="space-y-1">
                             <label className="text-xs font-semibold text-slate-600">Payment Success</label>
-                            <Input 
-                              placeholder="payment_success" 
-                              value={wabaConfig.templatePayment} 
-                              onChange={(e) => setWabaConfig({...wabaConfig, templatePayment: e.target.value})}
+                            <Input
+                              placeholder="payment_success"
+                              value={wabaConfig.templatePayment}
+                              onChange={(e) => setWabaConfig({ ...wabaConfig, templatePayment: e.target.value })}
                               className="bg-slate-50 focus-visible:ring-emerald-500"
                             />
                             <p className="text-[10px] text-slate-500 mt-1">Expected variables: <code>{'{{1}}'}</code> = Name, <code>{'{{2}}'}</code> = Amount, <code>{'{{3}}'}</code> = Receipt #</p>
@@ -3179,39 +4060,39 @@ export default function AdminDashboard() {
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div className="space-y-1">
                           <label className="text-xs font-semibold text-indigo-600 uppercase">Resend API Key</label>
-                          <Input 
+                          <Input
                             type="password"
-                            placeholder="re_..." 
-                            value={resendConfig.apiKey} 
-                            onChange={(e) => setResendConfig({...resendConfig, apiKey: e.target.value})}
+                            placeholder="re_..."
+                            value={resendConfig.apiKey}
+                            onChange={(e) => setResendConfig({ ...resendConfig, apiKey: e.target.value })}
                             className="bg-slate-50 focus-visible:ring-indigo-500 font-mono text-xs"
                           />
                         </div>
                         <div className="space-y-1">
                           <label className="text-xs font-semibold text-indigo-600 uppercase">Resend From Address</label>
-                          <Input 
-                            placeholder="e.g. reports@shrisaibhajansanskrutikmandal.com or onboarding@resend.dev" 
-                            value={resendConfig.from} 
-                            onChange={(e) => setResendConfig({...resendConfig, from: e.target.value})}
+                          <Input
+                            placeholder="e.g. reports@shrisaibhajansanskrutikmandal.com or onboarding@resend.dev"
+                            value={resendConfig.from}
+                            onChange={(e) => setResendConfig({ ...resendConfig, from: e.target.value })}
                             className="bg-slate-50 focus-visible:ring-indigo-500 text-xs"
                           />
                         </div>
                         <div className="space-y-1">
                           <label className="text-xs font-semibold text-indigo-600 uppercase">Daily Report Recipients (comma-separated)</label>
-                          <Input 
-                            placeholder="admin@shrisaibhajansanskrutikmandal.com, treasurer@gmail.com" 
-                            value={resendConfig.dailyEmails} 
-                            onChange={(e) => setResendConfig({...resendConfig, dailyEmails: e.target.value})}
+                          <Input
+                            placeholder="admin@shrisaibhajansanskrutikmandal.com, treasurer@gmail.com"
+                            value={resendConfig.dailyEmails}
+                            onChange={(e) => setResendConfig({ ...resendConfig, dailyEmails: e.target.value })}
                             className="bg-slate-50 focus-visible:ring-indigo-500 text-xs"
                           />
                         </div>
                         <div className="space-y-1">
                           <label className="text-xs font-semibold text-indigo-600 uppercase">Total Padyatra Days</label>
-                          <Input 
+                          <Input
                             type="number"
-                            placeholder="10" 
-                            value={resendConfig.totalDays} 
-                            onChange={(e) => setResendConfig({...resendConfig, totalDays: e.target.value})}
+                            placeholder="10"
+                            value={resendConfig.totalDays}
+                            onChange={(e) => setResendConfig({ ...resendConfig, totalDays: e.target.value })}
                             className="bg-slate-50 focus-visible:ring-indigo-500 text-xs"
                           />
                         </div>
@@ -3231,8 +4112,8 @@ export default function AdminDashboard() {
                           onChange={(e) => setTestEmailRecipient(e.target.value)}
                           className="bg-slate-50 text-xs max-w-md"
                         />
-                        <Button 
-                          type="submit" 
+                        <Button
+                          type="submit"
                           disabled={sendingTestEmail || !testEmailRecipient}
                           className="bg-indigo-600 hover:bg-indigo-700 font-bold text-xs"
                         >
@@ -3251,20 +4132,20 @@ export default function AdminDashboard() {
                   <h3 className="text-lg font-semibold text-slate-800">System Variables</h3>
                   <p className="text-sm text-slate-500">Add or update global configuration settings here.</p>
                 </div>
-                
+
                 <div className="p-6">
                   <form onSubmit={handleUpdateSetting} className="flex flex-col sm:flex-row gap-4 mb-8 items-start">
-                    <Input className="h-12 rounded-xl bg-slate-50 flex-1" placeholder="Key (e.g. REGISTRATION_FEE)" value={newSetting.key} onChange={e => setNewSetting({...newSetting, key: e.target.value.toUpperCase()})} required />
-                    <textarea 
-                      className="min-h-[48px] h-12 rounded-xl bg-slate-50 flex-[2] p-3 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-slate-900 resize-y" 
-                      placeholder="Value" 
-                      value={newSetting.value} 
-                      onChange={e => setNewSetting({...newSetting, value: e.target.value})} 
-                      required 
+                    <Input className="h-12 rounded-xl bg-slate-50 flex-1" placeholder="Key (e.g. REGISTRATION_FEE)" value={newSetting.key} onChange={e => setNewSetting({ ...newSetting, key: e.target.value.toUpperCase() })} required />
+                    <textarea
+                      className="min-h-[48px] h-12 rounded-xl bg-slate-50 flex-[2] p-3 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-slate-900 resize-y"
+                      placeholder="Value"
+                      value={newSetting.value}
+                      onChange={e => setNewSetting({ ...newSetting, value: e.target.value })}
+                      required
                     />
                     <Button type="submit" className="h-12 rounded-xl px-8 bg-slate-900 hover:bg-slate-800 shrink-0">Save Configuration</Button>
                   </form>
-                  
+
                   <div className="border rounded-xl overflow-hidden">
                     <table className="w-full text-sm text-left">
                       <thead className="text-xs text-slate-500 uppercase bg-slate-50 font-semibold tracking-wider">
@@ -3280,9 +4161,9 @@ export default function AdminDashboard() {
                             </td>
                             <td className="px-6 py-4 font-medium text-slate-700 break-all">{s.value}</td>
                             <td className="px-6 py-4 text-right">
-                              <Button 
-                                variant="ghost" 
-                                size="sm" 
+                              <Button
+                                variant="ghost"
+                                size="sm"
                                 onClick={() => setNewSetting({ key: s.key, value: s.value })}
                                 className="text-indigo-600 hover:text-indigo-800 hover:bg-indigo-50"
                               >
@@ -3335,16 +4216,18 @@ export default function AdminDashboard() {
                     )}
                   </h3>
                   <div className="flex items-center gap-2 mt-1">
-                    <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold border ${
-                      viewingRegistration.status === 'Approved' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' :
-                      viewingRegistration.status === 'Rejected' ? 'bg-rose-50 text-rose-700 border-rose-200' : 'bg-amber-50 text-amber-700 border-amber-200'
-                    }`}>
+                    <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold border ${viewingRegistration.status === 'Approved' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' :
+                        viewingRegistration.status === 'Rejected' ? 'bg-rose-50 text-rose-700 border-rose-200' : 'bg-amber-50 text-amber-700 border-amber-200'
+                      }`}>
                       {viewingRegistration.status}
                     </span>
-                    <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold border ${
-                      viewingRegistration.paymentStatus === 'Completed' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-slate-100 text-slate-600 border-slate-200'
-                    }`}>
-                      Payment: {viewingRegistration.paymentStatus}
+                    <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold border ${viewingRegistration.formNumber === 0 || (viewingRegistration.formNumber >= 1801 && viewingRegistration.formNumber <= 2100) || viewingRegistration.paymentStatus === 'Free'
+                        ? 'bg-purple-50 text-purple-700 border-purple-200'
+                        : viewingRegistration.paymentStatus === 'Completed' || viewingRegistration.paymentStatus === 'Paid'
+                          ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                          : 'bg-slate-100 text-slate-600 border-slate-200'
+                      }`}>
+                      Payment: {viewingRegistration.formNumber === 0 ? 'विनामूल्य / समर्पित (Free • ॐ)' : viewingRegistration.paymentStatus}
                     </span>
                     <span className="text-xs text-slate-400">
                       Registered: {new Date(viewingRegistration.createdAt).toLocaleDateString()}
@@ -3352,7 +4235,7 @@ export default function AdminDashboard() {
                   </div>
                 </div>
               </div>
-              <button 
+              <button
                 onClick={() => setViewingRegistration(null)}
                 className="text-slate-400 hover:text-slate-600 p-2 hover:bg-slate-200/50 rounded-xl transition-colors"
               >
@@ -3370,14 +4253,14 @@ export default function AdminDashboard() {
                     <label className="text-xs font-bold text-slate-500 uppercase tracking-wider block mb-2">Passport Photo</label>
                     {viewingRegistration.photoUrl ? (
                       <div className="relative group rounded-xl overflow-hidden border border-slate-200 aspect-[3/4] max-w-[180px] bg-slate-50 shadow-sm">
-                        <img 
-                          src={viewingRegistration.photoUrl} 
-                          alt="Applicant" 
-                          className="w-full h-full object-cover" 
+                        <img
+                          src={viewingRegistration.photoUrl}
+                          alt="Applicant"
+                          className="w-full h-full object-cover"
                         />
-                        <a 
-                          href={viewingRegistration.photoUrl} 
-                          target="_blank" 
+                        <a
+                          href={viewingRegistration.photoUrl}
+                          target="_blank"
                           rel="noreferrer"
                           className="absolute inset-0 bg-slate-900/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white text-xs font-semibold gap-1"
                         >
@@ -3406,7 +4289,7 @@ export default function AdminDashboard() {
                         <span className="font-mono font-semibold text-slate-900">{viewingRegistration.idNumber || 'N/A'}</span>
                       </div>
                     </div>
-                    
+
                     {/* Document Preview Box */}
                     <div className="pt-2">
                       <span className="text-xs text-slate-500 block mb-1.5">Attached ID Document</span>
@@ -3417,9 +4300,9 @@ export default function AdminDashboard() {
                             <p className="text-xs font-medium text-slate-800 truncate">{viewingRegistration.idProofUrl.split('/').pop()}</p>
                             <p className="text-[11px] text-slate-400">Click to view/verify applicant ID proof</p>
                           </div>
-                          <a 
-                            href={viewingRegistration.idProofUrl} 
-                            target="_blank" 
+                          <a
+                            href={viewingRegistration.idProofUrl}
+                            target="_blank"
                             rel="noreferrer"
                             className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 bg-indigo-50 text-indigo-700 rounded-lg hover:bg-indigo-100 transition-colors"
                           >
@@ -3436,7 +4319,15 @@ export default function AdminDashboard() {
                   <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 pt-1">
                     <div>
                       <span className="text-xs text-slate-500 block">Date of Birth</span>
-                      <span className="font-medium text-slate-900">{viewingRegistration.dateOfBirth || 'N/A'}</span>
+                      <span className="font-medium text-slate-900">
+                        {(() => {
+                          const dob = viewingRegistration.dateOfBirth;
+                          if (!dob) return 'N/A';
+                          const clean = String(dob).split('T')[0].trim();
+                          const p = clean.split('-');
+                          return (p.length === 3 && p[0].length === 4) ? `${p[2].padStart(2, '0')}/${p[1].padStart(2, '0')}/${p[0]}` : dob;
+                        })()}
+                      </span>
                     </div>
                     <div>
                       <span className="text-xs text-slate-500 block">Blood Group</span>
@@ -3455,7 +4346,9 @@ export default function AdminDashboard() {
                     </div>
                     <div>
                       <span className="text-xs text-slate-500 block">Home / Alternate Phone</span>
-                      <span className="font-medium text-slate-900">{viewingRegistration.homeContactNumber || 'N/A'}</span>
+                      <span className="font-medium text-slate-900">
+                        {viewingRegistration.homeContactNumber || (viewingRegistration.guardianMobileNumber ? `${viewingRegistration.guardianMobileNumber} (Guardian)` : (viewingRegistration.emergencyContact || 'N/A'))}
+                      </span>
                     </div>
                     <div>
                       <span className="text-xs text-slate-500 block">Email Address</span>
@@ -3509,8 +4402,8 @@ export default function AdminDashboard() {
                   <span className="text-xs font-bold text-slate-500 uppercase tracking-wider block">Custom Form Information</span>
                   <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
                     {Object.entries(
-                      typeof viewingRegistration.dynamicData === 'string' 
-                        ? JSON.parse(viewingRegistration.dynamicData || '{}') 
+                      typeof viewingRegistration.dynamicData === 'string'
+                        ? JSON.parse(viewingRegistration.dynamicData || '{}')
                         : viewingRegistration.dynamicData
                     )
                       .filter(([k]) => k !== 'browserConfig' && k !== 'submissionIp')
@@ -3531,7 +4424,7 @@ export default function AdminDashboard() {
                   : (viewingRegistration.dynamicData || {});
                 const bConfig = viewingRegistration.browserConfig || dyn.browserConfig || {};
                 const clientIp = viewingRegistration.ipAddress || bConfig.clientIp || bConfig.ip || dyn.submissionIp;
-                
+
                 if (!clientIp && !bConfig.browserName && !viewingRegistration.userAgent) return null;
 
                 return (
@@ -3586,20 +4479,20 @@ export default function AdminDashboard() {
             {/* Modal Footer with Actions */}
             <div className="px-6 py-4 border-t border-slate-100 bg-slate-50/80 flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2">
-                {viewingRegistration.otherUrl && (
-                  <a 
-                    href={viewingRegistration.otherUrl} 
-                    target="_blank" 
-                    rel="noreferrer" 
+                {(viewingRegistration.paymentStatus === 'Completed' || viewingRegistration.otherUrl) && (
+                  <a
+                    href={viewingRegistration.formNumber ? `/uploads/ID_Card_${viewingRegistration.formNumber}.pdf` : viewingRegistration.otherUrl}
+                    target="_blank"
+                    rel="noreferrer"
                     className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-50 text-indigo-700 hover:bg-indigo-100 text-xs font-semibold border border-indigo-200"
                   >
                     <ExternalLink size={14} /> View ID Card
                   </a>
                 )}
-                <Button 
-                  size="sm" 
-                  variant="outline" 
-                  className="rounded-xl border-slate-200 text-slate-700 hover:bg-slate-100 h-9 text-xs" 
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="rounded-xl border-slate-200 text-slate-700 hover:bg-slate-100 h-9 text-xs"
                   onClick={() => handleDownloadFormPdf(viewingRegistration.id)}
                 >
                   <FileText size={14} className="mr-1.5" /> Form PDF
@@ -3608,8 +4501,8 @@ export default function AdminDashboard() {
 
               <div className="flex items-center gap-2">
                 {viewingRegistration.status !== 'Approved' && viewingRegistration.fullName !== 'Volunteer Reserved' && (
-                  <Button 
-                    size="sm" 
+                  <Button
+                    size="sm"
                     className="bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl h-9 px-4 text-xs font-semibold"
                     onClick={() => updateStatus(viewingRegistration.id, 'Approved')}
                   >
@@ -3617,9 +4510,9 @@ export default function AdminDashboard() {
                   </Button>
                 )}
                 {viewingRegistration.status !== 'Rejected' && viewingRegistration.status !== 'Approved' && (
-                  <Button 
-                    size="sm" 
-                    variant="outline" 
+                  <Button
+                    size="sm"
+                    variant="outline"
                     className="border-rose-200 text-rose-600 hover:bg-rose-50 rounded-xl h-9 px-4 text-xs font-semibold"
                     onClick={() => updateStatus(viewingRegistration.id, 'Rejected')}
                   >
@@ -3627,9 +4520,9 @@ export default function AdminDashboard() {
                   </Button>
                 )}
                 {viewingRegistration.status === 'Approved' && viewingRegistration.paymentStatus !== 'Completed' && viewingRegistration.mobileNumber && (
-                  <Button 
-                    size="sm" 
-                    variant="outline" 
+                  <Button
+                    size="sm"
+                    variant="outline"
                     className="border-indigo-200 text-indigo-600 hover:bg-indigo-50 rounded-xl h-9 px-4 text-xs font-semibold"
                     onClick={() => handleResendPaymentLink(viewingRegistration.id)}
                   >
@@ -3637,18 +4530,18 @@ export default function AdminDashboard() {
                   </Button>
                 )}
                 {viewingRegistration.paymentStatus !== 'Completed' && (
-                  <Button 
-                    size="sm" 
+                  <Button
+                    size="sm"
                     className="bg-amber-500 hover:bg-amber-600 text-white rounded-xl h-9 px-4 text-xs font-semibold cursor-pointer"
                     onClick={() => handleOpenCashModal(viewingRegistration)}
                   >
                     <CreditCard size={14} className="mr-1" /> Collect Cash
                   </Button>
                 )}
-                <Button 
-                  size="sm" 
-                  variant="ghost" 
-                  className="rounded-xl h-9 px-4 text-xs text-slate-500" 
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  className="rounded-xl h-9 px-4 text-xs text-slate-500"
                   onClick={() => setViewingRegistration(null)}
                 >
                   Close
@@ -3661,13 +4554,23 @@ export default function AdminDashboard() {
 
       {/* Edit Registration Modal */}
       {editingRegistration && (
-        <EditRegistrationModal 
+        <EditRegistrationModal
           registration={editingRegistration}
           token={token}
           onClose={() => setEditingRegistration(null)}
           onRefresh={fetchAllData}
         />
       )}
+
+      {/* Change / Swap Form Number Modal */}
+      <ChangeFormNumberModal
+        isOpen={changeFormNoModalOpen}
+        onClose={() => setChangeFormNoModalOpen(false)}
+        initialSourceFormNumber={changeFormNoSource}
+        token={token}
+        selectedYear={selectedYear}
+        onSuccess={fetchAllData}
+      />
 
       {/* Cash Collection Confirmation Modal */}
       {cashTarget && (
@@ -3742,7 +4645,7 @@ export default function AdminDashboard() {
                   <p className="text-xs text-slate-500">Add Cashier or Admin login</p>
                 </div>
               </div>
-              <button 
+              <button
                 type="button"
                 onClick={() => setNewUserModalOpen(false)}
                 className="text-slate-400 hover:text-slate-700 p-1.5 rounded-xl hover:bg-slate-100 cursor-pointer transition-colors"
@@ -3827,16 +4730,16 @@ export default function AdminDashboard() {
               </div>
 
               <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
-                <Button 
-                  type="button" 
-                  variant="outline" 
+                <Button
+                  type="button"
+                  variant="outline"
                   onClick={() => setNewUserModalOpen(false)}
                   className="cursor-pointer"
                 >
                   Cancel
                 </Button>
-                <Button 
-                  type="submit" 
+                <Button
+                  type="submit"
                   disabled={creatingUser}
                   className="bg-slate-900 hover:bg-slate-800 text-white font-bold cursor-pointer"
                 >
@@ -3862,7 +4765,7 @@ export default function AdminDashboard() {
                   <p className="text-xs text-slate-500">Sign on screen or upload transparent PNG for {signatureModalUser.name}</p>
                 </div>
               </div>
-              <button 
+              <button
                 type="button"
                 onClick={() => setSignatureModalUser(null)}
                 className="text-slate-400 hover:text-slate-700 p-1.5 rounded-xl hover:bg-slate-100 cursor-pointer transition-colors"
@@ -3894,18 +4797,16 @@ export default function AdminDashboard() {
                   <button
                     type="button"
                     onClick={() => setSigMode('DRAW')}
-                    className={`py-2 px-3 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
-                      sigMode === 'DRAW' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-500 hover:text-slate-800'
-                    }`}
+                    className={`py-2 px-3 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer ${sigMode === 'DRAW' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-500 hover:text-slate-800'
+                      }`}
                   >
                     <Edit size={14} /> 1. Sign on Screen (बोटाने सही)
                   </button>
                   <button
                     type="button"
                     onClick={() => setSigMode('UPLOAD')}
-                    className={`py-2 px-3 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
-                      sigMode === 'UPLOAD' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-500 hover:text-slate-800'
-                    }`}
+                    className={`py-2 px-3 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer ${sigMode === 'UPLOAD' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-500 hover:text-slate-800'
+                      }`}
                   >
                     <Download size={14} className="rotate-180" /> 2. Upload PNG (फाइल)
                   </button>
@@ -3992,10 +4893,10 @@ export default function AdminDashboard() {
                     <span className="text-[#e3000f] font-bold mr-1 text-[11px]">वसुल करणार :</span>
                     <div className="w-28 border-b border-[#e3000f] h-3.5 relative flex items-center justify-center">
                       {(uploadSigDataUrl || signatureModalUser.signatureUrl) && (
-                        <img 
-                          src={uploadSigDataUrl || signatureModalUser.signatureUrl} 
-                          alt="सही" 
-                          className="absolute -top-3.5 h-7 object-contain pointer-events-none" 
+                        <img
+                          src={uploadSigDataUrl || signatureModalUser.signatureUrl}
+                          alt="सही"
+                          className="absolute -top-3.5 h-7 object-contain pointer-events-none"
                         />
                       )}
                     </div>
@@ -4008,16 +4909,16 @@ export default function AdminDashboard() {
 
               {/* Modal Buttons */}
               <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
-                <Button 
-                  type="button" 
-                  variant="outline" 
+                <Button
+                  type="button"
+                  variant="outline"
                   onClick={() => setSignatureModalUser(null)}
                   className="cursor-pointer"
                 >
                   Cancel
                 </Button>
-                <Button 
-                  type="submit" 
+                <Button
+                  type="submit"
                   disabled={savingSignature || !sigMarathiName.trim()}
                   className="bg-slate-900 hover:bg-slate-800 text-white font-bold cursor-pointer"
                 >
@@ -4030,13 +4931,222 @@ export default function AdminDashboard() {
       )}
 
       {/* Dynamic Export Modal */}
-      <ExportRegistrationsModal 
-        isOpen={showExportModal} 
+      <ExportRegistrationsModal
+        isOpen={showExportModal}
         onClose={() => setShowExportModal(false)}
         allRegistrations={registrations}
         filteredRegistrations={displayedRegistrations}
         selectedYear={selectedYear}
       />
+
+      {/* Edit Prebooking / Aadhaar Modal */}
+      {editingPrebooking && (
+        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-200">
+          <div className="bg-white rounded-3xl max-w-md w-full max-h-[92vh] shadow-2xl overflow-hidden border border-slate-100 flex flex-col">
+            {/* Header */}
+            <div className="px-6 py-4 border-b border-slate-100 bg-gradient-to-r from-indigo-50/80 to-purple-50/40 flex items-center justify-between shrink-0">
+              <div className="flex items-center gap-2.5">
+                <div className="w-9 h-9 rounded-2xl bg-indigo-600 text-white font-bold flex items-center justify-center shadow-xs">
+                  <Lock size={18} />
+                </div>
+                <div>
+                  <h3 className="text-base font-black text-slate-900 leading-tight">
+                    राखीव फॉर्म अपडेट (Form #{editingPrebooking.formNumber})
+                  </h3>
+                  <p className="text-xs text-slate-500">Edit Aadhaar, holder details & Valid Until</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setEditingPrebooking(null)}
+                className="text-slate-400 hover:text-slate-700 p-1.5 rounded-xl hover:bg-slate-100 cursor-pointer transition-colors"
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            {/* Form */}
+            <form onSubmit={handleUpdatePrebooking} className="p-6 space-y-4 overflow-y-auto">
+              {/* Notice if Dummy/Pending */}
+              {String(editingPrebooking.aadharNumber).startsWith('PENDING_') && (
+                <div className="p-3 bg-amber-50 border border-amber-200 rounded-xl text-xs text-amber-800 flex items-start gap-2">
+                  <AlertCircle size={16} className="text-amber-600 mt-0.5 shrink-0" />
+                  <div>
+                    <strong>Dummy / Pending Aadhaar Detected:</strong>
+                    <p className="mt-0.5 text-amber-700">
+                      सध्या या फॉर्मवर तात्पुरता डमी कोड (<code className="font-mono bg-amber-100 px-1 rounded">{editingPrebooking.aadharNumber}</code>) आहे. पदयात्रीचा मूळ १२-अंकी आधार क्रमांक खाली प्रविष्ट करून सेव्ह करा.
+                    </p>
+                  </div>
+                </div>
+              )}
+
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                  पदयात्रीचे नाव (Devotee / Holder Name)
+                </label>
+                <input
+                  type="text"
+                  value={editPrebookingData.devoteeName}
+                  onChange={(e) => setEditPrebookingData({ ...editPrebookingData, devoteeName: e.target.value })}
+                  placeholder="उदा. दादा दाहीतुले / Pradeep Surve"
+                  className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1.5 flex items-center justify-between">
+                  <span>मोबाईल नंबर (Mobile Number)</span>
+                  <span className="text-[11px] text-slate-400 font-normal">
+                    {String(editPrebookingData.mobileNumber || '').replace(/\D/g, '').length === 10 ? '✅ १० अंक बरोबर' : `${String(editPrebookingData.mobileNumber || '').length} अंक`}
+                  </span>
+                </label>
+                <input
+                  type="text"
+                  value={editPrebookingData.mobileNumber || ''}
+                  onChange={(e) => setEditPrebookingData({ ...editPrebookingData, mobileNumber: e.target.value })}
+                  placeholder="१०-अंकी मोबाईल नंबर"
+                  maxLength={15}
+                  className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-mono font-bold text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1.5 flex items-center justify-between">
+                  <span>१२-अंकी आधार क्रमांक (Aadhaar Card Number) *</span>
+                  <span className="text-[11px] text-slate-400 font-normal">
+                    {String(editPrebookingData.aadharNumber).replace(/\D/g, '').length === 12 ? '✅ १२ अंक बरोबर' : `${String(editPrebookingData.aadharNumber).length} अक्षरे/अंक`}
+                  </span>
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={editPrebookingData.aadharNumber}
+                  onChange={(e) => setEditPrebookingData({ ...editPrebookingData, aadharNumber: e.target.value })}
+                  placeholder="१२-अंकी आधार क्रमांक प्रविष्ट करा"
+                  className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-mono font-bold text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all"
+                />
+                <p className="text-[11px] text-slate-500 mt-1">
+                  पदयात्री नोंदणी करताना हा आधार क्रमांक टाकेल तेव्हा त्यांना थेट <strong>फॉर्म #{editPrebookingData.formNumber || editingPrebooking.formNumber}</strong> वाटप होईल.
+                </p>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                  राखीव फॉर्म क्रमांक (Locked Form Number)
+                </label>
+                <input
+                  type="number"
+                  min="1"
+                  value={editPrebookingData.formNumber}
+                  onChange={(e) => setEditPrebookingData({ ...editPrebookingData, formNumber: e.target.value })}
+                  className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-mono font-bold text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1.5 flex items-center justify-between">
+                  <span className="flex items-center gap-1.5">
+                    <Clock size={13} className="text-amber-600" />
+                    वैधता तारीख व वेळ (Valid Until)
+                  </span>
+                  {editPrebookingData.expiresAt && (
+                    <button
+                      type="button"
+                      onClick={() => setEditPrebookingData({ ...editPrebookingData, expiresAt: '' })}
+                      className="text-[11px] text-rose-600 hover:text-rose-700 font-semibold cursor-pointer"
+                    >
+                      Clear (कायमस्वरूपी)
+                    </button>
+                  )}
+                </label>
+                <input
+                  type="datetime-local"
+                  value={editPrebookingData.expiresAt || ''}
+                  onChange={(e) => setEditPrebookingData({ ...editPrebookingData, expiresAt: e.target.value })}
+                  className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-mono font-medium text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all"
+                />
+                <p className="text-[11px] text-slate-500 mt-1">
+                  या विशिष्ट फॉर्मसाठी वैयक्तिक मुदत सेट करा. रिकामे ठेवल्यास ग्लोबल मुदत / कायमस्वरूपी लागू राहील.
+                </p>
+              </div>
+
+              {/* Buttons */}
+              <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => setEditingPrebooking(null)}
+                  className="cursor-pointer"
+                >
+                  रद्द करा (Cancel)
+                </Button>
+                <Button
+                  type="submit"
+                  disabled={savingPrebooking}
+                  className="bg-indigo-600 hover:bg-indigo-700 text-white cursor-pointer shadow-sm font-bold"
+                >
+                  {savingPrebooking ? 'जतन करत आहे...' : 'अपडेट सेव्ह करा (Save Changes)'}
+                </Button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+      {/* Batch ID Card Mark-as-Printed Confirmation Modal */}
+      {printConfirmOpen && (
+        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden border border-slate-200 animate-in fade-in zoom-in-95 duration-200">
+            <div className="px-6 py-4 bg-gradient-to-r from-indigo-600 to-purple-600 text-white flex items-center justify-between">
+              <div className="flex items-center gap-2.5">
+                <Printer size={20} />
+                <h3 className="font-bold text-base">Mark ID Cards as Printed?</h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setPrintConfirmOpen(false)}
+                className="text-white/80 hover:text-white p-1 rounded-lg transition-colors cursor-pointer"
+              >
+                <X size={18} />
+              </button>
+            </div>
+            <div className="p-6 space-y-4">
+              <p className="text-sm text-slate-700 leading-relaxed">
+                तुम्ही <strong className="text-indigo-700">{selectedRegistrations.length}</strong> ओळखपत्रे निवडली आहेत. डाउनलोड केल्यानंतर ही ओळखपत्रे डेटाबेसमध्ये <strong>Printed</strong> म्हणून नोंदवायची का?
+              </p>
+              <p className="text-xs text-slate-500 bg-slate-50 border border-slate-200 rounded-xl p-3 leading-relaxed">
+                • <strong>Yes:</strong> Downloads the batch PDF and marks all {selectedRegistrations.length} selected ID cards as <strong>Printed</strong> in the database.<br />
+                • <strong>No:</strong> Downloads the batch PDF without changing the print status.
+              </p>
+              <div className="flex flex-col gap-2.5 pt-1">
+                <Button
+                  type="button"
+                  onClick={() => executeBatchPrint(true)}
+                  className="w-full h-11 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl shadow-sm cursor-pointer flex items-center justify-center gap-2"
+                >
+                  <CheckCircle2 size={18} />
+                  Yes — Mark as Printed &amp; Download PDF
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => executeBatchPrint(false)}
+                  className="w-full h-11 border-indigo-300 text-indigo-700 hover:bg-indigo-50 font-bold rounded-xl cursor-pointer flex items-center justify-center gap-2"
+                >
+                  <Download size={18} />
+                  No — Download Only (Don&apos;t Change Status)
+                </Button>
+                <button
+                  type="button"
+                  onClick={() => setPrintConfirmOpen(false)}
+                  className="text-xs text-slate-500 hover:text-slate-700 font-semibold py-1.5 cursor-pointer"
+                >
+                  Cancel
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

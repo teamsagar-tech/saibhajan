@@ -4,37 +4,44 @@ import dotenv from 'dotenv';
 
 dotenv.config();
 
-// Testing / UAT default credentials from paymentgateway/UAT 8.txt
-const DEFAULT_MID = '100000000007164';
-const DEFAULT_AGG_ID = 'A100000000007164';
-const DEFAULT_KEY = 'db06cca0-838b-4e01-8b20-6ac446ffb6bd';
-const DEFAULT_INITIATE_URL = 'https://pgpayuat.icicibank.com/tsp/pg/api/v2/initiateSale';
-const DEFAULT_COMMAND_URL = 'https://pgpayuat.icicibank.com/tsp/pg/api/command';
+// Official ICICI Bank Orange PG Production defaults (MID released 10 Dec 2026)
+const PROD_MID = '100000000580484';
+const PROD_AGG_ID = '100000000580483';
+const PROD_INITIATE_URL = 'https://pgpay.icicibank.com/pg/api/v2/initiateSale';
+const PROD_COMMAND_URL = 'https://pgpay.icicibank.com/pg/api/command';
 
-const getConfig = async () => {
-  const midSetting = await Setting.findByPk('ICICI_MID').catch(() => null);
-  const aggIdSetting = await Setting.findByPk('ICICI_AGG_ID').catch(() => null);
-  const keySetting = await Setting.findByPk('ICICI_KEY').catch(() => null);
-  const initiateUrlSetting = await Setting.findByPk('ICICI_INITIATE_URL').catch(() => null);
+export const getConfig = async () => {
+  const [midSetting, aggIdSetting, keySetting, initiateUrlSetting, commandUrlSetting] = await Promise.all([
+    Setting.findByPk('ICICI_MID').catch(() => null),
+    Setting.findByPk('ICICI_AGG_ID').catch(() => null),
+    Setting.findByPk('ICICI_KEY').catch(() => null),
+    Setting.findByPk('ICICI_INITIATE_URL').catch(() => null),
+    Setting.findByPk('ICICI_COMMAND_URL').catch(() => null)
+  ]);
 
-  return {
-    merchantId: midSetting?.value || process.env.ICICI_MID || DEFAULT_MID,
-    aggregatorID: aggIdSetting?.value || process.env.ICICI_AGG_ID || DEFAULT_AGG_ID,
-    key: keySetting?.value || process.env.ICICI_KEY || DEFAULT_KEY,
-    initiateUrl: initiateUrlSetting?.value || process.env.ICICI_INITIATE_URL || DEFAULT_INITIATE_URL,
-    commandUrl: process.env.ICICI_COMMAND_URL || DEFAULT_COMMAND_URL
-  };
+  const merchantId = String(midSetting?.value || process.env.ICICI_MID || PROD_MID).trim();
+  const aggregatorID = String(aggIdSetting?.value || process.env.ICICI_AGG_ID || PROD_AGG_ID).trim();
+  const key = String(keySetting?.value || process.env.ICICI_KEY || '').trim();
+  const initiateUrl = String(initiateUrlSetting?.value || process.env.ICICI_INITIATE_URL || PROD_INITIATE_URL).trim();
+  const commandUrl = String(commandUrlSetting?.value || process.env.ICICI_COMMAND_URL || PROD_COMMAND_URL).trim();
+
+  return { merchantId, aggregatorID, key, initiateUrl, commandUrl };
 };
 
+// ICICI expects IST timestamp YYYYMMDDHHmmss
 export const formatTxnDate = (d = new Date()) => {
-  const pad = (n) => String(n).padStart(2, '0');
-  const YYYY = d.getFullYear();
-  const MM = pad(d.getMonth() + 1);
-  const DD = pad(d.getDate());
-  const HH = pad(d.getHours());
-  const mm = pad(d.getMinutes());
-  const ss = pad(d.getSeconds());
-  return `${YYYY}${MM}${DD}${HH}${mm}${ss}`;
+  const parts = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Asia/Kolkata',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hour12: false
+  }).formatToParts(d);
+  const get = (t) => parts.find((p) => p.type === t)?.value || '00';
+  return `${get('year')}${get('month')}${get('day')}${get('hour')}${get('minute')}${get('second')}`;
 };
 
 export const calculateSecureHash = (params, secretKey) => {
@@ -48,6 +55,43 @@ export const calculateSecureHash = (params, secretKey) => {
   return hmac.digest('hex');
 };
 
+export const verifyCallbackHash = (params, secretKey) => {
+  if (!secretKey) return false;
+  const received = String(params.secureHash || params.securehash || '').trim().toLowerCase();
+  if (!received || received.length !== 64) return false;
+
+  const check = (candidateObj) => {
+    const expected = calculateSecureHash(candidateObj, secretKey).toLowerCase();
+    try {
+      return crypto.timingSafeEqual(Buffer.from(received, 'utf8'), Buffer.from(expected, 'utf8'));
+    } catch {
+      return false;
+    }
+  };
+
+  if (check(params)) return true;
+  // ICICI Orange PG omits boolean fields (e.g. oth_charge: false) from response secureHash
+  const withoutBooleans = Object.fromEntries(
+    Object.entries(params).filter(([, v]) => typeof v !== 'boolean' && (typeof v !== 'object' || v === null))
+  );
+  return check(withoutBooleans);
+};
+
+export const isStatusPaid = (statusData) => {
+  if (!statusData || typeof statusData !== 'object') return false;
+  const txnRespCode = String(statusData.txnResponseCode || '').trim();
+  const respCode = String(statusData.responseCode || '').trim();
+  const txnStatus = String(statusData.txnStatus || '').trim().toUpperCase();
+  return (
+    txnRespCode === '0000' ||
+    txnRespCode === '000' ||
+    txnRespCode === '0000/000' ||
+    txnStatus === 'SUC' ||
+    txnStatus === 'SUCCESS' ||
+    (respCode === '0000' && txnStatus !== 'REJ' && txnStatus !== 'FAIL' && txnStatus !== 'PEN')
+  );
+};
+
 export const initiateSale = async ({
   merchantTxnNo,
   amount,
@@ -59,6 +103,12 @@ export const initiateSale = async ({
   addlParam2 = ''
 }) => {
   const config = await getConfig();
+  if (!config.key) {
+    return {
+      success: false,
+      message: 'ICICI Production Secret Key (ICICI_KEY) is not configured yet.'
+    };
+  }
 
   // Clean and format mobile number (ensure 10 to 12 digits)
   const cleanMobile = String(customerMobile || '9869983860').replace(/[^0-9]/g, '');
@@ -85,7 +135,7 @@ export const initiateSale = async ({
     returnURL: finalReturnURL,
     txnDate: txnDate,
     customerMobileNo: mobile,
-    customerName: customerName || 'Shri Sai Devotee',
+    customerName: String(customerName || 'Shri Sai Devotee').trim().slice(0, 60),
     addlParam1: String(addlParam1),
     addlParam2: String(addlParam2)
   };
@@ -93,6 +143,8 @@ export const initiateSale = async ({
   payload.secureHash = calculateSecureHash(payload, config.key);
 
   console.log('[ICICI PG] Initiating sale request:', {
+    merchantId: config.merchantId,
+    aggregatorID: config.aggregatorID,
     merchantTxnNo,
     amount: formattedAmount,
     customerMobile: mobile,
@@ -128,13 +180,16 @@ export const initiateSale = async ({
 
   return {
     success: false,
-    message: data.respdescription || data.responseCode || 'Failed to initiate payment with ICICI Bank Gateway',
+    message: data.responseDescription || data.respdescription || data.responseCode || 'Failed to initiate payment with ICICI Bank Gateway',
     data
   };
 };
 
 export const checkPaymentStatus = async (merchantTxnNo) => {
   const config = await getConfig();
+  if (!config.key) {
+    throw new Error('ICICI Production Secret Key (ICICI_KEY) is not configured');
+  }
 
   const payload = {
     aggregatorID: config.aggregatorID,
@@ -152,13 +207,20 @@ export const checkPaymentStatus = async (merchantTxnNo) => {
     body: JSON.stringify(payload)
   });
 
-  return await response.json();
+  const text = await response.text();
+  try {
+    return JSON.parse(text);
+  } catch {
+    throw new Error(`Invalid JSON from ICICI Status API: ${text}`);
+  }
 };
 
 export default {
+  getConfig,
   initiateSale,
   checkPaymentStatus,
   calculateSecureHash,
+  verifyCallbackHash,
+  isStatusPaid,
   formatTxnDate
 };
-

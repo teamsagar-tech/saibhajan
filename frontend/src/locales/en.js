@@ -165,6 +165,11 @@ const en = {
     openHours: "Open Hours",
     formTitle: "Send a Message",
     btnSend: "Send Message"
+  },
+  registration: {
+    totalDevotees: "Total Devotees",
+    closesIn: "Registration Closes In",
+    closesOn: "Registration Closes On"
   }
 };
 

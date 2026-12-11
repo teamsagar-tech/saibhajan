@@ -94,7 +94,7 @@ const ImageSlider = () => {
         {/* Action Buttons on Hero */}
         <div className="flex flex-wrap justify-center gap-3 pt-3">
           <Link
-            to="/v2/padyatra"
+            to="/padyatra"
             className="px-6 py-2.5 rounded-full bg-[#9A1C1F] hover:bg-[#7D1618] text-white font-serif font-bold text-xs md:text-sm tracking-wide shadow-lg shadow-red-950/40 transition-all hover:scale-102 cursor-pointer"
           >
             पदयात्रा माहिती
@@ -469,7 +469,7 @@ const HomePageV2 = () => {
 
               <div className="pt-2">
                 <Link
-                  to="/v2/history"
+                  to="/history"
                   className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-[#9A1C1F] hover:bg-[#7D1618] text-white font-serif font-bold text-sm tracking-wide shadow-md transition-all group cursor-pointer"
                 >
                   <span>{lang === 'mr' ? 'संपूर्ण इतिहास व कालक्रम पहा' : 'Explore Sacred Journey Timeline'}</span>
@@ -675,7 +675,7 @@ const HomePageV2 = () => {
                     <span>{lang === 'mr' ? '१८ प्रासादिक आरत्या व भजने' : '18 Sacred Aartis & Bhajans'}</span>
                   </div>
                   <Link 
-                    to="/v2/gallery?tab=audio" 
+                    to="/gallery?tab=audio" 
                     className="text-xs uppercase tracking-wider text-amber-300 hover:text-amber-200 font-bold transition-colors inline-flex items-center gap-1"
                   >
                     <span>{lang === 'mr' ? 'सर्व १८ ट्रॅक' : 'All 18 Tracks'}</span>
@@ -794,7 +794,7 @@ const HomePageV2 = () => {
               {/* View All Tracks Link */}
               <div className="pt-4 border-t border-amber-900/60 mt-4">
                 <Link
-                  to="/v2/gallery?tab=audio"
+                  to="/gallery?tab=audio"
                   className="w-full py-2.5 rounded-full border border-amber-600/40 hover:bg-amber-500/10 text-amber-200 text-center text-xs uppercase tracking-widest font-bold transition-all block cursor-pointer"
                 >
                   {lang === 'mr' ? 'संपूर्ण १८ आरत्या व ऑडिओ संग्रह पहा' : 'Explore All 18 Audio Tracks'} →
@@ -829,7 +829,7 @@ const HomePageV2 = () => {
             </div>
 
             <Link
-              to="/v2/articles"
+              to="/articles"
               className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-white hover:bg-amber-50 border border-amber-300 text-stone-800 hover:text-[#9A1C1F] font-bold text-xs md:text-sm tracking-wide shadow-xs transition-all self-start md:self-auto cursor-pointer"
             >
               <span>{lang === 'mr' ? 'सर्व लेख पहा' : 'View All Articles'}</span>
@@ -1005,7 +1005,7 @@ const HomePageV2 = () => {
           {/* Bottom Explore Button */}
           <div className="text-center pt-4">
             <Link
-              to="/v2/articles"
+              to="/articles"
               className="inline-flex items-center gap-2 px-9 py-3.5 rounded-full bg-[#9A1C1F] hover:bg-[#7D1618] text-white font-serif font-bold text-sm tracking-wide shadow-lg shadow-red-950/30 transition-all cursor-pointer"
             >
               <BookOpen size={16} />

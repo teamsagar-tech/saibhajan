@@ -176,7 +176,7 @@ export const padyatraEn = {
       [
         { name: 'Avinash Kokate', phone: '9819640501', phoneRaw: '+919819640501' },
         { name: 'Santosh (Dada) Dahitule', phone: '8169793493', phoneRaw: '+918169793493' },
-        { name: 'Nitin Devrukar', phone: '9867111490', phoneRaw: '+919867111490' }
+        { name: 'Nitin Devrukhkar', phone: '9867111490', phoneRaw: '+919867111490' }
       ]
     ],
     addressLabel: 'Registered Office Address',

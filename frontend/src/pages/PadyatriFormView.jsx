@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useSearchParams, useNavigate } from 'react-router-dom';
-import { Printer, ArrowLeft, CheckCircle, AlertCircle, Info } from 'lucide-react';
+import { Printer, ArrowLeft, CheckCircle, AlertCircle, Info, Download } from 'lucide-react';
 
 export default function PadyatriFormView({ isAdmin = false }) {
   const { id } = useParams();
@@ -14,8 +14,12 @@ export default function PadyatriFormView({ isAdmin = false }) {
   const [viewMode, setViewMode] = useState(isAdmin ? 'full' : 'receipt_only');
 
   useEffect(() => {
+    if (isAdmin && !localStorage.getItem('adminToken')) {
+      navigate('/admin/login', { replace: true });
+      return;
+    }
     fetchRegistration();
-  }, [id]);
+  }, [id, isAdmin]);
 
   const fetchRegistration = async () => {
     setLoading(true);
@@ -23,30 +27,55 @@ export default function PadyatriFormView({ isAdmin = false }) {
     try {
       const headers = {};
       const token = localStorage.getItem('adminToken');
-      if (isAdmin && token) {
+      if (isAdmin) {
+        if (!token) {
+          navigate('/admin/login', { replace: true });
+          return;
+        }
         headers['Authorization'] = `Bearer ${token}`;
       }
 
-      // First try /api/registrations/:id
-      const res = await fetch(`/api/registrations/${id}`, { headers });
+      const sessionParam = searchParams.get('session') || searchParams.get('token');
+      const queryParts = [];
+      if (isAdmin) queryParts.push('admin=true');
+      if (!isAdmin && sessionParam) queryParts.push(`session=${encodeURIComponent(sessionParam)}`);
+      const queryStr = queryParts.length > 0 ? `?${queryParts.join('&')}` : '';
+
+      const res = await fetch(`/api/registrations/${id}${queryStr}`, {
+        headers,
+        credentials: 'include'
+      });
+
+      if (res.status === 401 || res.status === 403) {
+        if (isAdmin) {
+          localStorage.removeItem('adminToken');
+          localStorage.removeItem('adminUser');
+          navigate('/admin/login', { replace: true });
+        } else {
+          navigate('/payment', { replace: true });
+        }
+        return;
+      }
+
       const data = await res.json();
       if (data.success && data.data) {
         setRegistration(data.data);
       } else {
-        // Fallback for admin endpoint if needed
-        if (isAdmin && token) {
-          const adminRes = await fetch(`/api/admin/registrations/${id}`, { headers });
-          const adminData = await adminRes.json();
-          if (adminData.success && adminData.data) {
-            setRegistration(adminData.data);
-            return;
-          }
-        }
         setError(data.message || 'नोंदणी सापडली नाही (Registration not found)');
+        if (!isAdmin) {
+          setTimeout(() => {
+            window.location.replace('/');
+          }, 800);
+        }
       }
     } catch (err) {
       console.error(err);
       setError('फॉर्म लोड करताना त्रुटी आली. कृपया पुन्हा प्रयत्न करा.');
+      if (!isAdmin) {
+        setTimeout(() => {
+          window.location.replace('/');
+        }, 800);
+      }
     } finally {
       setLoading(false);
     }
@@ -92,12 +121,15 @@ export default function PadyatriFormView({ isAdmin = false }) {
         <div className="bg-white p-8 rounded-2xl shadow-md max-w-md w-full text-center border border-red-100">
           <AlertCircle className="w-12 h-12 text-red-500 mx-auto mb-3" />
           <h2 className="text-xl font-bold text-slate-800 mb-2">त्रुटी / Error</h2>
-          <p className="text-slate-600 mb-6">{error || 'नोंदणी सापडली नाही'}</p>
+          <p className="text-slate-600 mb-3">{error || 'नोंदणी सापडली नाही'}</p>
+          {!isAdmin && (
+            <p className="text-xs text-slate-400 mb-5">मुख्य पृष्ठावर पुनर्निर्देशित करत आहे...</p>
+          )}
           <button
-            onClick={() => navigate(-1)}
+            onClick={() => (isAdmin ? navigate('/admin/dashboard/registrations') : window.location.replace('/'))}
             className="px-5 py-2.5 bg-red-600 text-white rounded-xl font-medium hover:bg-red-700 transition-colors inline-flex items-center cursor-pointer"
           >
-            <ArrowLeft className="w-4 h-4 mr-2" /> परत जा
+            <ArrowLeft className="w-4 h-4 mr-2" /> {isAdmin ? 'परत जा' : 'मुख्य पृष्ठावर जा'}
           </button>
         </div>
       </div>
@@ -120,8 +152,23 @@ export default function PadyatriFormView({ isAdmin = false }) {
     }
   };
 
+  const formatToDDMMYYYY = (dateStr) => {
+    if (!dateStr) return '';
+    const cleanStr = String(dateStr).split('T')[0].trim();
+    const parts = cleanStr.split('-');
+    if (parts.length === 3 && parts[0].length === 4) {
+      const [year, month, day] = parts;
+      return `${day.padStart(2, '0')}/${month.padStart(2, '0')}/${year}`;
+    }
+    return dateStr;
+  };
+
   const regDate = formatDate(registration.createdAt);
-  const dobDate = registration.dateOfBirth || '';
+  const dobDate = formatToDDMMYYYY(registration.dateOfBirth);
+
+  const guardianDetails = registration.guardianName 
+    ? `${registration.guardianName}${registration.guardianRelationship ? ` (${registration.guardianRelationship}${registration.guardianMobileNumber ? `, ${registration.guardianMobileNumber}` : ''})` : (registration.guardianMobileNumber ? ` (${registration.guardianMobileNumber})` : '')}`
+    : (registration.guardianMobileNumber || registration.homeContactNumber || registration.emergencyContact || '—');
 
   // Calculate year for Mandal: founded 1999, so current year - 1999 + 1
   const eventYearNum = registration.year || 2026;
@@ -169,9 +216,9 @@ export default function PadyatriFormView({ isAdmin = false }) {
           </span>
         </div>
 
-        <div className="flex items-center space-x-2">
+        <div className="flex flex-wrap items-center gap-2">
           {isAdmin && (
-            <div className="flex items-center bg-white rounded-xl p-1 border border-slate-200 shadow-xs text-xs font-semibold mr-2">
+            <div className="flex items-center bg-white rounded-xl p-1 border border-slate-200 shadow-xs text-xs font-semibold mr-1">
               <button
                 type="button"
                 onClick={() => setViewMode('full')}
@@ -187,6 +234,28 @@ export default function PadyatriFormView({ isAdmin = false }) {
                 केवळ पावती (Receipt Only)
               </button>
             </div>
+          )}
+          {registration.receiptPdfUrl && (
+            <a
+              href={registration.receiptPdfUrl}
+              download={`Saibhajan_Receipt_${registration.formNumber}.pdf`}
+              target="_blank"
+              rel="noreferrer"
+              className="flex items-center px-4 py-2.5 bg-orange-600 hover:bg-orange-700 text-white rounded-xl shadow-md transition-all font-semibold text-xs md:text-sm cursor-pointer"
+            >
+              <Download className="w-4 h-4 mr-1.5" /> पावती PDF
+            </a>
+          )}
+          {registration.idCardPdfUrl && (
+            <a
+              href={registration.idCardPdfUrl}
+              download={`Saibhajan_ID_Card_${registration.formNumber}.pdf`}
+              target="_blank"
+              rel="noreferrer"
+              className="flex items-center px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl shadow-md transition-all font-semibold text-xs md:text-sm cursor-pointer"
+            >
+              <Download className="w-4 h-4 mr-1.5" /> ओळखपत्र PDF
+            </a>
           )}
           <button
             onClick={handlePrint}
@@ -329,8 +398,8 @@ export default function PadyatriFormView({ isAdmin = false }) {
                   </div>
                   <div className="flex items-baseline">
                     <span className="text-[#e3000f] font-bold whitespace-nowrap mr-1 text-[11px] md:text-xs">घरचा संपर्क क्रं. :</span>
-                    <div className="flex-1 border-b border-[#e3000f] pb-0.5 text-slate-900 font-semibold tracking-wider text-xs">
-                      {registration.homeContactNumber || registration.emergencyContact || '—'}
+                    <div className="flex-1 border-b border-[#e3000f] pb-0.5 text-slate-900 font-medium text-[11px] truncate">
+                      {guardianDetails}
                     </div>
                   </div>
                 </div>
@@ -431,8 +500,8 @@ export default function PadyatriFormView({ isAdmin = false }) {
             <div className="grid grid-cols-2 gap-2 text-xs">
               <div className="flex items-baseline">
                 <span className="text-[#e3000f] font-bold whitespace-nowrap mr-1 text-[11px] md:text-xs">टीप :</span>
-                <div className="flex-1 border-b border-[#e3000f] pb-0.5 text-slate-800 text-[11px]">
-                  {registration.guardianName ? `पालक: ${registration.guardianName} (${registration.guardianRelationship || 'Guardian'}, ${registration.guardianMobileNumber || ''})` : 'साई सेवा'}
+                <div className="flex-1 border-b border-[#e3000f] pb-0.5 text-slate-800 text-[11px] truncate">
+                  {registration.medicalHistory ? `वैद्यकीय इतिहास: ${registration.medicalHistory}` : (registration.remarks || 'साई सेवा')}
                 </div>
               </div>
 
@@ -631,7 +700,7 @@ export default function PadyatriFormView({ isAdmin = false }) {
               <div>अतुल कांबळे : <span className="font-semibold text-slate-800">8433 706 772</span></div>
               <div>अविनाश कोकाटे : <span className="font-semibold text-slate-800">9819 640 501</span></div>
               <div>संतोष (दादा) दहितुले : <span className="font-semibold text-slate-800">8169 793 493</span></div>
-              <div>नितीन देवरुकर : <span className="font-semibold text-slate-800">9867 111 490</span></div>
+              <div>नितीन देवरुखकर : <span className="font-semibold text-slate-800">9867 111 490</span></div>
             </div>
           </div>
 

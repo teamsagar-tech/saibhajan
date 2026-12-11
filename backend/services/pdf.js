@@ -10,7 +10,7 @@ export const generateIDCardAndReceipt = async (registration, payment) => {
       const doc = new PDFDocument({ size: 'A4', margin: 0 });
       const filename = `ID_Receipt_${registration.formNumber}.pdf`;
       const pdfPath = path.join(process.cwd(), 'uploads', filename);
-      
+
       const writeStream = fs.createWriteStream(pdfPath);
       doc.pipe(writeStream);
 
@@ -44,11 +44,11 @@ export const generateIDCardAndReceipt = async (registration, payment) => {
         doc.rect(50, 50, 500, 250).stroke();
       }
       doc.fontSize(20).text('SAIBHAJAN PADYATRA 2026', 0, 70, { align: 'center' });
-      
+
       // If we had a Marathi font, we would load it here. For now, PDFKit default font does not support complex Devanagari well, 
       // but we will output it (it might require font registration later).
       // doc.font('path/to/mangal.ttf'); // Needed for real Marathi support
-      
+
       doc.fontSize(14).text(`Form No: ${registration.formNumber}`, 70, 120);
       doc.text(`Name (English): ${registration.fullName}`, 70, 140);
       doc.text(`Name (Marathi): ${registration.marathiName || 'N/A'}`, 70, 160);
@@ -56,7 +56,7 @@ export const generateIDCardAndReceipt = async (registration, payment) => {
       doc.text(`DOB: ${registration.dateOfBirth}`, 70, 180);
       doc.text(`Blood Group: ${registration.bloodGroup}`, 70, 200);
       doc.text(`Mobile: ${registration.mobileNumber}`, 70, 220);
-      
+
       doc.image(qrDataUrl, 400, 120, { width: 100 });
 
       // Receipt Section (Bottom half)
@@ -86,10 +86,10 @@ export const generateBatchIDCards = async (registrations) => {
         return reject(new Error("No registrations provided"));
       }
 
-      const doc = new PDFDocument({ size: 'A4', margin: 0 });
+      const doc = new PDFDocument({ autoFirstPage: false, margin: 0 });
       const filename = `Batch_ID_Cards_${Date.now()}.pdf`;
       const pdfPath = path.join(process.cwd(), 'uploads', filename);
-      
+
       const writeStream = fs.createWriteStream(pdfPath);
       doc.pipe(writeStream);
 
@@ -120,8 +120,13 @@ export const generateBatchIDCards = async (registrations) => {
         }
       }
       if (!bgPath) {
+        const template2026 = path.join(process.cwd(), 'assets', 'templates', 'id_2026_front.jpg');
         const defaultTemplate = path.join(process.cwd(), 'uploads', 'templates', 'id_card_template_2025.jpg');
-        if (fs.existsSync(defaultTemplate)) bgPath = defaultTemplate;
+        if (fs.existsSync(template2026)) {
+          bgPath = template2026;
+        } else if (fs.existsSync(defaultTemplate)) {
+          bgPath = defaultTemplate;
+        }
       }
 
       // Fetch Studio layout configuration
@@ -136,49 +141,56 @@ export const generateBatchIDCards = async (registrations) => {
       }
 
       const elements = config?.elements || {
-        photo: { x: 28.2, y: 45.6, width: 43.6, height: 33.8, enabled: true },
-        kramank: { x: 48.0, y: 40.2, fontSize: 24, color: '#b91c1c', enabled: true },
-        name: { x: 6.0, y: 80.8, width: 88.0, fontSize: 20, enabled: true },
-        bloodGroup: { x: 8.0, y: 87.0, fontSize: 13, color: '#dc2626', enabled: true },
-        mobileNumber: { x: 35.0, y: 87.0, fontSize: 13, color: '#1e293b', enabled: true },
-        emergencyContact: { x: 8.0, y: 90.8, fontSize: 11, color: '#475569', enabled: true },
-        qrCode: { x: 77.5, y: 85.0, width: 14.5, height: 11.2, enabled: true }
+        photo: { x: 30.19, y: 43.56, width: 39.62, height: 28.61, enabled: true },
+        kramank: { x: 31.08, y: 35.6, width: 37.74, height: 6.7, fontSize: 30, textAlign: 'center', color: '#b91c1c', enabled: true },
+        name: { x: 15.29, y: 74.77, width: 69.22, height: 7.35, fontSize: 22, textAlign: 'center', color: '#0f172a', enabled: true },
+        bloodGroup: { x: 8.0, y: 87.0, fontSize: 13, color: '#dc2626', enabled: false },
+        mobileNumber: { x: 35.0, y: 87.0, fontSize: 13, color: '#1e293b', enabled: false },
+        emergencyContact: { x: 8.0, y: 90.8, fontSize: 11, color: '#475569', enabled: false },
+        qrCode: { x: 42.7, y: 84.07, width: 16.68, height: 10.92, enabled: true }
       };
 
-      const cardWidth = 595.28;
-      const cardHeight = 841.89;
+      // Use exact 1007 x 1538 card aspect ratio (245.5 x 374.4 pts) so template & overlays never stretch
+      const cardWidth = 245.5;
+      const cardHeight = 374.4;
+      const fontScale = cardWidth / 420; // IDCardCanvas preview uses 420px width
 
       for (let i = 0; i < registrations.length; i++) {
         const registration = registrations[i];
-        
-        if (i > 0) {
-          doc.addPage();
-        }
+
+        doc.addPage({ size: [cardWidth, cardHeight], margin: 0 });
 
         // 1. Draw Template Background
         if (bgPath) {
           doc.image(bgPath, 0, 0, { width: cardWidth, height: cardHeight });
         } else {
           doc.fillColor('black');
-          doc.rect(50, 50, 500, 250).stroke();
+          doc.rect(20, 20, cardWidth - 40, cardHeight - 40).stroke();
         }
 
         // 2. Draw Devotee Photo ("phptp")
-        if (elements.photo && elements.photo.enabled !== false && registration.photoUrl) {
+        if (elements.photo && elements.photo.enabled !== false) {
           try {
-            const cleanPhotoPath = registration.photoUrl.startsWith('/') ? registration.photoUrl.slice(1) : registration.photoUrl;
-            const fullPhotoPath = path.join(process.cwd(), cleanPhotoPath);
-            if (fs.existsSync(fullPhotoPath)) {
+            let fullPhotoPath = null;
+            if (registration.photoUrl) {
+              const cleanPhotoPath = registration.photoUrl.startsWith('/') ? registration.photoUrl.slice(1) : registration.photoUrl;
+              const candidate = path.join(process.cwd(), cleanPhotoPath);
+              if (fs.existsSync(candidate)) fullPhotoPath = candidate;
+            }
+            if (!fullPhotoPath && registration.formNumber === 0) {
+              const saiFallback = path.join(process.cwd(), 'assets', 'templates', 'saibaba_color_portrait.jpg');
+              if (fs.existsSync(saiFallback)) fullPhotoPath = saiFallback;
+            }
+            if (fullPhotoPath) {
               const px = (elements.photo.x / 100) * cardWidth;
               const py = (elements.photo.y / 100) * cardHeight;
               const pw = (elements.photo.width / 100) * cardWidth;
               const ph = (elements.photo.height / 100) * cardHeight;
 
               doc.save();
-              // Clip rounded rect
-              doc.roundedRect(px, py, pw, ph, 8).clip();
+              doc.roundedRect(px, py, pw, ph, 3).clip();
               doc.image(fullPhotoPath, px, py, {
-                fit: [pw, ph],
+                cover: [pw, ph],
                 align: 'center',
                 valign: 'center'
               });
@@ -189,42 +201,65 @@ export const generateBatchIDCards = async (registrations) => {
           }
         }
 
-        // 3. Draw Kramank ("Padyatri kramank")
+        // 3. Draw Kramank ("Padyatri kramank") — optically centered inside box
         if (elements.kramank && elements.kramank.enabled !== false) {
           const kx = (elements.kramank.x / 100) * cardWidth;
           const ky = (elements.kramank.y / 100) * cardHeight;
-          const rawNum = registration.formNumber === 0 ? 'ॐ' : (registration.formNumber || registration.id || 'N/A');
-          
+          const kw = ((elements.kramank.width || 37.74) / 100) * cardWidth;
+          const kh = ((elements.kramank.height || 6.7) / 100) * cardHeight;
+          const rawNum = registration.formNumber === 0 ? 'ॐ' : String(registration.formNumber || registration.id || 'N/A');
+          const kFontSize = Math.round(((elements.kramank.fontSize || 30) * fontScale) * 10) / 10;
+
           doc.save();
-          if (hasPoppins) {
+          if (registration.formNumber === 0 && hasDevanagari) {
+            doc.font('Devanagari-Bold');
+          } else if (hasPoppins) {
             doc.font('Poppins-SemiBold');
           } else if (hasDevanagari) {
             doc.font('Devanagari-Bold');
           } else {
             doc.font('Helvetica-Bold');
           }
-          doc.fontSize(elements.kramank.fontSize || 22)
-             .fillColor(elements.kramank.color || '#b91c1c')
-             .text(String(rawNum), kx, ky, { lineBreak: false });
+          const isOm = registration.formNumber === 0;
+          doc.fontSize(isOm ? 18 : rawNum.length > 3 ? Math.min(kFontSize, 18) : Math.max(kFontSize, 21));
+          const kTextH = doc.heightOfString(rawNum, { width: kw, lineBreak: false });
+          // Optical baseline offset so digits & ॐ sit dead-center vertically below "पदयात्री क्र." pill
+          const centeredY = ky + (kh - kTextH) / 2 + (isOm ? 4.5 : 2.5);
+          doc.fillColor(elements.kramank.color || '#b91c1c')
+            .text(rawNum, kx, centeredY, {
+              width: kw,
+              align: elements.kramank.textAlign || 'center',
+              lineBreak: false
+            });
           doc.restore();
         }
 
-        // 4. Draw Name ("name & other details")
+        // 4. Draw Name ("name & other details") — optically centered inside white banner
         if (elements.name && elements.name.enabled !== false) {
           const nx = (elements.name.x / 100) * cardWidth;
           const ny = (elements.name.y / 100) * cardHeight;
-          const nw = (elements.name.width / 100) * cardWidth;
-          const nameText = registration.marathiName || registration.fullName || '';
+          const nw = ((elements.name.width || 69.22) / 100) * cardWidth;
+          const nh = ((elements.name.height || 7.35) / 100) * cardHeight;
+          const nameText = String(registration.marathiName || registration.fullName || '').trim();
+          const baseNameSize = nameText.length > 26 ? 11 : nameText.length > 20 ? 12.5 : 13.5;
 
           doc.save();
-          if (hasDevanagari) {
+          if (hasPoppins) {
+            doc.font('Poppins-SemiBold');
+          } else if (hasDevanagari && !/[A-Za-z]/.test(nameText)) {
             doc.font('Devanagari-Bold');
           } else {
             doc.font('Helvetica-Bold');
           }
-          doc.fontSize(elements.name.fontSize || 20)
-             .fillColor(elements.name.color || '#0f172a')
-             .text(nameText, nx, ny, { width: nw, align: elements.name.textAlign || 'center' });
+          doc.fontSize(baseNameSize);
+          const nTextH = doc.heightOfString(nameText, { width: nw, lineBreak: false });
+          const centeredY = ny + (nh - nTextH) / 2;
+          doc.fillColor(elements.name.color || '#0f172a')
+            .text(nameText, nx, centeredY, {
+              width: nw,
+              align: elements.name.textAlign || 'center',
+              lineBreak: false
+            });
           doc.restore();
         }
 
@@ -239,9 +274,9 @@ export const generateBatchIDCards = async (registrations) => {
           } else {
             doc.font('Helvetica-Bold');
           }
-          doc.fontSize(elements.bloodGroup.fontSize || 12)
-             .fillColor(elements.bloodGroup.color || '#dc2626')
-             .text(`रक्तगट: ${registration.bloodGroup}`, bx, by, { lineBreak: false });
+          doc.fontSize(Math.round((elements.bloodGroup.fontSize || 12) * fontScale))
+            .fillColor(elements.bloodGroup.color || '#dc2626')
+            .text(`रक्तगट: ${registration.bloodGroup}`, bx, by, { lineBreak: false });
           doc.restore();
         }
 
@@ -256,13 +291,13 @@ export const generateBatchIDCards = async (registrations) => {
           } else {
             doc.font('Helvetica-Bold');
           }
-          doc.fontSize(elements.mobileNumber.fontSize || 12)
-             .fillColor(elements.mobileNumber.color || '#1e293b')
-             .text(`मो.: ${registration.mobileNumber}`, mx, my, { lineBreak: false });
+          doc.fontSize(Math.round((elements.mobileNumber.fontSize || 12) * fontScale))
+            .fillColor(elements.mobileNumber.color || '#1e293b')
+            .text(`मो.: ${registration.mobileNumber}`, mx, my, { lineBreak: false });
           doc.restore();
         }
 
-        // 7. Draw QR Code
+        // 7. Draw QR Code — centered cleanly inside bottom white square
         if (elements.qrCode && elements.qrCode.enabled !== false) {
           try {
             const qrDataUrl = await QRCode.toDataURL(JSON.stringify({
@@ -271,16 +306,18 @@ export const generateBatchIDCards = async (registrations) => {
               mobile: registration.mobileNumber,
               bloodGroup: registration.bloodGroup,
               year: registration.year || 2026
-            }));
+            }), { margin: 0, errorCorrectionLevel: 'M' });
 
             const qx = (elements.qrCode.x / 100) * cardWidth;
             const qy = (elements.qrCode.y / 100) * cardHeight;
-            const qw = (elements.qrCode.width / 100) * cardWidth;
+            const qw = ((elements.qrCode.width || 16.68) / 100) * cardWidth;
+            const qh = ((elements.qrCode.height || 10.92) / 100) * cardHeight;
+            const qrSide = Math.min(qw, qh);
+            const drawX = qx + (qw - qrSide) / 2;
+            const drawY = qy + (qh - qrSide) / 2;
 
-            // White rounded box behind QR
             doc.save();
-            doc.roundedRect(qx, qy, qw, qw, 4).fill('#ffffff');
-            doc.image(qrDataUrl, qx + 2, qy + 2, { width: qw - 4 });
+            doc.image(qrDataUrl, drawX, drawY, { width: qrSide, height: qrSide });
             doc.restore();
           } catch (qrErr) {
             console.error('Error drawing QR code on batch PDF:', qrErr);

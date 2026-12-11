@@ -2,6 +2,7 @@ import React, { useRef, useState, useEffect } from 'react';
 import QRCode from 'qrcode';
 import { User, QrCode, Phone, HeartPulse, ShieldAlert, Tag, Sparkles } from 'lucide-react';
 import { toDevanagariDigits } from './IDCardExporter';
+import { getAuthMediaUrl } from './idCardDefaultConfig';
 
 export default function IDCardCanvas({
   config,
@@ -174,9 +175,9 @@ export default function IDCardCanvas({
         className="relative bg-white shadow-2xl rounded-2xl overflow-hidden border border-slate-200/80 transition-shadow"
         style={{
           width: '420px',
-          height: `${420 / config.aspectRatio}px`, // ~543px at 420px width
+          height: `${420 / config.aspectRatio}px`,
           aspectRatio: `${config.aspectRatio}`,
-          backgroundImage: `url(${config.backgroundUrl || '/id_card_template_2025.jpg'})`,
+          backgroundImage: `url(${config.backgroundUrl || '/id_2026_front.jpg'})`,
           backgroundSize: '100% 100%',
           backgroundRepeat: 'no-repeat',
           backgroundPosition: 'center',
@@ -238,7 +239,7 @@ export default function IDCardCanvas({
             >
               {devotee.photoUrl || devotee.photo ? (
                 <img
-                  src={devotee.photoUrl || devotee.photo}
+                  src={getAuthMediaUrl(devotee.photoUrl || devotee.photo)}
                   alt={devotee.fullName}
                   className="w-full h-full object-cover"
                   onError={(e) => {
@@ -271,7 +272,14 @@ export default function IDCardCanvas({
             style={{
               left: `${elements.kramank.x}%`,
               top: `${elements.kramank.y}%`,
-              width: elements.kramank.width ? `${elements.kramank.width}%` : 'auto'
+              width: elements.kramank.width ? `${elements.kramank.width}%` : 'auto',
+              height: elements.kramank.height ? `${elements.kramank.height}%` : undefined,
+              justifyContent:
+                (elements.kramank.textAlign || 'center') === 'center'
+                  ? 'center'
+                  : elements.kramank.textAlign === 'right'
+                  ? 'flex-end'
+                  : 'flex-start'
             }}
           >
             {/* Selection Tag */}
@@ -284,13 +292,13 @@ export default function IDCardCanvas({
             <div
               style={{
                 fontFamily: elements.kramank.fontFamily || "'Poppins', 'Noto Sans Devanagari', sans-serif",
-                fontSize: `${elements.kramank.fontSize || 24}px`,
+                fontSize: `${elements.kramank.fontSize || 28}px`,
                 fontWeight: elements.kramank.fontWeight || '900',
                 color: elements.kramank.color || '#b91c1c',
-                textAlign: elements.kramank.textAlign || 'left',
+                textAlign: elements.kramank.textAlign || 'center',
                 lineHeight: 1
               }}
-              className="select-none tracking-wide"
+              className="w-full select-none tracking-wide"
             >
               {elements.kramank.prefix}
               {devotee.formNumber === 0
@@ -318,7 +326,8 @@ export default function IDCardCanvas({
             style={{
               left: `${elements.name.x}%`,
               top: `${elements.name.y}%`,
-              width: `${elements.name.width || 88}%`,
+              width: `${elements.name.width || 69.22}%`,
+              height: elements.name.height ? `${elements.name.height}%` : undefined,
               textAlign: elements.name.textAlign || 'center'
             }}
           >
@@ -511,9 +520,10 @@ export default function IDCardCanvas({
             )}
 
             <div
-              className="w-full h-full bg-white p-1 rounded-md shadow-md border border-slate-200 flex items-center justify-center overflow-hidden"
+              className="w-full h-full bg-white flex items-center justify-center overflow-hidden"
               style={{
-                borderRadius: `${elements.qrCode.borderRadius || 6}px`
+                padding: `${elements.qrCode.padding ?? 0}px`,
+                borderRadius: `${elements.qrCode.borderRadius ?? 2}px`
               }}
             >
               {qrDataUrl ? (

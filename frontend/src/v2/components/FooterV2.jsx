@@ -31,15 +31,12 @@ const FooterV2 = () => {
               {t('footer.quickLinks', 'Quick Links')}
             </h3>
             <ul className="grid grid-cols-2 gap-2 text-sm">
-              <li><Link to="/v2" className="hover:text-orange-400 transition-colors">Home</Link></li>
-              <li><Link to="/v2/about" className="hover:text-orange-400 transition-colors">About Us</Link></li>
-              <li><Link to="/v2/articles" className="hover:text-orange-400 transition-colors font-medium text-amber-200">Articles (लेख)</Link></li>
-              <li><Link to="/v2/padyatra" className="hover:text-orange-400 transition-colors">Padyatra Info</Link></li>
-              <li><Link to="/v2/events" className="hover:text-orange-400 transition-colors">Events</Link></li>
-              <li><Link to="/v2/gallery" className="hover:text-orange-400 transition-colors">Gallery</Link></li>
-              <li><Link to="/v2/sahkarya" className="hover:text-orange-400 transition-colors font-semibold text-amber-200">सहकार्य मंडळ (Sahkarya)</Link></li>
-              <li><Link to="/register" className="hover:text-amber-300 font-bold transition-colors">Padayatra Registration</Link></li>
-              <li><Link to="/v2/contact" className="hover:text-orange-400 transition-colors">Contact Us</Link></li>
+              <li><Link to="/padyatra" className="hover:text-orange-400 transition-colors">Padyatra Info (पदयात्रा)</Link></li>
+              <li><Link to="/register" className="hover:text-amber-300 font-bold transition-colors">Padayatra Registration (नोंदणी)</Link></li>
+              <li><Link to="/terms" className="hover:text-orange-400 transition-colors">Terms & Conditions</Link></li>
+              <li><Link to="/privacy" className="hover:text-orange-400 transition-colors">Privacy Policy</Link></li>
+              <li><Link to="/cancellation" className="hover:text-orange-400 transition-colors">Refund & Cancellation</Link></li>
+              <li><Link to="/shipping" className="hover:text-orange-400 transition-colors">Shipping & Delivery</Link></li>
               <li><Link to="/admin/login" className="hover:text-orange-400 transition-colors text-stone-500">Admin Login</Link></li>
             </ul>
           </div>
