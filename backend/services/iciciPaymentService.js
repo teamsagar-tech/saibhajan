@@ -114,6 +114,20 @@ export const initiateSale = async ({
   const cleanMobile = String(customerMobile || '9869983860').replace(/[^0-9]/g, '');
   const mobile = cleanMobile.length === 10 ? `91${cleanMobile}` : cleanMobile;
 
+  // ICICI Orange PG strictly enforces ASCII letters & spaces only for customerName (rejects Marathi/Devanagari & symbols)
+  const sanitizedName = String(customerName || '')
+    .replace(/[^A-Za-z ]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 50);
+  const safeCustomerName = sanitizedName.length >= 2 ? sanitizedName : 'Shri Sai Devotee';
+
+  // ICICI also validates email format strictly — fallback to trust email if empty or malformed
+  const rawEmail = String(customerEmail || '').trim();
+  const safeEmail = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(rawEmail)
+    ? rawEmail
+    : 'info@shreesaibhajan.org';
+
   const txnDate = formatTxnDate();
   const formattedAmount = Number(amount).toFixed(2);
 
@@ -130,12 +144,12 @@ export const initiateSale = async ({
     amount: formattedAmount,
     currencyCode: '356', // INR
     payType: '0',
-    customerEmailID: customerEmail || 'info@shreesaibhajan.org',
+    customerEmailID: safeEmail,
     transactionType: 'SALE',
     returnURL: finalReturnURL,
     txnDate: txnDate,
     customerMobileNo: mobile,
-    customerName: String(customerName || 'Shri Sai Devotee').trim().slice(0, 60),
+    customerName: safeCustomerName,
     addlParam1: String(addlParam1),
     addlParam2: String(addlParam2)
   };
@@ -180,7 +194,7 @@ export const initiateSale = async ({
 
   return {
     success: false,
-    message: data.responseDescription || data.respdescription || data.responseCode || 'Failed to initiate payment with ICICI Bank Gateway',
+    message: data.errorMsg || data.responseDescription || data.respdescription || data.responseCode || 'Failed to initiate payment with ICICI Bank Gateway',
     data
   };
 };
