@@ -92,6 +92,63 @@ export const isStatusPaid = (statusData) => {
   );
 };
 
+// Lightweight Devanagari -> ASCII English transliterator so ICICI receives the devotee's real English name
+// even if the devotee typed Marathi into the English Full Name field.
+const DEVANAGARI_VOWELS = {
+  'अ': 'a', 'आ': 'aa', 'इ': 'i', 'ई': 'ee', 'उ': 'u', 'ऊ': 'oo',
+  'ऋ': 'ri', 'ए': 'e', 'ऐ': 'ai', 'ओ': 'o', 'औ': 'au', 'ऑ': 'o', 'ॲ': 'a'
+};
+const DEVANAGARI_MATRAS = {
+  'ा': 'a', 'ि': 'i', 'ी': 'ee', 'ु': 'u', 'ू': 'u',
+  'ृ': 'ri', 'े': 'e', 'ै': 'ai', 'ो': 'o', 'ौ': 'au', 'ॉ': 'o', 'ॅ': 'a'
+};
+const DEVANAGARI_CONSONANTS = {
+  'क': 'k', 'ख': 'kh', 'ग': 'g', 'घ': 'gh', 'ङ': 'ng',
+  'च': 'ch', 'छ': 'chh', 'ज': 'j', 'झ': 'jh', 'ञ': 'ny',
+  'ट': 't', 'ठ': 'th', 'ड': 'd', 'ढ': 'dh', 'ण': 'n',
+  'त': 't', 'थ': 'th', 'द': 'd', 'ध': 'dh', 'न': 'n',
+  'प': 'p', 'फ': 'ph', 'ब': 'b', 'भ': 'bh', 'म': 'm',
+  'य': 'y', 'र': 'r', 'ल': 'l', 'ळ': 'l', 'व': 'v',
+  'श': 'sh', 'ष': 'sh', 'स': 's', 'ह': 'h', 'क्ष': 'ksh', 'ज्ञ': 'dny'
+};
+
+export const devanagariToEnglish = (input) => {
+  const str = String(input || '').trim();
+  if (!/[\u0900-\u097F]/.test(str)) return str;
+  const words = str.split(/\s+/);
+  return words
+    .map((word) => {
+      let out = '';
+      const chars = Array.from(word);
+      for (let i = 0; i < chars.length; i++) {
+        const ch = chars[i];
+        const next = chars[i + 1];
+        if (DEVANAGARI_CONSONANTS[ch]) {
+          out += DEVANAGARI_CONSONANTS[ch];
+          if (next === '्') {
+            i++; // Halant suppresses inherent 'a'
+          } else if (next && DEVANAGARI_MATRAS[next]) {
+            out += DEVANAGARI_MATRAS[next];
+            i++;
+          } else if (i < chars.length - 1) {
+            out += 'a';
+          }
+        } else if (DEVANAGARI_VOWELS[ch]) {
+          out += DEVANAGARI_VOWELS[ch];
+        } else if (ch === 'ं' || ch === 'ँ') {
+          out += 'n';
+        } else if (ch === 'ः') {
+          out += 'h';
+        } else if (/[A-Za-z]/.test(ch)) {
+          out += ch;
+        }
+      }
+      return out ? out.charAt(0).toUpperCase() + out.slice(1) : '';
+    })
+    .filter(Boolean)
+    .join(' ');
+};
+
 export const initiateSale = async ({
   merchantTxnNo,
   amount,
@@ -114,8 +171,11 @@ export const initiateSale = async ({
   const cleanMobile = String(customerMobile || '9869983860').replace(/[^0-9]/g, '');
   const mobile = cleanMobile.length === 10 ? `91${cleanMobile}` : cleanMobile;
 
-  // ICICI Orange PG strictly enforces ASCII letters & spaces only for customerName (rejects Marathi/Devanagari & symbols)
-  const sanitizedName = String(customerName || '')
+  // Use devotee's English name directly; if they typed Marathi in fullName, transliterate Devanagari -> English ASCII
+  const rawName = String(customerName || '').trim();
+  const asciiOnly = rawName.replace(/[^A-Za-z ]/g, ' ').replace(/\s+/g, ' ').trim();
+  const candidateName = asciiOnly.length >= 2 ? asciiOnly : devanagariToEnglish(rawName);
+  const sanitizedName = candidateName
     .replace(/[^A-Za-z ]/g, ' ')
     .replace(/\s+/g, ' ')
     .trim()
