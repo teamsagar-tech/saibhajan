@@ -75,6 +75,20 @@ export default function PaymentPage() {
   const hasAutoOpenedRef = useRef(false);
 
   const [uploadingMissingPhoto, setUploadingMissingPhoto] = useState(false);
+  const [payToken, setPayToken] = useState(() => {
+    if (!registrationId) return '';
+    try {
+      return sessionStorage.getItem(`saibhajan_pay_token_${registrationId}`) || '';
+    } catch {
+      return '';
+    }
+  });
+  const [requiresOtp, setRequiresOtp] = useState(false);
+  const [payOtpMobile, setPayOtpMobile] = useState('');
+  const [payOtpCode, setPayOtpCode] = useState('');
+  const [payOtpStep, setPayOtpStep] = useState('mobile'); // 'mobile' | 'otp'
+  const [payOtpLoading, setPayOtpLoading] = useState(false);
+  const [payOtpMaskedMobile, setPayOtpMaskedMobile] = useState('');
   const [linkExpired, setLinkExpired] = useState(false);
   const [expiredMessage, setExpiredMessage] = useState('');
   const [paymentExpiresAt, setPaymentExpiresAt] = useState(null);
@@ -123,9 +137,19 @@ export default function PaymentPage() {
 
     const checkStatus = async () => {
       try {
-        const res = await fetch(`/api/payment/check-status/${registrationId}`);
+        const headers = payToken ? { 'x-pay-token': payToken } : {};
+        const res = await fetch(`/api/payment/check-status/${registrationId}`, {
+          credentials: 'include',
+          headers
+        });
         const data = await res.json();
+        if (res.status === 401 || data.requiresOtp) {
+          setRequiresOtp(true);
+          setVerifying(false);
+          return;
+        }
         if (res.status === 410 || data.expired || res.status === 404) {
+          setRequiresOtp(false);
           setLinkExpired(true);
           setExpiredMessage(
             data.message ||
@@ -135,6 +159,7 @@ export default function PaymentPage() {
           return;
         }
         if (data.success && data.data) {
+          setRequiresOtp(false);
           setRegStatus(data.data.status);
           setPayStatus(data.data.paymentStatus);
           setUserName(data.data.fullName);
@@ -206,7 +231,7 @@ export default function PaymentPage() {
 
     checkStatus();
     fetchPrice();
-  }, [registrationId]);
+  }, [registrationId, payToken]);
 
   const needsPhotoBeforePayment = Boolean(
     registrationId &&
@@ -354,13 +379,24 @@ export default function PaymentPage() {
     try {
       const res = await fetch('/api/payment/icici/initiate', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(payToken ? { 'x-pay-token': payToken } : {})
+        },
         body: JSON.stringify({
           registrationId,
           couponCode: couponApplied ? couponCode : undefined
         })
       });
       const data = await res.json();
+
+      if (res.status === 401 || data.requiresOtp) {
+        setRequiresOtp(true);
+        toast.error(data.message || 'पेमेंट सुरू करण्यासाठी कृपया WhatsApp OTP पडताळणी करा.');
+        setLoading(false);
+        return;
+      }
 
       if (res.status === 410 || data.expired) {
         setLinkExpired(true);
@@ -450,11 +486,22 @@ export default function PaymentPage() {
     try {
       const orderRes = await fetch('/api/payment/create-order', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(payToken ? { 'x-pay-token': payToken } : {})
+        },
         body: JSON.stringify({ registrationId, couponCode: couponApplied ? couponCode : undefined })
       });
       const orderData = await orderRes.json();
-      
+
+      if (orderRes.status === 401 || orderData.requiresOtp) {
+        setRequiresOtp(true);
+        toast.error(orderData.message || 'पेमेंट सुरू करण्यासाठी कृपया WhatsApp OTP पडताळणी करा.');
+        setLoading(false);
+        return;
+      }
+
       if (orderRes.status === 410 || orderData.expired) {
         setLinkExpired(true);
         setExpiredMessage(
@@ -724,6 +771,82 @@ export default function PaymentPage() {
     setLookupStep('input');
     setLookupOtp('');
     setSearchResult(null);
+  };
+
+  const handlePayAccessRequestOtp = async (e) => {
+    e.preventDefault();
+    const cleanMobile = payOtpMobile.replace(/\D/g, '').slice(-10);
+    if (cleanMobile.length !== 10) {
+      toast.error('कृपया वैध १० अंकी नोंदणीकृत मोबाईल क्रमांक प्रविष्ट करा (Please enter valid 10-digit Mobile Number).');
+      return;
+    }
+    setPayOtpLoading(true);
+    try {
+      const res = await fetch('/api/payment/pay-access/request-otp', {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ registrationId, mobileNumber: cleanMobile })
+      });
+      const data = await res.json();
+      if (res.status === 410 || res.status === 404 || data.expired) {
+        setRequiresOtp(false);
+        setLinkExpired(true);
+        setExpiredMessage(
+          data.message ||
+          'हा फॉर्म किंवा पेमेंट लिंक २४ तासांनंतर कालबाह्य (Expire) होऊन रद्द झाली आहे किंवा सापडली नाही.'
+        );
+        setPayOtpLoading(false);
+        return;
+      }
+      if (data.success) {
+        setPayOtpMaskedMobile(data.maskedMobile || cleanMobile);
+        setPayOtpCode('');
+        setPayOtpStep('otp');
+        toast.success('आपल्या नोंदणीकृत व्हॉट्सॲपवर OTP पाठवला आहे! (WhatsApp OTP Sent)');
+      } else {
+        toast.error(data.message || 'मोबाईल क्रमांक जुळत नाही किंवा OTP पाठवता आला नाही.');
+      }
+    } catch (err) {
+      console.error(err);
+      toast.error('OTP पाठवताना त्रुटी आली. कृपया पुन्हा प्रयत्न करा.');
+    }
+    setPayOtpLoading(false);
+  };
+
+  const handlePayAccessVerifyOtp = async (e) => {
+    e.preventDefault();
+    const cleanMobile = payOtpMobile.replace(/\D/g, '').slice(-10);
+    const cleanOtp = payOtpCode.replace(/\D/g, '').trim();
+    if (cleanOtp.length < 4) {
+      toast.error('कृपया ६ अंकी OTP प्रविष्ट करा (Please enter 6-digit OTP).');
+      return;
+    }
+    setPayOtpLoading(true);
+    try {
+      const res = await fetch('/api/payment/pay-access/verify-otp', {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ registrationId, mobileNumber: cleanMobile, otp: cleanOtp })
+      });
+      const data = await res.json();
+      if (data.success && data.payToken) {
+        try {
+          sessionStorage.setItem(`saibhajan_pay_token_${registrationId}`, data.payToken);
+        } catch {}
+        setVerifying(true);
+        setRequiresOtp(false);
+        setPayToken(data.payToken);
+        toast.success('पडताळणी यशस्वी! पेमेंट पान उघडत आहे...');
+      } else {
+        toast.error(data.message || 'चुकीचा किंवा कालबाह्य OTP. कृपया पुन्हा प्रयत्न करा.');
+      }
+    } catch (err) {
+      console.error(err);
+      toast.error('OTP पडताळणी करताना त्रुटी आली.');
+    }
+    setPayOtpLoading(false);
   };
 
   if (verifying) {
@@ -1166,6 +1289,112 @@ export default function PaymentPage() {
           <p className="text-stone-600 font-medium text-sm">
             नोंदणी पडताळणी सुरू आहे...
           </p>
+        </div>
+      );
+    }
+
+    if (requiresOtp) {
+      return (
+        <div className="min-h-screen bg-[#FDFBF7] py-8 px-4 flex flex-col justify-center items-center">
+          <div className="text-center mb-5 max-w-md w-full">
+            <img
+              src="/shri_saibhajan_logo.png"
+              alt="श्री साईभजन सांस्कृतिक मंडळ"
+              className="w-16 h-16 object-contain mx-auto mb-2 drop-shadow-sm"
+            />
+            <h1 className="text-xl md:text-2xl font-serif font-bold text-stone-900 leading-tight">
+              श्री साईभजन सांस्कृतिक मंडळ (रजि.)
+            </h1>
+          </div>
+
+          <Card className="w-full max-w-md shadow-xl border-orange-200 overflow-hidden bg-white rounded-2xl">
+            <CardHeader className="bg-gradient-to-r from-amber-700 via-orange-600 to-red-700 text-white text-center pb-5 pt-6">
+              <Lock size={40} className="mx-auto mb-2 text-amber-100" />
+              <CardTitle className="text-xl font-serif font-bold">
+                सुरक्षित पेमेंट लॉगिन (OTP Verification)
+              </CardTitle>
+              <CardDescription className="text-amber-100 text-xs mt-1">
+                पेमेंट पान उघडण्यासाठी नोंदणीकृत मोबाईल नंबरची WhatsApp OTP पडताळणी आवश्यक आहे.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="pt-6 px-6 pb-6 space-y-4">
+              {payOtpStep === 'mobile' ? (
+                <form onSubmit={handlePayAccessRequestOtp} className="space-y-4">
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-bold text-stone-700 flex items-center gap-1.5">
+                      <Phone size={14} className="text-orange-600" />
+                      <span>नोंदणीकृत १० अंकी मोबाईल नंबर (Registered Mobile)</span>
+                    </label>
+                    <input
+                      type="tel"
+                      inputMode="numeric"
+                      maxLength={10}
+                      placeholder="उदा. 98XXXXXXXX"
+                      value={payOtpMobile}
+                      onChange={(e) => setPayOtpMobile(e.target.value.replace(/\D/g, '').slice(0, 10))}
+                      className="w-full h-11 rounded-xl border border-stone-300 bg-white px-3.5 text-sm font-mono font-bold tracking-wider focus:outline-none focus:ring-2 focus:ring-orange-500"
+                      required
+                    />
+                  </div>
+                  <Button
+                    type="submit"
+                    disabled={payOtpLoading}
+                    className="w-full h-11 bg-gradient-to-r from-red-600 to-orange-600 hover:from-red-700 hover:to-orange-700 text-white font-bold rounded-xl cursor-pointer"
+                  >
+                    {payOtpLoading ? 'OTP पाठवत आहे...' : 'WhatsApp वर OTP पाठवा (Send OTP)'}
+                  </Button>
+                </form>
+              ) : (
+                <form onSubmit={handlePayAccessVerifyOtp} className="space-y-4">
+                  <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-xs text-emerald-900 text-center">
+                    <strong>{payOtpMaskedMobile || payOtpMobile}</strong> या व्हॉट्सॲप नंबरवर ६ अंकी OTP पाठवला आहे.
+                  </div>
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-bold text-stone-700 flex items-center gap-1.5">
+                      <Hash size={14} className="text-orange-600" />
+                      <span>६ अंकी WhatsApp OTP प्रविष्ट करा</span>
+                    </label>
+                    <input
+                      type="text"
+                      inputMode="numeric"
+                      maxLength={6}
+                      placeholder="6-digit OTP"
+                      value={payOtpCode}
+                      onChange={(e) => setPayOtpCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                      className="w-full h-11 rounded-xl border border-stone-300 bg-white px-3.5 text-center text-lg font-mono font-extrabold tracking-[0.35em] focus:outline-none focus:ring-2 focus:ring-orange-500"
+                      required
+                    />
+                  </div>
+                  <Button
+                    type="submit"
+                    disabled={payOtpLoading}
+                    className="w-full h-11 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-bold rounded-xl cursor-pointer"
+                  >
+                    {payOtpLoading ? 'पडताळणी सुरू आहे...' : 'OTP तपासा व पेमेंट पान उघडा (Verify & Unlock)'}
+                  </Button>
+                  <button
+                    type="button"
+                    onClick={() => { setPayOtpStep('mobile'); setPayOtpCode(''); }}
+                    className="w-full text-xs text-orange-700 hover:underline font-semibold cursor-pointer"
+                  >
+                    मोबाईल नंबर बदला / पुन्हा OTP पाठवा
+                  </button>
+                </form>
+              )}
+
+              <div className="pt-2 border-t border-stone-100 text-center">
+                <Button
+                  type="button"
+                  variant="ghost"
+                  onClick={() => navigate('/')}
+                  className="text-xs text-stone-500 hover:text-stone-800 cursor-pointer"
+                >
+                  <Home size={14} className="mr-1.5" />
+                  मुख्य पृष्ठावर जा (Back to Home)
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
         </div>
       );
     }

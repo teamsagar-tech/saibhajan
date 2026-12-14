@@ -13,7 +13,7 @@ import whatsappService from '../services/whatsappService.js';
 import { io } from '../server.js';
 import { getClientIp } from '../utils/clientInfo.js';
 import { allocateFormNumber, claimPrebookingFormNumberIfAny, isPrebookingActive, getGlobalReservationExpiry } from '../services/numberAllocator.js';
-import { getUnpaidAutoCancelHours, getPaymentExpiryMeta, cancelSingleExpiredRegistration } from './payment.js';
+import { getUnpaidAutoCancelHours, getPaymentExpiryMeta, cancelSingleExpiredRegistration, issueDevoteePaySession } from './payment.js';
 
 const router = express.Router();
 const JWT_SECRET = process.env.JWT_SECRET || 'saibhajan_jwt_secret_mandal_2026';
@@ -627,12 +627,14 @@ router.post('/', async (req, res) => {
       if (existing) {
         await transaction.rollback();
         if (existing.paymentStatus === 'Pending') {
+          const payToken = issueDevoteePaySession(req, res, existing);
           return res.status(200).json({ 
             success: false, 
             hasPendingPayment: true,
             registrationId: existing.id,
             formNumber: existing.formNumber,
             fullName: existing.fullName,
+            payToken,
             message: `आपला फॉर्म (${existing.formNumber != null ? `#${existing.formNumber} - ` : ''}${existing.fullName}) आधीच भरलेला आहे. कृपया शुल्क भरण्यासाठी पेमेंट पानावर जा.` 
           });
         }
@@ -694,12 +696,14 @@ router.post('/', async (req, res) => {
       if (existingByAadhar) {
         await transaction.rollback();
         if (existingByAadhar.paymentStatus === 'Pending') {
+          const payToken = issueDevoteePaySession(req, res, existingByAadhar);
           return res.status(200).json({
             success: false,
             hasPendingPayment: true,
             registrationId: existingByAadhar.id,
             formNumber: existingByAadhar.formNumber,
             fullName: existingByAadhar.fullName,
+            payToken,
             message: `या आधार क्रमांकावर आपला फॉर्म (${existingByAadhar.formNumber != null ? `#${existingByAadhar.formNumber} - ` : ''}${existingByAadhar.fullName}) आधीच भरलेला आहे. कृपया शुल्क भरण्यासाठी पेमेंट पानावर जा.`
           });
         }
@@ -818,7 +822,8 @@ router.post('/', async (req, res) => {
       console.error("Failed to emit registration count update:", err);
     }
 
-    res.status(201).json({ success: true, data: registration });
+    const payToken = !isSaiBaba ? issueDevoteePaySession(req, res, registration) : null;
+    res.status(201).json({ success: true, data: registration, payToken });
   } catch (error) {
     await transaction.rollback();
     if (error.code === 'PREBOOKED_ONLY_VIOLATION') {

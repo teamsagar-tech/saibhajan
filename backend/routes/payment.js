@@ -35,6 +35,83 @@ const normalizeTenDigit = (phone) => {
   return digits;
 };
 
+const parseCookies = (req) => {
+  const out = {};
+  const header = req.headers?.cookie || '';
+  for (const part of header.split(';')) {
+    const idx = part.indexOf('=');
+    if (idx === -1) continue;
+    const key = part.slice(0, idx).trim();
+    const val = part.slice(idx + 1).trim();
+    if (key) {
+      try {
+        out[key] = decodeURIComponent(val);
+      } catch {
+        out[key] = val;
+      }
+    }
+  }
+  return out;
+};
+
+export const issueDevoteePaySession = (req, res, registration) => {
+  const token = jwt.sign(
+    {
+      scope: 'devotee_payment',
+      registrationId: registration.id
+    },
+    JWT_SECRET,
+    { expiresIn: '30m' }
+  );
+  const isHttps = req.secure || req.headers['x-forwarded-proto'] === 'https';
+  res.cookie('saibhajan_pay_session', token, {
+    httpOnly: true,
+    secure: isHttps,
+    sameSite: 'lax',
+    path: '/',
+    maxAge: 30 * 60 * 1000
+  });
+  return token;
+};
+
+const hasValidPayAccess = (req, registrationId) => {
+  if (!registrationId) return false;
+  const cookies = parseCookies(req);
+  const payHeader = req.header('x-pay-token');
+  const payQuery = req.query?.payToken;
+  const authHeader = req.header('Authorization')?.replace(/^Bearer\s+/i, '').trim();
+
+  const candidates = [
+    payHeader,
+    payQuery,
+    cookies.saibhajan_pay_session,
+    cookies.saibhajan_session,
+    cookies.adminToken,
+    authHeader
+  ].filter(Boolean);
+
+  for (const token of candidates) {
+    try {
+      const decoded = jwt.verify(token, JWT_SECRET);
+      if (decoded.scope === 'devotee_payment') {
+        if (String(decoded.registrationId) === String(registrationId)) {
+          return true;
+        }
+        continue;
+      }
+      if (decoded.scope === 'devotee_download' || decoded.scope === 'whatsapp_id_card') {
+        continue;
+      }
+      if (decoded.id || decoded.username || decoded.role) {
+        return true;
+      }
+    } catch {
+      // try next candidate
+    }
+  }
+  return false;
+};
+
 const issueDevoteePassSession = (req, res, registration) => {
   const token = jwt.sign(
     {
@@ -394,6 +471,14 @@ const reconcilePendingRazorpayOrders = async (req, res, registration) => {
 
 router.get('/check-status/:id', async (req, res) => {
   try {
+    if (!hasValidPayAccess(req, req.params.id)) {
+      return res.status(401).json({
+        success: false,
+        requiresOtp: true,
+        message: 'पेमेंट पान उघडण्यासाठी कृपया नोंदणीकृत मोबाईल नंबरवर WhatsApp OTP पडताळणी करा (OTP verification required to access payment page).'
+      });
+    }
+
     const registration = await Registration.findByPk(req.params.id, {
       attributes: ['id', 'formNumber', 'status', 'paymentStatus', 'fullName', 'marathiName', 'mobileNumber', 'email', 'year', 'photoUrl', 'idProofUrl', 'guardianMobileNumber', 'createdAt']
     });
@@ -623,9 +708,150 @@ router.post('/lookup/verify-otp', async (req, res) => {
   }
 });
 
+// Payment Page Access Gate Step 1: Verify Registration ID + Mobile Number match, then send WhatsApp OTP
+router.post('/pay-access/request-otp', async (req, res) => {
+  try {
+    const { registrationId, mobileNumber } = req.body;
+    const cleanMobile = normalizeTenDigit(mobileNumber);
+
+    if (!registrationId || !cleanMobile || cleanMobile.length < 10) {
+      return res.status(400).json({
+        success: false,
+        message: 'कृपया वैध १० अंकी नोंदणीकृत मोबाईल क्रमांक प्रविष्ट करा (Please enter valid 10-digit registered Mobile Number).'
+      });
+    }
+
+    const registration = await Registration.findByPk(registrationId);
+    if (!registration) {
+      return res.status(404).json({
+        success: false,
+        expired: true,
+        message: 'हा फॉर्म किंवा पेमेंट लिंक २४ तासांनंतर कालबाह्य (Expire) होऊन रद्द झाली आहे किंवा सापडली नाही. कृपया पुन्हा नवीन नोंदणी फॉर्म भरा.'
+      });
+    }
+
+    // Check 24h expiry first so expired links don't send OTPs for dead forms
+    const expiryHours = await getUnpaidAutoCancelHours();
+    const expiryMeta = getPaymentExpiryMeta(registration, expiryHours);
+    if (expiryMeta.isExpired) {
+      const cancelResult = await cancelSingleExpiredRegistration(registration);
+      if (cancelResult.status === 'reconciled') {
+        await registration.reload();
+      } else {
+        return res.status(410).json({
+          success: false,
+          expired: true,
+          expiryHours,
+          message: `या फॉर्मची ${expiryHours} तासांची पेमेंट मुदत संपली आहे, त्यामुळे हा फॉर्म व पेमेंट लिंक आपोआप रद्द झाली आहे. कृपया पुन्हा नवीन नोंदणी फॉर्म भरा.`
+        });
+      }
+    }
+
+    if (normalizeTenDigit(registration.mobileNumber) !== cleanMobile) {
+      return res.status(403).json({
+        success: false,
+        message: 'हा मोबाईल क्रमांक या नोंदणी अर्जाशी जुळत नाही (Mobile number does not match this registration).'
+      });
+    }
+
+    const otpCode = String(Math.floor(100000 + Math.random() * 900000));
+    const otpKey = `payaccess:${registration.id}:${cleanMobile}`;
+    const expiresAt = new Date(Date.now() + 10 * 60 * 1000);
+
+    await OTP.destroy({ where: { mobileNumber: otpKey } });
+    await OTP.create({ mobileNumber: otpKey, otp: otpCode, expiresAt });
+
+    console.log(`[PayAccessOTP] Sending OTP to ${cleanMobile} for Reg #${registration.id}`);
+    await whatsappService.sendOTP(registration.mobileNumber, otpCode);
+
+    return res.json({
+      success: true,
+      message: 'आपल्या नोंदणीकृत व्हॉट्सॲपवर OTP पाठवला आहे (OTP sent to your registered WhatsApp number).',
+      maskedMobile: `XXXXXX${cleanMobile.slice(-4)}`
+    });
+  } catch (error) {
+    console.error('[PayAccessOTP] Request error:', error);
+    return res.status(500).json({ success: false, message: 'OTP पाठवताना त्रुटी आली. कृपया पुन्हा प्रयत्न करा.' });
+  }
+});
+
+// Payment Page Access Gate Step 2: Verify single-use OTP and issue 30-min payment session
+router.post('/pay-access/verify-otp', async (req, res) => {
+  try {
+    const { registrationId, mobileNumber, otp } = req.body;
+    const cleanMobile = normalizeTenDigit(mobileNumber);
+    const cleanOtp = String(otp || '').replace(/\D/g, '').trim();
+
+    if (!registrationId || !cleanMobile || !cleanOtp) {
+      return res.status(400).json({
+        success: false,
+        message: 'नोंदणी क्रमांक, मोबाईल क्रमांक आणि ६ अंकी OTP आवश्यक आहे.'
+      });
+    }
+
+    const registration = await Registration.findByPk(registrationId);
+    if (!registration) {
+      return res.status(404).json({
+        success: false,
+        expired: true,
+        message: 'हा फॉर्म किंवा पेमेंट लिंक २४ तासांनंतर कालबाह्य (Expire) होऊन रद्द झाली आहे किंवा सापडली नाही.'
+      });
+    }
+
+    if (normalizeTenDigit(registration.mobileNumber) !== cleanMobile) {
+      return res.status(403).json({
+        success: false,
+        message: 'हा मोबाईल क्रमांक या नोंदणी अर्जाशी जुळत नाही.'
+      });
+    }
+
+    const otpKey = `payaccess:${registration.id}:${cleanMobile}`;
+    const otpRecord = await OTP.findOne({
+      where: { mobileNumber: otpKey },
+      order: [['createdAt', 'DESC']]
+    });
+
+    if (!otpRecord || otpRecord.otp !== cleanOtp) {
+      return res.status(400).json({
+        success: false,
+        message: 'चुकीचा OTP! कृपया योग्य ६ अंकी OTP प्रविष्ट करा (Invalid OTP).'
+      });
+    }
+
+    if (new Date() > new Date(otpRecord.expiresAt)) {
+      await OTP.destroy({ where: { mobileNumber: otpKey } });
+      return res.status(400).json({
+        success: false,
+        message: 'OTP ची मुदत संपली आहे. कृपया नवीन OTP मागवा (OTP expired).'
+      });
+    }
+
+    // Consume OTP (single-use)
+    await OTP.destroy({ where: { mobileNumber: otpKey } });
+
+    const payToken = issueDevoteePaySession(req, res, registration);
+    return res.json({
+      success: true,
+      payToken,
+      message: 'पडताळणी यशस्वी! पेमेंट पान उघडत आहे (Verified successfully).'
+    });
+  } catch (error) {
+    console.error('[PayAccessOTP] Verify error:', error);
+    return res.status(500).json({ success: false, message: 'पडताळणी करताना त्रुटी आली. कृपया पुन्हा प्रयत्न करा.' });
+  }
+});
+
 router.post('/create-order', async (req, res) => {
   try {
     const { registrationId, couponCode } = req.body;
+
+    if (!hasValidPayAccess(req, registrationId)) {
+      return res.status(401).json({
+        success: false,
+        requiresOtp: true,
+        message: 'पेमेंट सुरू करण्यासाठी कृपया WhatsApp OTP पडताळणी पूर्ण करा.'
+      });
+    }
 
     // Verify registration exists strictly by primary key ID (never fall back to formNumber to prevent colliding deleted unpaid IDs with other devotees' form numbers)
     const registration = await Registration.findByPk(registrationId);
@@ -1192,6 +1418,14 @@ router.post('/icici/initiate', async (req, res) => {
     // ------------------------------------------------------------------------
     if (!registrationId) {
       return res.status(400).json({ success: false, message: 'registrationId is required' });
+    }
+
+    if (!hasValidPayAccess(req, registrationId)) {
+      return res.status(401).json({
+        success: false,
+        requiresOtp: true,
+        message: 'पेमेंट सुरू करण्यासाठी कृपया WhatsApp OTP पडताळणी पूर्ण करा.'
+      });
     }
 
     const registration = await Registration.findByPk(registrationId);

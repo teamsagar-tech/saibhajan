@@ -900,12 +900,18 @@ export default function RegistrationPage({ isCashier = false, isVolunteerForm = 
             navigate(`/registrations/${targetId}/form?autoPrint=true`);
           }, 600);
         } else {
+          if (data.payToken && data.data?.id) {
+            try { sessionStorage.setItem(`saibhajan_pay_token_${data.data.id}`, data.payToken); } catch {}
+          }
           toast.success("नोंदणी जतन झाली! पेमेंट पानाकडे पुनर्निर्देशित करत आहे...");
           navigate(`/payment?id=${data.data.id}`, { state: { termsAccepted: true, hasReadTerms: true } });
           return;
         }
       } else {
         if (data.hasPendingPayment && data.registrationId) {
+          if (data.payToken) {
+            try { sessionStorage.setItem(`saibhajan_pay_token_${data.registrationId}`, data.payToken); } catch {}
+          }
           toast.info("आपला फॉर्म आधीच भरलेला आहे! पेमेंट पानाकडे नेत आहोत...");
           setTimeout(() => {
             navigate(`/payment?id=${data.registrationId}`);
