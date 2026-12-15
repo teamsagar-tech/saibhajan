@@ -1589,7 +1589,12 @@ export default function AdminDashboard() {
   };
 
   const approvedRegistrations = useMemo(
-    () => registrations.filter((r) => r.status === 'Approved'),
+    () =>
+      registrations.filter(
+        (r) =>
+          r.status === 'Approved' &&
+          (r.paymentStatus === 'Completed' || r.paymentStatus === 'Free' || r.formNumber === 0)
+      ),
     [registrations]
   );
 

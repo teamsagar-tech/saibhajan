@@ -393,7 +393,14 @@ router.post('/print-ids', authenticate, async (req, res) => {
     }
 
     const registrations = await Registration.findAll({
-      where: { id: registrationIds, status: 'Approved' },
+      where: {
+        id: registrationIds,
+        status: 'Approved',
+        [Op.or]: [
+          { paymentStatus: 'Completed' },
+          { formNumber: 0 }
+        ]
+      },
       order: [['formNumber', 'ASC']]
     });
 
