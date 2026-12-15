@@ -1540,17 +1540,25 @@ export default function AdminDashboard() {
       });
       const data = await res.json();
       if (data.success) {
-        // Trigger reliable PDF download & open
+        // Fetch PDF with Authorization header so protected /uploads/ files always download reliably without 401
         const downloadUrl = data.url;
         const filename = downloadUrl.split('/').pop() || 'Batch_ID_Cards.pdf';
+        const fileRes = await fetch(downloadUrl, {
+          credentials: 'include',
+          headers: token ? { Authorization: `Bearer ${token}` } : {}
+        });
+        if (!fileRes.ok) {
+          throw new Error(`PDF download failed (${fileRes.status})`);
+        }
+        const pdfBlob = await fileRes.blob();
+        const blobUrl = URL.createObjectURL(pdfBlob);
         const link = document.createElement('a');
-        link.href = downloadUrl;
+        link.href = blobUrl;
         link.download = filename;
-        link.target = '_blank';
-        link.rel = 'noopener noreferrer';
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
+        setTimeout(() => URL.revokeObjectURL(blobUrl), 60000);
 
         if (markAsPrinted && Array.isArray(data.printedIds) && data.printedIds.length > 0) {
           const printedSet = new Set(data.printedIds);

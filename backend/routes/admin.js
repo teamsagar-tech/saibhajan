@@ -27,6 +27,18 @@ import { getUnpaidAutoCancelHours, getPaymentExpiryMeta, cancelSingleExpiredRegi
 const router = express.Router();
 const JWT_SECRET = process.env.JWT_SECRET || 'saibhajan_jwt_secret_mandal_2026';
 
+const setAdminUploadsCookie = (req, res, token) => {
+  if (!token) return;
+  const isHttps = req.secure || req.headers['x-forwarded-proto'] === 'https';
+  res.cookie('saibhajan_session', token, {
+    httpOnly: true,
+    secure: isHttps,
+    sameSite: 'lax',
+    path: '/',
+    maxAge: 7 * 24 * 60 * 60 * 1000
+  });
+};
+
 // Admin Login
 router.post('/login', async (req, res) => {
   try {
@@ -38,6 +50,7 @@ router.post('/login', async (req, res) => {
     if (!isMatch) return res.status(401).json({ success: false, message: 'Invalid credentials' });
 
     const token = jwt.sign({ id: admin.id, role: admin.role }, JWT_SECRET, { expiresIn: '7d' });
+    setAdminUploadsCookie(req, res, token);
     res.json({ success: true, token, admin: { name: admin.name, email: admin.email, role: admin.role } });
   } catch (err) {
     console.error('Login Error:', err);
@@ -52,6 +65,10 @@ const authenticate = (req, res, next) => {
   try {
     const verified = jwt.verify(token, JWT_SECRET);
     req.admin = verified;
+    // Ensure admin browser has the HttpOnly uploads session cookie so /uploads/*.pdf & image links authenticate cleanly
+    if (!(req.headers.cookie || '').includes('saibhajan_session=')) {
+      setAdminUploadsCookie(req, res, token);
+    }
     next();
   } catch (err) {
     res.status(401).json({ success: false, message: 'Invalid or expired token' });
