@@ -43,8 +43,10 @@ import {
   Clock,
   Upload,
   ArrowLeftRight,
-  Printer
+  Printer,
+  Truck
 } from 'lucide-react';
+import DriversHelpersPanel from '../components/DriversHelpersPanel';
 import ChangeFormNumberModal from '../components/ChangeFormNumberModal';
 import EditRegistrationModal from '../components/EditRegistrationModal';
 import ExportRegistrationsModal from '../components/ExportRegistrationsModal';
@@ -77,6 +79,7 @@ export default function AdminDashboard() {
       idcards: 'ID Cards',
       'idcard-studio': 'ID Card Studio',
       studio: 'ID Card Studio',
+      'drivers-helpers': 'Drivers & Helpers',
       prebookings: 'Pre-Bookings',
       defaulters: 'Defaulters List',
       coupons: 'Coupons',
@@ -2294,6 +2297,7 @@ export default function AdminDashboard() {
     { name: 'Transactions', id: 'transactions', icon: Ticket },
     { name: 'ID Cards', id: 'idcards', icon: Badge },
     { name: 'ID Card Studio', id: 'idcard-studio', icon: Sparkles },
+    { name: 'Drivers & Helpers', id: 'drivers-helpers', icon: Truck },
     { name: 'Pre-Bookings', id: 'prebookings', icon: Lock },
     { name: 'Defaulters', id: 'defaulters', icon: ShieldAlert },
     { name: 'Coupons', id: 'coupons', icon: Ticket },
@@ -3004,6 +3008,15 @@ export default function AdminDashboard() {
                 />
               )}
             </div>
+          )}
+
+          {/* DRIVERS & HELPERS TAB (FIXED 1801-2000) */}
+          {activeTab === 'drivers-helpers' && (
+            <DriversHelpersPanel
+              token={token}
+              selectedYear={selectedYear}
+              onRefreshAll={fetchAllData}
+            />
           )}
 
           {/* PREBOOKINGS TAB */}

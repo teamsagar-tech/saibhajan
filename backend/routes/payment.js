@@ -206,6 +206,16 @@ const getActivePaymentGateway = async () => {
   }
 };
 
+const isRegistrationFreeBook = (reg) => {
+  if (!reg || !reg.formNumber || reg.formNumber < 1801 || reg.formNumber > 2100) return false;
+  let dyn = reg.dynamicData;
+  if (typeof dyn === 'string') {
+    try { dyn = JSON.parse(dyn); } catch { dyn = {}; }
+  }
+  if (String(dyn?.formType || '').toLowerCase() === 'paid') return false;
+  return true;
+};
+
 router.get('/price', async (req, res) => {
   try {
     const { registrationId } = req.query;
@@ -215,7 +225,7 @@ router.get('/price', async (req, res) => {
 
     if (registrationId) {
       const reg = await Registration.findByPk(registrationId);
-      if (reg && reg.formNumber >= 1801 && reg.formNumber <= 2100) {
+      if (isRegistrationFreeBook(reg)) {
         price = 0;
         isFreeBook = true;
       }
@@ -919,8 +929,8 @@ router.post('/create-order', async (req, res) => {
       });
     }
 
-    // Check if form belongs to Free Form Book (1801 to 2100)
-    const isFreeBook = Boolean(registration.formNumber && registration.formNumber >= 1801 && registration.formNumber <= 2100);
+    // Check if form belongs to Free Form Book (1801 to 2100) unless explicitly marked as Paid
+    const isFreeBook = isRegistrationFreeBook(registration);
 
     // Get Base Fee dynamically
     const feeInfo = await getCurrentRegistrationFee();
@@ -1493,8 +1503,8 @@ router.post('/icici/initiate', async (req, res) => {
       });
     }
 
-    // Free Form Book (1801 to 2100) + Dynamic fee + Coupon support
-    const isFreeBook = Boolean(registration.formNumber && registration.formNumber >= 1801 && registration.formNumber <= 2100);
+    // Free Form Book (1801 to 2100, unless explicitly marked as Paid) + Dynamic fee + Coupon support
+    const isFreeBook = isRegistrationFreeBook(registration);
     const feeInfo = await getCurrentRegistrationFee();
     let amount = isFreeBook ? 0 : feeInfo.amount;
     let appliedCoupon = null;

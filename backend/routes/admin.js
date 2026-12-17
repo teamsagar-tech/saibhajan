@@ -13,6 +13,7 @@ import FormField from '../models/FormField.js';
 import OTP from '../models/OTP.js';
 import jwt from 'jsonwebtoken';
 import multer from 'multer';
+import * as XLSX from 'xlsx';
 import path from 'path';
 import fs from 'fs';
 import whatsappService from '../services/whatsappService.js';
@@ -636,7 +637,17 @@ router.put('/registrations/:id/pay-cash', authenticate, async (req, res) => {
     const collectorName = adminUser.name || 'Admin Collector';
 
     const feeInfo = await getCurrentRegistrationFee();
-    const isFreeBook = Boolean(registration.formNumber && registration.formNumber >= 1801 && registration.formNumber <= 2100);
+    let regDyn = registration.dynamicData;
+    if (typeof regDyn === 'string') {
+      try { regDyn = JSON.parse(regDyn); } catch { regDyn = {}; }
+    }
+    const isPaidOverride = String(regDyn?.formType || '').toLowerCase() === 'paid';
+    const isFreeBook = Boolean(
+      !isPaidOverride &&
+      registration.formNumber &&
+      registration.formNumber >= 1801 &&
+      registration.formNumber <= 2100
+    );
     const amount = isFreeBook ? 0 : feeInfo.amount;
     const paymentMode = isFreeBook ? 'Free Form (Book 1801-2100)' : 'Cash';
 
@@ -2685,6 +2696,563 @@ router.get('/kit-delivery/export-csv', authenticate, async (req, res) => {
   } catch (err) {
     console.error('Error exporting kit delivery CSV:', err);
     res.status(500).json({ success: false, message: 'Server error generating kit delivery report' });
+  }
+});
+
+// ============================================================================
+// DRIVERS & HELPERS MANAGEMENT (FIXED SLOT: 1801 - 2000)
+// ============================================================================
+const DRIVER_SLOT_MIN = 1801;
+const DRIVER_SLOT_MAX = 2000;
+
+const parseDynamicJson = (raw) => {
+  if (!raw) return {};
+  if (typeof raw === 'string') {
+    try { return JSON.parse(raw); } catch { return {}; }
+  }
+  return raw;
+};
+
+const normalizeExcelHeader = (h) =>
+  String(h || '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, '');
+
+const buildDriverSlotStats = (rows) => {
+  const usedSet = new Set();
+  let freeCount = 0;
+  let paidCompletedCount = 0;
+  let paidPendingCount = 0;
+
+  for (const r of rows) {
+    if (r.formNumber >= DRIVER_SLOT_MIN && r.formNumber <= DRIVER_SLOT_MAX) {
+      usedSet.add(r.formNumber);
+    }
+    const dyn = parseDynamicJson(r.dynamicData);
+    const fType = String(dyn?.formType || 'free').toLowerCase();
+    if (fType === 'paid') {
+      if (r.paymentStatus === 'Completed') paidCompletedCount += 1;
+      else paidPendingCount += 1;
+    } else {
+      freeCount += 1;
+    }
+  }
+
+  const availableNumbers = [];
+  for (let n = DRIVER_SLOT_MIN; n <= DRIVER_SLOT_MAX; n++) {
+    if (!usedSet.has(n)) availableNumbers.push(n);
+  }
+
+  return {
+    slotMin: DRIVER_SLOT_MIN,
+    slotMax: DRIVER_SLOT_MAX,
+    totalSlot: DRIVER_SLOT_MAX - DRIVER_SLOT_MIN + 1,
+    usedCount: usedSet.size,
+    availableCount: availableNumbers.length,
+    nextAvailableFormNumber: availableNumbers[0] || null,
+    freeCount,
+    paidCompletedCount,
+    paidPendingCount,
+    availableNumbers: availableNumbers.slice(0, 50)
+  };
+};
+
+// 1. List all Drivers & Helpers in 1801 - 2000 slot
+router.get('/drivers-helpers', authenticate, async (req, res) => {
+  try {
+    const filterYear = await getFilterYear(req.query.year);
+    const rows = await Registration.findAll({
+      where: {
+        year: filterYear,
+        formNumber: { [Op.between]: [DRIVER_SLOT_MIN, DRIVER_SLOT_MAX] }
+      },
+      order: [['formNumber', 'ASC']]
+    });
+
+    const formatted = rows.map((r) => {
+      const dyn = parseDynamicJson(r.dynamicData);
+      return {
+        id: r.id,
+        formNumber: r.formNumber,
+        year: r.year,
+        fullName: r.fullName,
+        marathiName: r.marathiName || '',
+        mobileNumber: r.mobileNumber || '',
+        idNumber: r.idNumber || '',
+        bloodGroup: r.bloodGroup || '',
+        photoUrl: r.photoUrl || null,
+        idProofUrl: r.idProofUrl || null,
+        status: r.status,
+        paymentStatus: r.paymentStatus,
+        formType: String(dyn?.formType || 'free').toLowerCase() === 'paid' ? 'paid' : 'free',
+        vehicleNumber: dyn?.vehicleNumber || '',
+        department: dyn?.department || r.profession || '',
+        vehicleModel: dyn?.vehicleModel || '',
+        vehicleSize: dyn?.vehicleSize || '',
+        createdAt: r.createdAt
+      };
+    });
+
+    res.json({
+      success: true,
+      data: formatted,
+      summary: buildDriverSlotStats(rows)
+    });
+  } catch (err) {
+    console.error('[DriversHelpers] Fetch error:', err);
+    res.status(500).json({ success: false, message: 'Server error fetching drivers & helpers' });
+  }
+});
+
+// 2. Download Sample CSV / Excel template for Drivers & Helpers (1801 - 2000)
+router.get('/drivers-helpers/sample-template', authenticate, (req, res) => {
+  try {
+    const format = String(req.query.format || 'xlsx').toLowerCase() === 'csv' ? 'csv' : 'xlsx';
+    const sampleRows = [
+      {
+        'Form Number': 1801,
+        'Full Name': 'Ramesh Tukaram Shinde',
+        'Marathi Name': 'रमेश तुकाराम शिंदे',
+        'Mobile Number': '9820011223',
+        'Aadhar Number': '511122837339',
+        'Vehicle Number': 'MH-03-EV-7533',
+        'Role / Department': 'Driver - Bhajan Sound',
+        'Vehicle Model': 'Tata-S',
+        'Form Type': 'Free'
+      },
+      {
+        'Form Number': 1802,
+        'Full Name': 'Suresh Ganpat Pawar',
+        'Marathi Name': 'सुरेश गणपत पवार',
+        'Mobile Number': '9820044556',
+        'Aadhar Number': '376513540582',
+        'Vehicle Number': 'MH-04-KU-3565',
+        'Role / Department': 'Helper - Catering',
+        'Vehicle Model': 'Eicher',
+        'Form Type': 'Paid'
+      }
+    ];
+
+    const ws = XLSX.utils.json_to_sheet(sampleRows);
+    if (format === 'csv') {
+      const csv = XLSX.utils.sheet_to_csv(ws);
+      res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+      res.setHeader('Content-Disposition', 'attachment; filename="drivers_helpers_1801_2000_sample.csv"');
+      return res.status(200).send('\uFEFF' + csv);
+    }
+
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'Drivers_1801_2000');
+    const buffer = XLSX.write(wb, { type: 'buffer', bookType: 'xlsx' });
+    res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+    res.setHeader('Content-Disposition', 'attachment; filename="drivers_helpers_1801_2000_sample.xlsx"');
+    return res.status(200).send(buffer);
+  } catch (err) {
+    console.error('[DriversHelpers] Sample template error:', err);
+    res.status(500).json({ success: false, message: 'Failed to generate sample file' });
+  }
+});
+
+// 3. Parse & Preview uploaded Excel/CSV file (without writing to DB yet)
+router.post('/drivers-helpers/parse-file', authenticate, memoryDocUpload.single('file'), async (req, res) => {
+  try {
+    if (!req.file || !req.file.buffer) {
+      return res.status(400).json({ success: false, message: 'Please upload an Excel (.xlsx/.xls) or CSV file.' });
+    }
+
+    const filterYear = await getFilterYear(req.body.year || req.query.year);
+    const defaultFormType = String(req.body.defaultFormType || 'free').toLowerCase() === 'paid' ? 'paid' : 'free';
+
+    const wb = XLSX.read(req.file.buffer, { type: 'buffer' });
+    const sheetName = wb.SheetNames[0];
+    if (!sheetName) {
+      return res.status(400).json({ success: false, message: 'Uploaded workbook has no sheets.' });
+    }
+    const matrix = XLSX.utils.sheet_to_json(wb.Sheets[sheetName], { header: 1, defval: '' });
+
+    // Auto-detect header row (supports row 0 or row 1 like Transport List 2026-27)
+    let headerIdx = -1;
+    let colMap = {};
+    for (let i = 0; i < Math.min(matrix.length, 10); i++) {
+      const normCells = matrix[i].map(normalizeExcelHeader);
+      const hasName = normCells.some((c) => c === 'name' || c === 'fullname' || c === 'drivername');
+      const hasMobOrAadhar = normCells.some((c) =>
+        ['mobno', 'mobile', 'mobilenumber', 'phone', 'aadharno', 'aadhar', 'aadharnumber', 'aadhaar', 'aadhaarnumber'].includes(c)
+      );
+      if (hasName && hasMobOrAadhar) {
+        headerIdx = i;
+        normCells.forEach((c, idx) => {
+          if (['formno', 'formnumber', 'slot', 'slotno'].includes(c) && colMap.formNumber === undefined) colMap.formNumber = idx;
+          if (['name', 'fullname', 'drivername'].includes(c) && colMap.fullName === undefined) colMap.fullName = idx;
+          if (['marathiname', 'namemarathi'].includes(c) && colMap.marathiName === undefined) colMap.marathiName = idx;
+          if (['mobno', 'mobile', 'mobilenumber', 'phone', 'contact'].includes(c) && colMap.mobileNumber === undefined) colMap.mobileNumber = idx;
+          if (['aadharno', 'aadhar', 'aadharnumber', 'aadhaar', 'aadhaarno', 'aadhaarnumber', 'idnumber'].includes(c) && colMap.aadharNumber === undefined) colMap.aadharNumber = idx;
+          if (['vehicleno', 'vehiclenumber', 'vehno', 'gadino'].includes(c) && colMap.vehicleNumber === undefined) colMap.vehicleNumber = idx;
+          if (['content', 'role', 'department', 'roledepartment', 'dept', 'work'].includes(c) && colMap.department === undefined) colMap.department = idx;
+          if (['model', 'vehiclemodel'].includes(c) && colMap.vehicleModel === undefined) colMap.vehicleModel = idx;
+          if (['size', 'vehiclesize'].includes(c) && colMap.vehicleSize === undefined) colMap.vehicleSize = idx;
+          if (['formtype', 'type', 'paymenttype', 'feetype'].includes(c) && colMap.formType === undefined) colMap.formType = idx;
+        });
+        break;
+      }
+    }
+
+    if (headerIdx === -1) {
+      return res.status(400).json({
+        success: false,
+        message: 'Could not detect Name / Mobile / Aadhar columns. Please download and use the Sample Excel/CSV format.'
+      });
+    }
+
+    // Load existing registrations in 1801-2000 & all existing Aadhars to validate conflicts
+    const [existingSlotRows, allExistingRegs] = await Promise.all([
+      Registration.findAll({
+        where: { year: filterYear, formNumber: { [Op.between]: [DRIVER_SLOT_MIN, DRIVER_SLOT_MAX] } },
+        attributes: ['id', 'formNumber']
+      }),
+      Registration.findAll({
+        attributes: ['id', 'formNumber', 'idNumber', 'fullName']
+      })
+    ]);
+
+    const usedSlotSet = new Set(existingSlotRows.map((r) => r.formNumber));
+    const existingAadharMap = new Map(allExistingRegs.map((r) => [String(r.idNumber || '').replace(/\D/g, ''), r]));
+
+    let nextAutoSlot = DRIVER_SLOT_MIN;
+    const allocateNextSlot = () => {
+      while (nextAutoSlot <= DRIVER_SLOT_MAX && usedSlotSet.has(nextAutoSlot)) {
+        nextAutoSlot++;
+      }
+      if (nextAutoSlot > DRIVER_SLOT_MAX) return null;
+      const chosen = nextAutoSlot;
+      usedSlotSet.add(chosen);
+      nextAutoSlot++;
+      return chosen;
+    };
+
+    const seenAadharsInFile = new Set();
+    const parsedRows = [];
+
+    for (let rIdx = headerIdx + 1; rIdx < matrix.length; rIdx++) {
+      const row = matrix[rIdx];
+      if (!row || row.every((cell) => String(cell ?? '').trim() === '')) continue;
+
+      const getVal = (idx) => (idx !== undefined ? String(row[idx] ?? '').trim() : '');
+      const fullName = getVal(colMap.fullName);
+      const marathiName = getVal(colMap.marathiName);
+      const mobileDigits = getVal(colMap.mobileNumber).replace(/\D/g, '');
+      const mobileNumber = mobileDigits.length > 10 && mobileDigits.startsWith('91') ? mobileDigits.slice(-10) : mobileDigits;
+      const aadharNumber = getVal(colMap.aadharNumber).replace(/\D/g, '');
+      const vehicleNumber = getVal(colMap.vehicleNumber).toUpperCase();
+      const department = getVal(colMap.department);
+      const vehicleModel = getVal(colMap.vehicleModel);
+      const vehicleSize = getVal(colMap.vehicleSize);
+      const rawFormType = getVal(colMap.formType).toLowerCase();
+      const formType = rawFormType === 'paid' ? 'paid' : (rawFormType === 'free' ? 'free' : defaultFormType);
+      const rawFormNo = getVal(colMap.formNumber).replace(/\D/g, '');
+
+      // Skip section divider rows like "WATER Department"
+      if (fullName && !mobileNumber && !aadharNumber && !vehicleNumber && !rawFormNo && fullName.toLowerCase().includes('department')) {
+        continue;
+      }
+
+      const issues = [];
+      if (!fullName) issues.push('Missing Name');
+      if (mobileNumber.length !== 10) issues.push('Invalid/Missing 10-digit Mobile');
+      if (aadharNumber.length !== 12) issues.push('Invalid/Missing 12-digit Aadhar');
+
+      let assignedFormNumber = null;
+      if (rawFormNo) {
+        const parsedNo = parseInt(rawFormNo, 10);
+        if (parsedNo < DRIVER_SLOT_MIN || parsedNo > DRIVER_SLOT_MAX) {
+          issues.push(`Form #${parsedNo} outside 1801-2000`);
+        } else if (usedSlotSet.has(parsedNo)) {
+          issues.push(`Form #${parsedNo} already used`);
+        } else {
+          assignedFormNumber = parsedNo;
+          usedSlotSet.add(parsedNo);
+        }
+      }
+
+      if (aadharNumber.length === 12) {
+        if (existingAadharMap.has(aadharNumber)) {
+          const hit = existingAadharMap.get(aadharNumber);
+          issues.push(`Aadhar already registered (Form #${hit.formNumber ?? hit.id})`);
+        } else if (seenAadharsInFile.has(aadharNumber)) {
+          issues.push('Duplicate Aadhar in file');
+        } else {
+          seenAadharsInFile.add(aadharNumber);
+        }
+      }
+
+      if (issues.length === 0 && assignedFormNumber === null) {
+        assignedFormNumber = allocateNextSlot();
+        if (assignedFormNumber === null) {
+          issues.push('No free slots left in 1801-2000');
+        }
+      }
+
+      parsedRows.push({
+        rowIndex: rIdx + 1,
+        formNumber: assignedFormNumber,
+        fullName,
+        marathiName,
+        mobileNumber,
+        aadharNumber,
+        vehicleNumber,
+        department,
+        vehicleModel,
+        vehicleSize,
+        formType,
+        valid: issues.length === 0,
+        issues
+      });
+    }
+
+    const validCount = parsedRows.filter((r) => r.valid).length;
+    res.json({
+      success: true,
+      fileName: req.file.originalname,
+      totalRows: parsedRows.length,
+      validCount,
+      invalidCount: parsedRows.length - validCount,
+      rows: parsedRows
+    });
+  } catch (err) {
+    console.error('[DriversHelpers] Parse file error:', err);
+    res.status(500).json({ success: false, message: 'Error parsing uploaded file: ' + err.message });
+  }
+});
+
+// 4. Import / Add Drivers & Helpers directly into 1801 - 2000 fixed slot
+router.post('/drivers-helpers/import', authenticate, async (req, res) => {
+  try {
+    const { rows = [], defaultFormType = 'free', year } = req.body;
+    if (!Array.isArray(rows) || rows.length === 0) {
+      return res.status(400).json({ success: false, message: 'No rows provided to import.' });
+    }
+
+    const filterYear = await getFilterYear(year);
+    const existingSlotRows = await Registration.findAll({
+      where: { year: filterYear, formNumber: { [Op.between]: [DRIVER_SLOT_MIN, DRIVER_SLOT_MAX] } },
+      attributes: ['formNumber']
+    });
+    const usedSet = new Set(existingSlotRows.map((r) => r.formNumber));
+
+    const getNextSlot = () => {
+      for (let n = DRIVER_SLOT_MIN; n <= DRIVER_SLOT_MAX; n++) {
+        if (!usedSet.has(n)) {
+          usedSet.add(n);
+          return n;
+        }
+      }
+      return null;
+    };
+
+    const inserted = [];
+    const skipped = [];
+    const adminName = req.admin?.name || 'Admin';
+
+    for (const item of rows) {
+      const fullName = String(item.fullName || '').trim();
+      const marathiName = String(item.marathiName || '').trim() || null;
+      const mobileDigits = String(item.mobileNumber || '').replace(/\D/g, '');
+      const mobileNumber = mobileDigits.length > 10 && mobileDigits.startsWith('91') ? mobileDigits.slice(-10) : mobileDigits;
+      const aadharNumber = String(item.aadharNumber || item.idNumber || '').replace(/\D/g, '');
+      const vehicleNumber = String(item.vehicleNumber || '').trim().toUpperCase();
+      const department = String(item.department || '').trim();
+      const vehicleModel = String(item.vehicleModel || '').trim();
+      const vehicleSize = String(item.vehicleSize || '').trim();
+      const bloodGroup = String(item.bloodGroup || '').trim() || null;
+      const formType = String(item.formType || defaultFormType || 'free').toLowerCase() === 'paid' ? 'paid' : 'free';
+
+      if (!fullName || mobileNumber.length !== 10 || aadharNumber.length !== 12) {
+        skipped.push({ fullName: fullName || '(Blank)', reason: 'Missing Name / 10-digit Mobile / 12-digit Aadhar' });
+        continue;
+      }
+
+      const existingAadhar = await Registration.findOne({ where: { idNumber: aadharNumber } });
+      if (existingAadhar) {
+        skipped.push({ fullName, reason: `Aadhar already exists (Form #${existingAadhar.formNumber ?? existingAadhar.id})` });
+        continue;
+      }
+
+      let targetFormNo = item.formNumber ? parseInt(item.formNumber, 10) : null;
+      if (targetFormNo !== null) {
+        if (isNaN(targetFormNo) || targetFormNo < DRIVER_SLOT_MIN || targetFormNo > DRIVER_SLOT_MAX) {
+          skipped.push({ fullName, reason: `Form #${item.formNumber} must be between 1801 and 2000` });
+          continue;
+        }
+        if (usedSet.has(targetFormNo)) {
+          skipped.push({ fullName, reason: `Form #${targetFormNo} is already occupied` });
+          continue;
+        }
+        usedSet.add(targetFormNo);
+      } else {
+        targetFormNo = getNextSlot();
+        if (targetFormNo === null) {
+          skipped.push({ fullName, reason: 'All 1801-2000 slots are full' });
+          continue;
+        }
+      }
+
+      const isFree = formType === 'free';
+      const dynData = {
+        isDriverHelper: true,
+        formType,
+        vehicleNumber,
+        department,
+        vehicleModel,
+        vehicleSize,
+        addedBy: adminName
+      };
+
+      const reg = await sequelize.transaction(async (t) => {
+        const created = await Registration.create(
+          {
+            formNumber: targetFormNo,
+            year: filterYear,
+            fullName,
+            marathiName,
+            address: department ? `Transport Team (${department})` : 'Transport / Seva Team',
+            mobileNumber,
+            dateOfBirth: '1990-01-01',
+            bloodGroup,
+            idProofType: 'Aadhar Card',
+            idNumber: aadharNumber,
+            profession: department || 'Driver / Helper',
+            status: 'Approved',
+            paymentStatus: isFree ? 'Completed' : 'Pending',
+            cashCollectorId: req.admin?.id || null,
+            cashCollectorName: adminName,
+            dynamicData: dynData
+          },
+          { transaction: t }
+        );
+
+        if (isFree) {
+          await Payment.create(
+            {
+              registrationId: created.id,
+              amount: 0,
+              currency: 'INR',
+              year: filterYear,
+              paymentMode: 'Free Form (Book 1801-2100)',
+              couponCode: 'BOOK_1801_2100',
+              razorpayOrderId: 'FREE_BOOK_1801_2100',
+              razorpayPaymentId: `FREE_DH_${Date.now()}_${targetFormNo}`,
+              collectorId: req.admin?.id || null,
+              collectorName: adminName,
+              status: 'paid'
+            },
+            { transaction: t }
+          );
+        }
+        return created;
+      });
+
+      inserted.push({
+        id: reg.id,
+        formNumber: reg.formNumber,
+        fullName: reg.fullName,
+        mobileNumber: reg.mobileNumber,
+        vehicleNumber,
+        formType,
+        paymentStatus: reg.paymentStatus
+      });
+    }
+
+    res.json({
+      success: true,
+      insertedCount: inserted.length,
+      skippedCount: skipped.length,
+      inserted,
+      skipped,
+      message: `${inserted.length} Driver/Helper entries added to 1801-2000 slot${skipped.length ? `, ${skipped.length} skipped` : ''}.`
+    });
+  } catch (err) {
+    console.error('[DriversHelpers] Import error:', err);
+    res.status(500).json({ success: false, message: 'Server error importing drivers & helpers: ' + err.message });
+  }
+});
+
+// 5. Update Form Type (Free <-> Paid) or Vehicle/Slot details for a 1801-2000 Driver/Helper
+router.patch('/drivers-helpers/:id', authenticate, async (req, res) => {
+  try {
+    const reg = await Registration.findByPk(req.params.id);
+    if (!reg) return res.status(404).json({ success: false, message: 'Record not found' });
+
+    const { formNumber, formType, vehicleNumber, department, vehicleModel, fullName, marathiName, mobileNumber } = req.body;
+    const dyn = parseDynamicJson(reg.dynamicData);
+
+    if (formNumber !== undefined && Number(formNumber) !== reg.formNumber) {
+      const nextNo = parseInt(formNumber, 10);
+      if (isNaN(nextNo) || nextNo < DRIVER_SLOT_MIN || nextNo > DRIVER_SLOT_MAX) {
+        return res.status(400).json({ success: false, message: 'Form number must be strictly between 1801 and 2000.' });
+      }
+      const conflict = await Registration.findOne({
+        where: { year: reg.year, formNumber: nextNo, id: { [Op.ne]: reg.id } }
+      });
+      if (conflict) {
+        return res.status(400).json({ success: false, message: `Form #${nextNo} is already assigned to ${conflict.fullName}.` });
+      }
+      reg.formNumber = nextNo;
+    }
+
+    if (fullName !== undefined && String(fullName).trim()) reg.fullName = String(fullName).trim();
+    if (marathiName !== undefined) reg.marathiName = String(marathiName).trim() || null;
+    if (mobileNumber !== undefined) {
+      const cleanMob = String(mobileNumber).replace(/\D/g, '').slice(-10);
+      if (cleanMob.length !== 10) return res.status(400).json({ success: false, message: 'Mobile number must be 10 digits.' });
+      reg.mobileNumber = cleanMob;
+    }
+    if (vehicleNumber !== undefined) dyn.vehicleNumber = String(vehicleNumber).trim().toUpperCase();
+    if (department !== undefined) {
+      dyn.department = String(department).trim();
+      reg.profession = dyn.department || reg.profession;
+    }
+    if (vehicleModel !== undefined) dyn.vehicleModel = String(vehicleModel).trim();
+
+    if (formType === 'free' || formType === 'paid') {
+      const paidOnlineOrCash = await Payment.findOne({
+        where: { registrationId: reg.id, status: 'paid', amount: { [Op.gt]: 0 } }
+      });
+      if (paidOnlineOrCash && formType === 'free') {
+        return res.status(400).json({ success: false, message: 'Cannot switch to Free: devotee already has a paid transaction.' });
+      }
+
+      dyn.formType = formType;
+      if (formType === 'free') {
+        reg.paymentStatus = 'Completed';
+        const existingFreePay = await Payment.findOne({ where: { registrationId: reg.id, status: 'paid', amount: 0 } });
+        if (!existingFreePay) {
+          await Payment.create({
+            registrationId: reg.id,
+            amount: 0,
+            currency: 'INR',
+            year: reg.year,
+            paymentMode: 'Free Form (Book 1801-2100)',
+            couponCode: 'BOOK_1801_2100',
+            razorpayOrderId: 'FREE_BOOK_1801_2100',
+            razorpayPaymentId: `FREE_DH_${Date.now()}_${reg.formNumber}`,
+            status: 'paid'
+          });
+        }
+      } else {
+        // Switching to Paid: remove ₹0 free marker if any and mark Pending
+        await Payment.destroy({ where: { registrationId: reg.id, amount: 0, status: 'paid' } });
+        if (!paidOnlineOrCash) {
+          reg.paymentStatus = 'Pending';
+        }
+      }
+    }
+
+    reg.dynamicData = dyn;
+    await reg.save();
+    res.json({ success: true, message: 'Driver/Helper record updated.', data: reg });
+  } catch (err) {
+    console.error('[DriversHelpers] Update error:', err);
+    res.status(500).json({ success: false, message: 'Server error updating record' });
   }
 });
 
