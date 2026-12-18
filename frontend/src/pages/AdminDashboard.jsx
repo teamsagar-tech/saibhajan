@@ -1596,7 +1596,8 @@ export default function AdminDashboard() {
       registrations.filter(
         (r) =>
           r.status === 'Approved' &&
-          (r.paymentStatus === 'Completed' || r.paymentStatus === 'Free' || r.formNumber === 0)
+          (r.paymentStatus === 'Completed' || r.paymentStatus === 'Free' || r.formNumber === 0) &&
+          Boolean(r.photoUrl && String(r.photoUrl).trim())
       ),
     [registrations]
   );

@@ -39,7 +39,7 @@ export default function KitScannerPage() {
   const [token, setToken] = useState('');
 
   // 2. Camera & Scanner State
-  const [facingMode, setFacingMode] = useState('user'); // front camera default
+  const [facingMode, setFacingMode] = useState('environment'); // back camera default for scanning ID cards
   const [scannerActive, setScannerActive] = useState(false);
   const [soundEnabled, setSoundEnabled] = useState(true);
   const [cameraError, setCameraError] = useState(null);
@@ -142,12 +142,25 @@ export default function KitScannerPage() {
         aspectRatio: 1.0
       };
 
-      await html5QrCode.start(
-        { facingMode: facing },
-        config,
-        onScanSuccess,
-        () => {} // silent on failed frame
-      );
+      try {
+        await html5QrCode.start(
+          { facingMode: facing },
+          config,
+          onScanSuccess,
+          () => {} // silent on failed frame
+        );
+      } catch (primaryErr) {
+        const cameras = await Html5Qrcode.getCameras();
+        if (!cameras || cameras.length === 0) throw primaryErr;
+        const targetPattern = facing === 'environment' ? /back|rear|environment/i : /front|user|facetime/i;
+        const matched = cameras.find((c) => targetPattern.test(c.label || '')) || (facing === 'environment' ? cameras[cameras.length - 1] : cameras[0]);
+        await html5QrCode.start(
+          matched.id,
+          config,
+          onScanSuccess,
+          () => {}
+        );
+      }
 
       setScannerActive(true);
     } catch (err) {

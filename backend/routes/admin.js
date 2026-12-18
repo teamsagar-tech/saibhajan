@@ -397,6 +397,7 @@ router.post('/print-ids', authenticate, async (req, res) => {
       where: {
         id: registrationIds,
         status: 'Approved',
+        photoUrl: { [Op.and]: [{ [Op.ne]: null }, { [Op.ne]: '' }] },
         [Op.or]: [
           { paymentStatus: 'Completed' },
           { formNumber: 0 }
