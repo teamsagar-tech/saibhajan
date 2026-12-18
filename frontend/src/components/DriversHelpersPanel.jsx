@@ -16,8 +16,11 @@ import {
   FileSpreadsheet,
   X,
   IndianRupee,
-  Gift
+  Gift,
+  Edit,
+  Save
 } from 'lucide-react';
+import { compressImageFile } from '../utils/imageCompress';
 
 export default function DriversHelpersPanel({ token, selectedYear, onRefreshAll }) {
   const [rows, setRows] = useState([]);
@@ -62,6 +65,12 @@ export default function DriversHelpersPanel({ token, selectedYear, onRefreshAll 
   // Action states
   const [updatingId, setUpdatingId] = useState(null);
   const [sendingDocId, setSendingDocId] = useState(null);
+
+  // OTP-Free Admin Edit Modal State
+  const [editingRow, setEditingRow] = useState(null);
+  const [savingEdit, setSavingEdit] = useState(false);
+  const [editPhotoFile, setEditPhotoFile] = useState(null);
+  const [editAadharFile, setEditAadharFile] = useState(null);
 
   const fetchDriversHelpers = async () => {
     setLoading(true);
@@ -269,6 +278,88 @@ export default function DriversHelpersPanel({ token, selectedYear, onRefreshAll 
       toast.error('Server error updating form type');
     } finally {
       setUpdatingId(null);
+    }
+  };
+
+  const openEditModal = (row) => {
+    setEditingRow({
+      id: row.id,
+      formNumber: row.formNumber || '',
+      fullName: row.fullName || '',
+      marathiName: row.marathiName || '',
+      mobileNumber: row.mobileNumber || '',
+      aadharNumber: row.idNumber || '',
+      bloodGroup: row.bloodGroup || '',
+      vehicleNumber: row.vehicleNumber || '',
+      department: row.department || '',
+      vehicleModel: row.vehicleModel || '',
+      formType: row.formType || 'free'
+    });
+    setEditPhotoFile(null);
+    setEditAadharFile(null);
+  };
+
+  const handleSaveEdit = async (e) => {
+    e.preventDefault();
+    if (!editingRow) return;
+    setSavingEdit(true);
+    try {
+      const res = await fetch(`/api/admin/drivers-helpers/${editingRow.id}`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`
+        },
+        body: JSON.stringify({
+          formNumber: editingRow.formNumber ? parseInt(editingRow.formNumber, 10) : undefined,
+          fullName: editingRow.fullName,
+          marathiName: editingRow.marathiName,
+          mobileNumber: editingRow.mobileNumber,
+          aadharNumber: editingRow.aadharNumber,
+          bloodGroup: editingRow.bloodGroup,
+          vehicleNumber: editingRow.vehicleNumber,
+          department: editingRow.department,
+          vehicleModel: editingRow.vehicleModel,
+          formType: editingRow.formType
+        })
+      });
+      const data = await res.json();
+      if (!data.success) {
+        toast.error(data.message || 'Failed to update Driver/Helper form');
+        setSavingEdit(false);
+        return;
+      }
+
+      if (editPhotoFile || editAadharFile) {
+        const fd = new FormData();
+        if (editPhotoFile) {
+          const compressedPhoto = await compressImageFile(editPhotoFile, { maxDimension: 1000, quality: 0.85 });
+          fd.append('photoUrl', compressedPhoto);
+        }
+        if (editAadharFile) {
+          const compressedId = await compressImageFile(editAadharFile, { maxDimension: 1400, quality: 0.85 });
+          fd.append('idProofUrl', compressedId);
+        }
+        fd.append('resendEmail', 'false');
+        const docRes = await fetch(`/api/admin/registrations/${editingRow.id}/upload-documents`, {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${token}` },
+          body: fd
+        });
+        const docData = await docRes.json();
+        if (!docRes.ok || !docData.success) {
+          toast.error(docData.message || 'Form updated, but document upload failed');
+        }
+      }
+
+      toast.success(`Form #${editingRow.formNumber} updated successfully (No OTP required)!`);
+      setEditingRow(null);
+      await fetchDriversHelpers();
+      if (onRefreshAll) onRefreshAll(selectedYear);
+    } catch (err) {
+      toast.error('Server error updating Driver/Helper form');
+    } finally {
+      setSavingEdit(false);
     }
   };
 
@@ -834,17 +925,29 @@ export default function DriversHelpersPanel({ token, selectedYear, onRefreshAll 
                       </div>
                     </td>
                     <td className="px-4 py-3 text-right">
-                      <Button
-                        type="button"
-                        size="sm"
-                        variant="outline"
-                        disabled={sendingDocId === row.id}
-                        onClick={() => handleRequestDocs(row)}
-                        className="h-8 text-[11px] font-semibold border-emerald-200 text-emerald-700 hover:bg-emerald-50 cursor-pointer"
-                      >
-                        <Send size={12} className="mr-1" />
-                        {sendingDocId === row.id ? 'Sending...' : 'Request Photo + Aadhar'}
-                      </Button>
+                      <div className="inline-flex items-center justify-end gap-1.5">
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          onClick={() => openEditModal(row)}
+                          className="h-8 text-[11px] font-semibold border-indigo-200 text-indigo-700 hover:bg-indigo-50 cursor-pointer"
+                          title="Edit Form without OTP"
+                        >
+                          <Edit size={12} className="mr-1" /> Edit
+                        </Button>
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          disabled={sendingDocId === row.id}
+                          onClick={() => handleRequestDocs(row)}
+                          className="h-8 text-[11px] font-semibold border-emerald-200 text-emerald-700 hover:bg-emerald-50 cursor-pointer"
+                        >
+                          <Send size={12} className="mr-1" />
+                          {sendingDocId === row.id ? 'Sending...' : 'Request Photo + Aadhar'}
+                        </Button>
+                      </div>
                     </td>
                   </tr>
                 ))
@@ -853,6 +956,195 @@ export default function DriversHelpersPanel({ token, selectedYear, onRefreshAll 
           </table>
         </div>
       </Card>
+
+      {/* OTP-Free Edit Driver / Helper Modal */}
+      {editingRow && (
+        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+            <div className="px-6 py-4 border-b border-slate-100 bg-gradient-to-r from-indigo-50 to-white flex items-center justify-between sticky top-0 z-10">
+              <div>
+                <h3 className="text-base font-bold text-slate-900">
+                  Edit Driver / Helper Form (#{editingRow.formNumber})
+                </h3>
+                <p className="text-xs text-emerald-700 font-semibold">
+                  Direct Admin Edit — No OTP Required
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setEditingRow(null)}
+                className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer"
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            <form onSubmit={handleSaveEdit} className="p-6 space-y-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label className="text-xs font-bold text-slate-700 block mb-1">Form Number (1801–2000) *</label>
+                  <Input
+                    type="number"
+                    min={1801}
+                    max={2000}
+                    required
+                    value={editingRow.formNumber}
+                    onChange={(e) => setEditingRow({ ...editingRow, formNumber: e.target.value })}
+                    className="h-10 text-sm font-mono"
+                  />
+                </div>
+                <div>
+                  <label className="text-xs font-bold text-slate-700 block mb-1">Form Type</label>
+                  <div className="flex gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setEditingRow({ ...editingRow, formType: 'free' })}
+                      className={`flex-1 h-10 rounded-lg text-xs font-bold border cursor-pointer ${
+                        editingRow.formType === 'free'
+                          ? 'bg-purple-600 text-white border-purple-600'
+                          : 'bg-white text-slate-600 border-slate-200'
+                      }`}
+                    >
+                      Free Form (₹0)
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setEditingRow({ ...editingRow, formType: 'paid' })}
+                      className={`flex-1 h-10 rounded-lg text-xs font-bold border cursor-pointer ${
+                        editingRow.formType === 'paid'
+                          ? 'bg-amber-600 text-white border-amber-600'
+                          : 'bg-white text-slate-600 border-slate-200'
+                      }`}
+                    >
+                      Paid Form (₹1,700)
+                    </button>
+                  </div>
+                </div>
+
+                <div>
+                  <label className="text-xs font-bold text-slate-700 block mb-1">Full Name *</label>
+                  <Input
+                    required
+                    value={editingRow.fullName}
+                    onChange={(e) => setEditingRow({ ...editingRow, fullName: e.target.value })}
+                    className="h-10 text-sm"
+                  />
+                </div>
+                <div>
+                  <label className="text-xs font-bold text-slate-700 block mb-1">Marathi Name (ID Card)</label>
+                  <Input
+                    placeholder="मराठीत नाव"
+                    value={editingRow.marathiName}
+                    onChange={(e) => setEditingRow({ ...editingRow, marathiName: e.target.value })}
+                    className="h-10 text-sm"
+                  />
+                </div>
+
+                <div>
+                  <label className="text-xs font-bold text-slate-700 block mb-1">Mobile Number (10 digits) *</label>
+                  <Input
+                    required
+                    maxLength={10}
+                    value={editingRow.mobileNumber}
+                    onChange={(e) => setEditingRow({ ...editingRow, mobileNumber: e.target.value.replace(/\D/g, '').slice(0, 10) })}
+                    className="h-10 text-sm font-mono"
+                  />
+                </div>
+                <div>
+                  <label className="text-xs font-bold text-slate-700 block mb-1">Aadhar Number (12 digits) *</label>
+                  <Input
+                    required
+                    maxLength={12}
+                    value={editingRow.aadharNumber}
+                    onChange={(e) => setEditingRow({ ...editingRow, aadharNumber: e.target.value.replace(/\D/g, '').slice(0, 12) })}
+                    className="h-10 text-sm font-mono"
+                  />
+                </div>
+
+                <div>
+                  <label className="text-xs font-bold text-slate-700 block mb-1">Vehicle Number</label>
+                  <Input
+                    placeholder="e.g. MH-03-EV-7533"
+                    value={editingRow.vehicleNumber}
+                    onChange={(e) => setEditingRow({ ...editingRow, vehicleNumber: e.target.value.toUpperCase() })}
+                    className="h-10 text-sm font-mono"
+                  />
+                </div>
+                <div>
+                  <label className="text-xs font-bold text-slate-700 block mb-1">Role / Department</label>
+                  <Input
+                    placeholder="e.g. Driver - Catering / Helper"
+                    value={editingRow.department}
+                    onChange={(e) => setEditingRow({ ...editingRow, department: e.target.value })}
+                    className="h-10 text-sm"
+                  />
+                </div>
+
+                <div>
+                  <label className="text-xs font-bold text-slate-700 block mb-1">Vehicle Model</label>
+                  <Input
+                    placeholder="e.g. Tata-S / Eicher"
+                    value={editingRow.vehicleModel}
+                    onChange={(e) => setEditingRow({ ...editingRow, vehicleModel: e.target.value })}
+                    className="h-10 text-sm"
+                  />
+                </div>
+                <div>
+                  <label className="text-xs font-bold text-slate-700 block mb-1">Blood Group</label>
+                  <select
+                    value={editingRow.bloodGroup}
+                    onChange={(e) => setEditingRow({ ...editingRow, bloodGroup: e.target.value })}
+                    className="w-full h-10 rounded-md border border-slate-200 bg-white px-3 text-sm"
+                  >
+                    <option value="">-- Select --</option>
+                    {['A+', 'A-', 'B+', 'B-', 'O+', 'O-', 'AB+', 'AB-', "Don't Know"].map((bg) => (
+                      <option key={bg} value={bg}>{bg}</option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label className="text-xs font-bold text-slate-700 block mb-1">Upload / Replace Photo</label>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={(e) => setEditPhotoFile(e.target.files?.[0] || null)}
+                    className="w-full text-xs text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100"
+                  />
+                </div>
+                <div>
+                  <label className="text-xs font-bold text-slate-700 block mb-1">Upload / Replace Aadhar</label>
+                  <input
+                    type="file"
+                    accept="image/*,.pdf"
+                    onChange={(e) => setEditAadharFile(e.target.files?.[0] || null)}
+                    className="w-full text-xs text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100"
+                  />
+                </div>
+              </div>
+
+              <div className="flex items-center justify-end gap-2 pt-4 border-t border-slate-100">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => setEditingRow(null)}
+                  className="h-10 px-4 text-xs cursor-pointer"
+                >
+                  Cancel
+                </Button>
+                <Button
+                  type="submit"
+                  disabled={savingEdit}
+                  className="h-10 px-5 text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white cursor-pointer"
+                >
+                  <Save size={14} className="mr-1.5" />
+                  {savingEdit ? 'Saving...' : 'Save Changes (No OTP)'}
+                </Button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

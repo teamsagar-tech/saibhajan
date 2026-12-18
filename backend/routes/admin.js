@@ -3183,7 +3183,7 @@ router.patch('/drivers-helpers/:id', authenticate, async (req, res) => {
     const reg = await Registration.findByPk(req.params.id);
     if (!reg) return res.status(404).json({ success: false, message: 'Record not found' });
 
-    const { formNumber, formType, vehicleNumber, department, vehicleModel, fullName, marathiName, mobileNumber } = req.body;
+    const { formNumber, formType, vehicleNumber, department, vehicleModel, fullName, marathiName, mobileNumber, aadharNumber, bloodGroup } = req.body;
     const dyn = parseDynamicJson(reg.dynamicData);
 
     if (formNumber !== undefined && Number(formNumber) !== reg.formNumber) {
@@ -3202,6 +3202,22 @@ router.patch('/drivers-helpers/:id', authenticate, async (req, res) => {
 
     if (fullName !== undefined && String(fullName).trim()) reg.fullName = String(fullName).trim();
     if (marathiName !== undefined) reg.marathiName = String(marathiName).trim() || null;
+    if (bloodGroup !== undefined) reg.bloodGroup = String(bloodGroup).trim() || null;
+    if (aadharNumber !== undefined) {
+      const cleanAadhar = String(aadharNumber).replace(/\D/g, '');
+      if (cleanAadhar.length !== 12) {
+        return res.status(400).json({ success: false, message: 'Aadhar number must be exactly 12 digits.' });
+      }
+      if (cleanAadhar !== String(reg.idNumber || '').replace(/\D/g, '')) {
+        const dup = await Registration.findOne({
+          where: { idNumber: cleanAadhar, id: { [Op.ne]: reg.id } }
+        });
+        if (dup) {
+          return res.status(400).json({ success: false, message: `Aadhar ${cleanAadhar} is already registered to ${dup.fullName}.` });
+        }
+        reg.idNumber = cleanAadhar;
+      }
+    }
     if (mobileNumber !== undefined) {
       const cleanMob = String(mobileNumber).replace(/\D/g, '').slice(-10);
       if (cleanMob.length !== 10) return res.status(400).json({ success: false, message: 'Mobile number must be 10 digits.' });
