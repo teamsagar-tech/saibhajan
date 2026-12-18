@@ -26,7 +26,7 @@ import { Button } from './ui/button';
 import { Input } from './ui/input';
 
 export default function KitDeliveryScanner({ selectedYear, token }) {
-  const [facingMode, setFacingMode] = useState('user'); // front camera default
+  const [facingMode, setFacingMode] = useState('environment'); // back camera default for scanning ID cards
   const [scannerActive, setScannerActive] = useState(false);
   const [soundEnabled, setSoundEnabled] = useState(true);
   const [cameraError, setCameraError] = useState(null);
@@ -92,12 +92,13 @@ export default function KitDeliveryScanner({ selectedYear, token }) {
     fetchKitData();
   }, [selectedYear]);
 
-  const startScanner = async (facing) => {
+  const startScanner = async (facing = facingMode) => {
     setCameraError(null);
     try {
       if (scannerRef.current) {
         try {
           await scannerRef.current.stop();
+          scannerRef.current.clear();
         } catch (e) {}
       }
 
@@ -112,12 +113,26 @@ export default function KitDeliveryScanner({ selectedYear, token }) {
         aspectRatio: 1.0
       };
 
-      await html5QrCode.start(
-        { facingMode: facing },
-        config,
-        onScanSuccess,
-        () => {} // silent on failed frame
-      );
+      try {
+        await html5QrCode.start(
+          { facingMode: facing },
+          config,
+          onScanSuccess,
+          () => {}
+        );
+      } catch (primaryErr) {
+        // Fallback: enumerate cameras and pick matching rear/front camera deviceId
+        const cameras = await Html5Qrcode.getCameras();
+        if (!cameras || cameras.length === 0) throw primaryErr;
+        const targetPattern = facing === 'environment' ? /back|rear|environment/i : /front|user|facetime/i;
+        const matched = cameras.find((c) => targetPattern.test(c.label || '')) || (facing === 'environment' ? cameras[cameras.length - 1] : cameras[0]);
+        await html5QrCode.start(
+          matched.id,
+          config,
+          onScanSuccess,
+          () => {}
+        );
+      }
 
       setScannerActive(true);
     } catch (err) {
@@ -128,7 +143,7 @@ export default function KitDeliveryScanner({ selectedYear, token }) {
   };
 
   const stopScanner = async () => {
-    if (scannerRef.current && scannerActive) {
+    if (scannerRef.current) {
       try {
         await scannerRef.current.stop();
         scannerRef.current.clear();
@@ -143,8 +158,8 @@ export default function KitDeliveryScanner({ selectedYear, token }) {
     };
   }, []);
 
-  const toggleFacingMode = async () => {
-    const nextFacing = facingMode === 'user' ? 'environment' : 'user';
+  const switchCameraMode = async (targetFacing) => {
+    const nextFacing = targetFacing || (facingMode === 'user' ? 'environment' : 'user');
     setFacingMode(nextFacing);
     if (scannerActive) {
       await stopScanner();
@@ -354,14 +369,44 @@ export default function KitDeliveryScanner({ selectedYear, token }) {
                   {soundEnabled ? <Volume2 size={18} /> : <VolumeX size={18} />}
                 </Button>
                 <Button 
-                  size="icon" 
+                  size="sm" 
                   variant="outline" 
-                  onClick={toggleFacingMode} 
-                  className="rounded-full h-9 w-9 border-slate-200"
+                  onClick={() => switchCameraMode()} 
+                  className="rounded-full h-9 px-3 border-slate-200 text-xs font-bold flex items-center gap-1.5 cursor-pointer"
                   title="Switch Front/Back Camera"
                 >
-                  <SwitchCamera size={18} />
+                  <SwitchCamera size={15} className="text-red-600" />
+                  <span>{facingMode === 'environment' ? 'Back Cam' : 'Front Cam'}</span>
                 </Button>
+              </div>
+            </div>
+
+            {/* Camera Selection Pill Bar (Back Camera / Front Camera) */}
+            <div className="mb-4 flex items-center justify-between gap-2 bg-slate-50 px-3.5 py-2.5 rounded-2xl border border-slate-200/80">
+              <span className="text-xs font-bold text-slate-700">कॅमेरा निवडा (Camera):</span>
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => switchCameraMode('environment')}
+                  className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
+                    facingMode === 'environment'
+                      ? 'bg-red-600 text-white border-red-600 shadow-xs'
+                      : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-100'
+                  }`}
+                >
+                  Back Camera (मागील)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => switchCameraMode('user')}
+                  className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
+                    facingMode === 'user'
+                      ? 'bg-red-600 text-white border-red-600 shadow-xs'
+                      : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-100'
+                  }`}
+                >
+                  Front Camera (समोरचा)
+                </button>
               </div>
             </div>
 
@@ -438,9 +483,9 @@ export default function KitDeliveryScanner({ selectedYear, token }) {
                   <p className="text-sm font-semibold text-slate-200 mb-4">कॅमेरा बंद आहे. स्कॅनिंग सुरू करण्यासाठी बटण दाबा.</p>
                   <Button 
                     onClick={() => startScanner(facingMode)}
-                    className="bg-red-600 hover:bg-red-700 font-bold px-6 py-2 rounded-xl text-sm"
+                    className="bg-red-600 hover:bg-red-700 font-bold px-6 py-2 rounded-xl text-sm cursor-pointer"
                   >
-                    कॅमेरा सुरू करा (Start Camera)
+                    {facingMode === 'environment' ? 'मागील कॅमेरा सुरू करा (Start Back Camera)' : 'समोरचा कॅमेरा सुरू करा (Start Front Camera)'}
                   </Button>
                 </div>
               )}
